@@ -2,10 +2,10 @@
 
 Adds two tabs to Stego Studio (Member 3's website):
 
-- **Learn**: explains how *our* app hides messages: Member 1's image method, Member 2's text method, and the password lock. It includes a **step-by-step walkthrough** that runs the team's real `embed()` / `hide()` code and shows what happened inside (bits, header, busy-area map, the real groups of 7 values before/after, changed pixels, PSNR, reveal).
+- **Learn**: explains how *our* app hides messages: Member 1's image method, Member 2's text method (including Arabic covers), the optional password lock, and the extra options (self-destruct and why it needs the lock, split into two XOR halves with a live demo, adding more pictures, QR codes). It includes a **step-by-step walkthrough** that runs the team's real `embed()` / `hide()` code and shows what happened inside (bits, header, busy-area map, the real groups of 7 values before/after, changed pixels, PSNR, reveal).
 - **Detection lab** ("Can it be detected?", in the Learn tab): hides the same random message with plain LSB and with our app, runs the **chi-square attack** (Westfeld & Pfitzmann) on both and on the clean picture, and shows a chart, a verdict (none / weak / strong signal) and a map of where each method changed the picture.
 - **Robustness lab** ("What breaks the message?", in the Learn tab): hides a message with the team's real code, applies everyday changes (re-saving, rotating, brightness, cropping, resizing, JPEG; for text: added text, Unicode normalisation, emoji, stripping invisible characters, retyping) and tries to reveal it after each.
-- **History**: every Hide and Reveal is recorded automatically, with filters, delete, clear and CSV export. The secret message is **never stored**, only its length.
+- **History**: every Hide and Reveal is recorded automatically, with filters, delete, clear and CSV export. Each entry shows whether a hide was split into 2 pictures, spread over N pictures or set to self-destruct, and the names of all the pictures used. "Locked" is read from the message itself, so an unlocked message revealed with a password typed in is not marked as locked. The secret message is **never stored**, only its length.
 
 The saved-image library is Member 3's **Gallery** tab (10 built-in pictures plus the user's own). The Learn walkthrough uses the same gallery.
 
@@ -19,7 +19,7 @@ The saved-image library is Member 3's **Gallery** tab (10 built-in pictures plus
 | `templates/member4/learn.html` | Learn tab content (shown inside the Tutorial/Learn view) |
 | `templates/member4/history.html` | History tab |
 | `static/member4.css`, `static/member4.js` | Styling (uses Member 3's colours, accent and dark mode) and page behaviour |
-| `tests/test_member4.py` | 14 automated tests |
+| `tests/test_member4.py` | 16 automated tests |
 | `docs/research-similar-apps.md` | Research on similar existing applications |
 
 ## How it is connected to Member 3's app

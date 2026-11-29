@@ -17,6 +17,7 @@ It adds:
 from __future__ import annotations
 
 import csv
+from datetime import datetime
 import io
 from pathlib import Path
 
@@ -42,9 +43,10 @@ CREATE TABLE IF NOT EXISTS member4_history (
   method TEXT NOT NULL,          -- e.g. 'Spatial matrix embedding (PNG)'
   locked INTEGER NOT NULL DEFAULT 0,
   message_chars INTEGER,         -- length only, never the message
-  other TEXT NOT NULL DEFAULT '',-- file name of the picture (or empty for text)
+  other TEXT NOT NULL DEFAULT '',-- file name(s) of the picture(s) (or empty for text)
   success INTEGER NOT NULL,
-  error TEXT NOT NULL DEFAULT ''
+  error TEXT NOT NULL DEFAULT '',
+  details TEXT NOT NULL DEFAULT ''-- e.g. "Split into 2 pictures · Self-destructs 01 Dec 2026, 10:00 UTC"
 );
 CREATE INDEX IF NOT EXISTS idx_m4_hist ON member4_history(user_id, created);
 """
@@ -162,7 +164,7 @@ def learn_check_text():
 
 # ---------------------------------------------------------------- History
 def _row(r: dict) -> dict:
-    return {k: r[k] for k in ("id", "created", "action", "carrier", "method", "message_chars", "other", "error")} | {
+    return {k: r[k] for k in ("id", "created", "action", "carrier", "method", "message_chars", "other", "error", "details")} | {
         "locked": bool(r["locked"]), "success": bool(r["success"])}
 
 
@@ -189,9 +191,9 @@ def history_csv():
     rows = db.all_("SELECT * FROM member4_history WHERE user_id=? ORDER BY created DESC, id DESC", _uid())
     out = io.StringIO()
     w = csv.writer(out)
-    w.writerow(["time (UTC)", "action", "carrier", "method", "locked", "message length", "with", "result", "error"])
+    w.writerow(["time (UTC)", "action", "carrier", "method", "details", "locked", "message length", "file(s)", "result", "error"])
     for r in rows:
-        w.writerow([r["created"], r["action"], r["carrier"], r["method"], "yes" if r["locked"] else "no",
+        w.writerow([r["created"], r["action"], r["carrier"], r["method"], r["details"], "yes" if r["locked"] else "no",
                     r["message_chars"] if r["message_chars"] is not None else "", r["other"],
                     "success" if r["success"] else "failed", r["error"]])
     return Response(out.getvalue(), mimetype="text/csv",
@@ -199,12 +201,71 @@ def history_csv():
 
 
 def log(uid: int, action: str, carrier: str, method: str, *, locked: bool, message_chars: int | None,
-        other: str, success: bool, error: str = "") -> None:
-    db.run("INSERT INTO member4_history(user_id,action,carrier,method,locked,message_chars,other,success,error) "
-           "VALUES (?,?,?,?,?,?,?,?,?)", uid, action, carrier, method, int(locked), message_chars, other[:120],
-           int(success), error[:200])
+        other: str, success: bool, error: str = "", details: str = "") -> None:
+    db.run("INSERT INTO member4_history(user_id,action,carrier,method,locked,message_chars,other,success,error,details) "
+           "VALUES (?,?,?,?,?,?,?,?,?,?)", uid, action, carrier, method, int(locked), message_chars, other[:300],
+           int(success), error[:200], details[:200])
     db.run("DELETE FROM member4_history WHERE user_id=? AND id NOT IN "
            "(SELECT id FROM member4_history WHERE user_id=? ORDER BY id DESC LIMIT ?)", uid, uid, MAX_HISTORY)
+
+
+def _expiry_text(iso: str | None) -> str:
+    """'2026-12-01T10:00:00Z' -> 'Self-destructs 01 Dec 2026, 10:00 UTC'."""
+    if not iso:
+        return ""
+    try:
+        return "Self-destructs " + datetime.strptime(iso, "%Y-%m-%dT%H:%M:%SZ").strftime("%d %b %Y, %H:%M") + " UTC"
+    except ValueError:
+        return "Self-destructs " + iso
+
+
+def _hide_pictures(main) -> list[str]:
+    """Names of every picture used by a Hide request: the first, the split's second, or the added ones."""
+    suffixes = [""]
+    if request.form.get("split") == "1":
+        suffixes.append("2")
+    else:
+        try:
+            more = max(0, min(int(request.form.get("more_count", 0)), 9))
+        except ValueError:
+            more = 0
+        suffixes += [f"_m{i}" for i in range(more)]
+    names = []
+    for n in suffixes:
+        if request.form.get("gallery" + n):
+            try:
+                names.append("Gallery: " + main._cover_stem(n))
+            except Exception:
+                names.append("Gallery picture")
+        elif request.files.get("image" + n) and request.files["image" + n].filename:
+            names.append(request.files["image" + n].filename)
+    return names
+
+
+def _reveal_pictures() -> list:
+    files = [request.files.get("image"), request.files.get("image2")] + request.files.getlist("more")
+    return [f for f in files if f and f.filename]
+
+
+def _was_locked(carrier: str, pictures: list) -> bool:
+    """Did the revealed message really have a password? Asked of the carrier itself,
+    not of the password box (a password typed for an unlocked message must not count)."""
+    import image_stego as img
+    import text_stega as txt
+    try:
+        if carrier == "text":
+            _, _, packet = txt.read_packet(request.form.get("text", ""))
+            return packet[:2] == txt.LOCKED_MAGIC
+        if not pictures:
+            return False
+        stream = pictures[0].stream
+        stream.seek(0)
+        img.extract(stream.read(), password=None)   # an unlocked message opens without a password
+        return False
+    except (img.PasswordError, txt.TextPasswordError):
+        return True
+    except Exception:
+        return False
 
 
 def _record(response):
@@ -220,25 +281,45 @@ def _record(response):
                 db.run("DELETE FROM member4_history WHERE user_id=?", uid)
             return response
         carrier = "text" if request.form.get("carrier") == "text" else "image"
-        upload = request.files.get("image")
-        other = (upload.filename or "") if (carrier == "image" and upload) else ""
-        locked = bool(request.form.get("password"))
         if ep == "hide_secret":
-            # A hidden picture comes back as the file itself (not JSON): status 200 means it worked.
+            # A single hidden picture comes back as the file itself (not JSON): status 200 means it worked.
             ok = response.status_code == 200 and (response.mimetype != "application/json" or data.get("ok") is True)
             error = "" if ok else str(data.get("error", "Failed"))
             fmt = (request.form.get("format") or "PNG").upper()
             method = TEXT_METHOD if carrier == "text" else IMAGE_METHODS.get(fmt, fmt)
-            if carrier == "image" and request.form.get("gallery"):
-                other = "Gallery picture"
-            log(uid, "hide", carrier, method, locked=locked,
-                message_chars=len(request.form.get("message", "")), other=other, success=ok, error=error)
+            # lock=0 means Hide ignored any password that was typed.
+            locked = request.form.get("lock", "1") != "0" and bool(request.form.get("password"))
+            names = _hide_pictures(_main_app_module()) if carrier == "image" else []
+            details = []
+            if data.get("split"):
+                details.append("Split into 2 pictures")
+                names = [p.get("name", "") for p in data.get("parts", [])] or names
+            elif data.get("chain"):
+                details.append(f"Spread over {len(data.get('parts', []))} pictures")
+                names = [p.get("name", "") for p in data.get("parts", [])] or names
+            expires = data.get("expires") or response.headers.get("X-Stego-Expires")
+            if expires:
+                details.append(_expiry_text(expires))
+            elif request.form.get("expires") and not ok:
+                details.append("Self-destruct requested")
+            log(uid, "hide", carrier, method, locked=locked, message_chars=len(request.form.get("message", "")),
+                other=", ".join(names), success=ok, error=error, details=" · ".join(details))
         else:
             error = "" if ok else str(data.get("error", "Failed"))
             fmt = (data.get("format") or "PNG").upper()
             method = TEXT_METHOD if carrier == "text" else IMAGE_METHODS.get(fmt, "Spatial matrix embedding")
+            pictures = _reveal_pictures() if carrier == "image" else []
+            details = []
+            if len(pictures) > 1:
+                details.append(f"{len(pictures)} pictures")
+            if data.get("expires"):
+                details.append(_expiry_text(data["expires"]))
+            if data.get("code") == "expired":
+                details.append("Self-destructed")
+            locked = _was_locked(carrier, pictures) if (ok or data.get("code") in ("password", "expired")) else bool(request.form.get("password"))
             log(uid, "reveal", carrier, method, locked=locked,
-                message_chars=len(data["message"]) if ok else None, other=other, success=ok, error=error)
+                message_chars=len(data["message"]) if ok else None,
+                other=", ".join(f.filename for f in pictures), success=ok, error=error, details=" · ".join(details))
     except Exception as exc:  # history must never break the main app
         print("[member4] history not recorded:", exc)
     return response
@@ -247,6 +328,9 @@ def _record(response):
 def init_app(app) -> None:
     with db.connect() as con:
         con.executescript(SCHEMA)
+        # Databases made before the "details" column existed get it added (old rows stay, with no details).
+        if "details" not in {row[1] for row in con.execute("PRAGMA table_info(member4_history)")}:
+            con.execute("ALTER TABLE member4_history ADD COLUMN details TEXT NOT NULL DEFAULT ''")
     app.register_blueprint(bp)
     app.before_request(lambda: g.__setattr__("m4_uid", session.get("uid")))
     app.after_request(_record)

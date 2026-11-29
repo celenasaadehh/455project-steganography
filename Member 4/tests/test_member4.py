@@ -157,6 +157,58 @@ class HistoryApi(unittest.TestCase):
         a.delete("/api/history")
         self.assertEqual(a.get("/api/history").get_json()["items"], [])
 
+    def _history(self, client):
+        return client.get("/api/history").get_json()["items"]
+
+    def test_new_hide_options_are_described(self):
+        a = self.app.test_client()
+        self.login(a, f"o{uuid.uuid4().hex[:8]}@t.com")
+        # Split into two gallery pictures, with a self-destruct date.
+        r = a.post("/api/hide", data={"message": "split me", "carrier": "image", "gallery": "1", "gallery2": "2",
+                                      "split": "1", "password": "pw-test-1", "expires": "60"})
+        self.assertTrue(r.get_json()["split"])
+        h = self._history(a)[0]
+        self.assertIn("Split into 2 pictures", h["details"])
+        self.assertIn("Self-destructs", h["details"])
+        self.assertEqual(len(h["other"].split(", ")), 2)
+        self.assertTrue(h["locked"])
+        # Spread over several small uploaded pictures (the message is too long for one).
+        files = {f"image{n}": (io.BytesIO(noisy_png(48, 48, seed=i)), f"pic{i}.png") for i, n in enumerate(["", "_m0", "_m1"])}
+        r = a.post("/api/hide", data={"message": "x" * 300, "carrier": "image", "lock": "0", "more_count": "2", **files},
+                   content_type="multipart/form-data")
+        body = r.get_json()
+        self.assertTrue(body and body.get("chain"), body)
+        h = self._history(a)[0]
+        self.assertEqual(h["details"], f"Spread over {len(body['parts'])} pictures")
+        self.assertEqual(len(h["other"].split(", ")), len(body["parts"]))
+        self.assertFalse(h["locked"])          # lock=0, even though no password was typed
+        self.assertIn("Spread over", a.get("/api/history.csv").get_data(as_text=True))
+
+    def test_locked_column_follows_the_message_not_the_password_box(self):
+        a = self.app.test_client()
+        self.login(a, f"l{uuid.uuid4().hex[:8]}@t.com")
+        plain = a.post("/api/hide", data={"message": "open", "carrier": "text", "cover": "hello there", "lock": "0",
+                                          "password": "typed-anyway"}).get_json()["text"]
+        locked = a.post("/api/hide", data={"message": "closed", "carrier": "text", "cover": "hello there",
+                                           "password": "pw-test-1"}).get_json()["text"]
+        self.assertFalse(self._history(a)[1]["locked"])   # hide with lock off: not locked, even with a password typed
+        # Unlocked message revealed WITH a password typed: still not locked.
+        self.assertTrue(a.post("/api/reveal", data={"carrier": "text", "text": plain, "password": "something"}).get_json()["ok"])
+        self.assertFalse(self._history(a)[0]["locked"])
+        # Locked message: locked, whether the password is right or wrong.
+        a.post("/api/reveal", data={"carrier": "text", "text": locked, "password": "pw-test-1"})
+        self.assertTrue(self._history(a)[0]["locked"])
+        a.post("/api/reveal", data={"carrier": "text", "text": locked, "password": "wrong-one"})
+        h = self._history(a)[0]
+        self.assertTrue(h["locked"]); self.assertFalse(h["success"])
+        # Picture: an unlocked picture revealed with a password typed is not locked.
+        pic = a.post("/api/hide", data={"message": "pic", "carrier": "image", "gallery": "1", "lock": "0"}).data
+        r = a.post("/api/reveal", data={"carrier": "image", "password": "something", "image": (io.BytesIO(pic), "p.png")},
+                   content_type="multipart/form-data")
+        self.assertTrue(r.get_json()["ok"])
+        h = self._history(a)[0]
+        self.assertFalse(h["locked"]); self.assertEqual(h["other"], "p.png")
+
     def test_requires_login(self):
         self.assertEqual(self.app.test_client().get("/api/history").status_code, 401)
         self.assertEqual(self.app.test_client().post("/api/learn/text").status_code, 401)

@@ -300,6 +300,29 @@
     stepper($('[data-m4-txt-walk]'), textSteps(res.trace));
   });
 
+  /* ================= SPLIT DEMO: XOR halves ================= */
+  function xorDemo() {
+    const out = $('[data-m4-xor-out]'); if (!out) return;
+    const text = $('[data-m4-xor-in]').value || 'Hi!';
+    const m = new TextEncoder().encode(text).slice(0, 8);
+    const r = crypto.getRandomValues(new Uint8Array(m.length));
+    const half2 = m.map((b, i) => b ^ r[i]);
+    const back = r.map((b, i) => b ^ half2[i]);
+    const bin = arr => [...arr].map(b => b.toString(2).padStart(8, '0')).join(' ');
+    const asText = arr => { try { return new TextDecoder('utf-8', { fatal: true }).decode(arr); } catch { return '(not readable)'; } };
+    const row = (label, arr, note, cls = '') => `<tr class="${cls}"><td><b>${label}</b></td><td class="m4-mono">${bin(arr)}</td><td>${note}</td></tr>`;
+    out.innerHTML = `<div class="m4-table-wrap"><table class="m4-table">
+      <thead><tr><th></th><th>Bits</th><th>Reads as</th></tr></thead><tbody>
+      ${row('Message M', m, esc(text))}
+      ${row('Picture 1 holds R', r, '<span class="m4-muted">random noise</span>')}
+      ${row('Picture 2 holds M XOR R', half2, '<span class="m4-muted">random noise</span>')}
+      ${row('Reveal: R XOR picture 2', back, `<b>${esc(asText(back))}</b> ✓`, 'm4-ours')}
+      </tbody></table></div>
+      <p class="m4-muted">Press <b>Split it</b> again: both halves change completely every time, yet together they always give back the same message.</p>`;
+  }
+  $('[data-m4-xor-go]')?.addEventListener('click', xorDemo);
+  $('[data-m4-xor-in]')?.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); xorDemo(); } });
+
   /* ================= LAB 1: DETECTION ================= */
   const LINE = { clean: '#94a3b8', plain: '#dc2626', ours: '#2563eb' };
   const LEVEL = {
@@ -423,8 +446,8 @@
       return `<tr>
         <td>${esc(d.toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' }))}<small>${esc(d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }))}</small></td>
         <td><span class="m4-badge ${r.action}">${r.action === 'hide' ? 'Hide' : 'Reveal'}</span></td>
-        <td>${r.carrier === 'image' ? 'Picture' : 'Text'}<small>${esc(r.method)}</small></td>
-        <td>${esc(r.other || '—')}</td>
+        <td>${r.carrier === 'image' ? 'Picture' : 'Text'}<small>${esc(r.method)}</small>${r.details ? `<small class="m4-details">${esc(r.details)}</small>` : ''}</td>
+        <td class="m4-files">${r.other ? r.other.split(', ').map(n => `<span>${esc(n)}</span>`).join('') : '—'}</td>
         <td>${r.message_chars == null ? '—' : r.message_chars + ' chars'}</td>
         <td>${r.locked ? '🔒' : '—'}</td>
         <td><span class="m4-badge ${r.success ? 'ok' : 'fail'}">${r.success ? 'Success' : 'Failed'}</span>${r.error ? `<small>${esc(r.error)}</small>` : ''}</td>

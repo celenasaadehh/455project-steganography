@@ -6,6 +6,7 @@
     <a href="#m4-image">Pictures</a>
     <a href="#m4-text">Text</a>
     <a href="#m4-lock">Password lock</a>
+    <a href="#m4-extras">Extra options</a>
     <a href="#m4-try">See it step by step</a>
     <a href="#m4-detect">🔍 Detection lab</a>
     <a href="#m4-robust">🧪 What breaks it?</a>
@@ -89,14 +90,47 @@
 
   <!-- ===================== 4. LOCK ===================== -->
   <section class="m4-card" id="m4-lock">
-    <h2>The password lock</h2>
-    <p>Pictures and text use the same lock:</p>
+    <h2>The password lock (optional)</h2>
+    <p>The lock is <strong>on by default</strong> and needs a password of at least 6 characters. You can switch it off with <b>Lock with a password</b>; the page then warns that anyone can read the message, because it is only hidden, not secret. Pictures and text use the same lock:</p>
     <ol class="m4-ol">
       <li>Your password and the random salt go through <strong>scrypt</strong>, a deliberately slow function that turns a password into a 256-bit key. Being slow makes guessing passwords expensive.</li>
       <li>The message is encrypted with <strong>AES-256-GCM</strong>. GCM also adds a 16-byte "seal" (authentication tag): if the password is wrong <em>or</em> one bit of the carrier was changed, the app refuses instead of showing garbage.</li>
       <li>For pictures, the password also decides <strong>which pixels</strong> hold the message.</li>
     </ol>
-    <p>Share the password another way, for example by phone. Without a lock, the message is only hidden, not secret: anyone with our app could reveal it.</p>
+    <p>Share the password another way, for example by phone. Without the lock, an unlocked message is protected only by a 32-bit CRC check value, which catches accidents but not attackers: Member 5's birthday attack found two different messages with the same CRC after only about 80,000 tries on average, out of 4.3 billion possible values, so a hidden message could be swapped for a fake one that still passes the check.</p>
+  </section>
+
+  <!-- ===================== EXTRA OPTIONS ===================== -->
+  <section class="m4-card" id="m4-extras">
+    <h2>Extra options when hiding</h2>
+    <p>These options change only <em>what</em> gets hidden. The hiding itself is still done by the picture and text methods above.</p>
+
+    <h3>⏱ Self-destruct</h3>
+    <p>With the lock on, a message can expire after 1 hour, 1 day, 7 days or 30 days. The expiry date is written in front of your message <strong>before</strong> it is encrypted and hidden, so it travels inside the sealed part. After that date, Reveal refuses the message.</p>
+    <p><b>Why it needs the lock:</b> without encryption, anyone could edit the date in the hidden bits and recompute the simple CRC check, so the message would never expire. Inside AES-GCM, changing even one bit of the date breaks the seal and the message is refused.</p>
+    <p class="m4-muted">The date is checked by the website, not by the maths: someone with the password and the raw hiding code could still read an expired message.</p>
+
+    <h3>✂ Split into two pictures</h3>
+    <p>Your message is turned into two halves, each hidden in its own picture. <strong>Each half alone is pure random noise</strong>; only both together give the message. It works like a one-time pad:</p>
+    <ol class="m4-ol">
+      <li>Make a random "pad" <b>R</b> exactly as long as the message <b>M</b>.</li>
+      <li>Picture 1 hides <b>R</b>. Picture 2 hides <b>M XOR R</b>.</li>
+      <li>Reveal XORs the two halves: <b>R XOR (M XOR R) = M</b>.</li>
+    </ol>
+    <p>Because R is random and used once, picture 2 on its own could be any message, and picture 1 has nothing to do with the message at all. Each half also carries a small label (tag <code>SPLIT1</code>, a random message id and "half 1" or "half 2"), so Reveal accepts them in any order and refuses halves of two different messages.</p>
+    <div class="m4-xor" data-m4-xor>
+      <div class="m4-row" style="margin-top:0">
+        <label class="m4-label" style="margin:0;flex:1">Try it: type a short word<input type="text" data-m4-xor-in value="Hi!" maxlength="8"></label>
+        <button type="button" class="btn secondary" data-m4-xor-go style="align-self:flex-end">Split it</button>
+      </div>
+      <div data-m4-xor-out></div>
+    </div>
+
+    <h3>➕ Add another picture</h3>
+    <p>When a message is too long for one picture, more pictures can be added (up to 10). The message is cut into <strong>numbered pieces</strong> that fit each picture's space. Each piece carries a small label (tag <code>CHAIN1</code>, the message id, its piece number and the total), so Reveal can put the pieces back in order, whatever order you upload them in, and says exactly which one is missing ("Add picture 2 of 3"). If the message already fits in the first picture, you simply get one normal picture.</p>
+
+    <h3>▦ QR code for text</h3>
+    <p>A stego sentence can be shown as a <strong>QR code</strong>, to scan with a phone and paste into Reveal. The invisible characters survive because a QR code stores the text's exact bytes. They are expensive, though: each invisible character takes 3 bytes in the QR code, and each hidden byte needs 4 of them (12 bytes of QR space per hidden byte), so only short messages fit. A message that is too long gets a clear error instead of a broken code.</p>
   </section>
 
   <!-- ===================== 5. INTERACTIVE ===================== -->
