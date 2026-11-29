@@ -29,6 +29,7 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT.parent / "Member 1"))
 sys.path.insert(0, str(ROOT.parent / "Member 2"))
 sys.path.insert(0, str(ROOT.parent / "Member 4"))
+sys.path.append(str(ROOT.parent / "Member 5"))  # appended, so its helper modules never shadow the app's
 
 import image_stego as img  # noqa: E402  (Member 1's module)
 import text_stega as txt  # noqa: E402  (Member 2's text carrier)
@@ -36,6 +37,7 @@ import db  # noqa: E402
 import mailer  # noqa: E402
 import member4  # noqa: E402  (Member 4: Learn tab + History tab)
 import extras  # noqa: E402  (self-destruct date, split secret, QR code)
+import member5  # noqa: E402  (Member 5: Testing tab)
 
 VERIFY_EMAIL = os.environ.get("STEGO_VERIFY_EMAIL", "0") == "1"  # off for now: accounts work without the e-mailed code
 ACCENTS = ("navy", "sky", "red", "green", "purple")  # app colour choices in Settings
@@ -77,6 +79,7 @@ app.config.update(
     SESSION_COOKIE_SAMESITE="Lax",
 )
 member4.init_app(app)  # Member 4: Learn + History (see ../Member 4/README.md)
+member5.init_app(app)  # Member 5: Testing tab (see ../Member 5/README.md)
 # Sessions are not permanent: the cookie ends when the browser closes, and the
 # page itself signs out on every load, so users sign in each time they enter.
 

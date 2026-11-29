@@ -1,0 +1,120 @@
+/* Member 5: Testing tab. Uses Member 3's colour variables, so accent colours and dark mode just work. */
+.m5 { max-width: 980px; padding: 8px 24px 40px; color: var(--ink); font-size: 14.5px; line-height: 1.55; }
+.m5 h2 { font-size: 19px; margin: 0 0 6px; }
+.m5 h3 { font-size: 15.5px; margin: 0 0 6px; }
+.m5 h4 { font-size: 13px; margin: 14px 0 4px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.m5 p { margin: 0 0 10px; }
+.m5 code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .9em; background: var(--blue-soft); padding: 1px 5px; border-radius: 5px; overflow-wrap: anywhere; }
+.m5-muted { color: var(--muted); }
+.m5-card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; margin: 14px 0; }
+
+/* headline numbers */
+.m5-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(128px, 100%), 1fr)); gap: 10px; margin-top: 12px; }
+.m5-tile { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; }
+.m5-tile b { font-size: 21px; color: var(--ink); line-height: 1.2; }
+.m5-tile span { font-size: 13px; font-weight: 600; }
+.m5-tile small { font-size: 12px; color: var(--muted); }
+
+/* inner tabs */
+.m5-tabs { display: flex; gap: 6px; margin: 16px 0 0; flex-wrap: wrap; }
+.m5-tab { font: inherit; font-weight: 600; font-size: 13.5px; padding: 8px 16px; border-radius: 99px; border: 1px solid var(--blue-line); background: var(--blue-soft); color: var(--blue); cursor: pointer; }
+.m5-tab.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+
+/* live run */
+.m5-runbar { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
+.m5-field { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; font-weight: 600; color: var(--muted); }
+.m5-field select, .m5-field input { font: inherit; font-size: 14px; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; min-width: 0; }
+.m5-grow { flex: 1 1 220px; }
+.m5-progress { height: 8px; background: var(--bg); border: 1px solid var(--line); border-radius: 99px; margin: 14px 0 8px; overflow: hidden; }
+.m5-progress div { height: 100%; width: 0; background: var(--grad); transition: width .15s linear; }
+.m5-counts { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+.m5-counts .pass b { color: var(--ok); } .m5-counts .fail b { color: var(--err); } .m5-counts .known b { color: #d97706; }
+.m5-banner { margin-top: 12px; padding: 12px 14px; border-radius: 10px; font-size: 14px; }
+.m5-banner.pass { background: rgba(22,163,74,.1); border-left: 4px solid var(--ok); }
+.m5-banner.fail { background: var(--err-bg); border-left: 4px solid var(--err); }
+
+.m5-file header { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.m5-file header h3 { margin: 0; }
+.m5-pill { margin-left: auto; font-size: 12px; font-weight: 700; padding: 2px 10px; border-radius: 99px; background: var(--bg); border: 1px solid var(--line); color: var(--muted); }
+.m5-pill.pass { background: rgba(22,163,74,.12); border-color: rgba(22,163,74,.35); color: var(--ok); }
+.m5-pill.fail { background: var(--err-bg); border-color: var(--err); color: var(--err); }
+.m5-tests { list-style: none; margin: 0; padding: 0; }
+.m5-test > button { width: 100%; display: flex; align-items: center; gap: 10px; font: inherit; font-size: 13.5px; text-align: left; color: var(--ink); background: none; border: 0; border-radius: 8px; padding: 5px 8px; cursor: pointer; }
+.m5-test > button:hover { background: var(--hover); }
+.m5-ic { flex: none; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 800; background: var(--bg); color: var(--muted); border: 1px solid var(--line); }
+.m5-name { flex: 1; }
+.m5-ms { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.m5-test.wait .m5-name { color: var(--muted); }
+.m5-test.pass .m5-ic { background: var(--ok); border-color: var(--ok); color: #fff; }
+.m5-test.fail .m5-ic { background: var(--err); border-color: var(--err); color: #fff; }
+.m5-test.fail .m5-ms { color: var(--err); font-weight: 600; }
+.m5-test.known .m5-ic { background: #f59e0b; border-color: #f59e0b; color: #fff; }
+.m5-test.known .m5-ms { color: #d97706; font-weight: 600; }
+.m5-test.skip .m5-ic { background: var(--line); }
+.m5-test.now > button { background: var(--blue-soft); }
+.m5-more { padding: 4px 8px 10px 38px; }
+.m5-code { margin: 0 0 8px; padding: 10px 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; line-height: 1.5; overflow-x: auto; white-space: pre; }
+.m5-code.m5-err { border-left: 4px solid #f59e0b; max-height: 240px; }
+
+/* step-by-step demos */
+.m5-form { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin: 10px 0 4px; }
+.m5-seg { display: inline-flex; border: 1px solid var(--blue-line); border-radius: 10px; overflow: hidden; }
+.m5-seg button { font: inherit; font-size: 13.5px; font-weight: 600; padding: 8px 14px; border: 0; background: var(--blue-soft); color: var(--blue); cursor: pointer; }
+.m5-seg button.active { background: var(--blue); color: #fff; }
+.m5-steps { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 8px; }
+.m5-step { display: flex; gap: 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; }
+.m5-step.enter { animation: m5-in .35s ease-out; }
+.m5-step p { margin: 2px 0 0; font-size: 13.5px; }
+.m5-step .m5-detail { white-space: pre-wrap; word-break: break-word; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12.5px; }
+.m5-step.verdict { border-color: var(--blue-line); background: var(--blue-soft); }
+.m5-step.attack { border-left: 4px solid var(--err); }
+.m5-step.defence { border-left: 4px solid var(--ok); }
+.m5-n { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--grad); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 13px; }
+.m5-step-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.m5-badge { font-size: 12px; font-weight: 700; padding: 2px 10px; border-radius: 99px; }
+.m5-badge.ok { background: rgba(22,163,74,.14); color: var(--ok); }
+.m5-badge.info { background: var(--blue-soft); color: var(--blue); }
+.m5-badge.bad { background: var(--err-bg); color: var(--err); }
+@keyframes m5-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .m5-step.enter { animation: none; } .m5-progress div { transition: none; } }
+
+/* results */
+.m5-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 14px; }
+.m5-chart { margin: 0; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 10px; }
+.m5-chart img { width: 100%; height: auto; display: block; border-radius: 8px; background: #fff; }
+.m5-chart figcaption { font-size: 13px; color: var(--muted); margin-top: 6px; }
+@media (max-width: 760px) { .m5 { padding: 8px 12px 32px; } .m5-charts { grid-template-columns: 1fr; } .m5-tile b { font-size: 18px; } }
+
+/* "Can it be detected?" */
+.m5-badge.warn { background: rgba(245,158,11,.16); color: #b45309; }
+.m5-banner.warn { background: rgba(245,158,11,.12); border-left: 4px solid #f59e0b; }
+.m5 textarea { font: inherit; font-size: 14px; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; resize: vertical; width: 100%; box-sizing: border-box; }
+.m5-step.known { border-left: 4px solid var(--blue-line); }
+.m5-lsb { display: block; width: min(100%, 480px); margin-top: 8px; border-radius: 8px; border: 1px solid var(--line); image-rendering: pixelated; }
+.m5-curve { display: block; width: 100%; max-width: 420px; margin-top: 8px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; }
+.m5-curve polyline { fill: none; stroke: var(--blue); stroke-width: 2; }
+.m5-curve .m5-curve-ref { stroke: var(--line); stroke-dasharray: 3 3; }
+.m5-curve text { font-size: 10px; fill: var(--muted); }
+
+/* choice bars, test groups, compact checks */
+.m5-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.m5-chip { font: inherit; font-size: 13px; font-weight: 600; padding: 6px 12px; border-radius: 99px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; }
+.m5-chip.active { background: var(--blue-soft); border-color: var(--blue); color: var(--ink); box-shadow: inset 0 0 0 1px var(--blue); }
+.m5-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 0 14px; }
+.m5-group header { display: flex; align-items: flex-start; gap: 10px; }
+.m5-group header > div { flex: 1; }
+.m5-group h3 { margin: 0 0 4px; }
+.m5-group p { margin: 0 0 6px; font-size: 13.5px; }
+.m5-pill.busy { color: var(--blue); }
+.m5-link { font: inherit; font-size: 13px; font-weight: 600; color: var(--blue); background: none; border: 0; padding: 0; cursor: pointer; }
+.m5-group-list { margin-top: 8px; }
+.m5-checks { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 6px; }
+.m5-check > button { width: 100%; display: flex; align-items: center; gap: 10px; font: inherit; font-size: 14px; text-align: left; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; cursor: pointer; }
+.m5-check > button:hover { border-color: var(--blue-line); }
+.m5-check-title { flex: 1; font-weight: 600; }
+.m5-check.info > button { cursor: default; }
+.m5-check-more { padding: 6px 12px 4px; }
+.m5-chart figcaption { font-size: 14px; font-weight: 600; color: var(--ink); margin: 0 0 8px; }
+.m5-small { font-size: 12.5px; margin-top: 10px; }
+.m5-wipe { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+.m5-wiped textarea { width: 100%; }

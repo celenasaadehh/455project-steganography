@@ -4,6 +4,7 @@ numpy>=1.24,<3
 cryptography>=42,<49
 pillow-heif>=0.18,<3
 Flask>=3.0,<4
+segno>=1.6,<2
 # Charts written by the evaluation and birthday attack scripts
 matplotlib>=3.8,<4
 # Detection experiment (steganalysis.py): chi-square test and the sample photos

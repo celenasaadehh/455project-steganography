@@ -5,7 +5,7 @@ A website for hiding a secret message inside a picture or an ordinary sentence, 
 - **Accounts.** Sign up with an e-mail address and a password. Users sign in on every visit. Optional profile picture. E-mail verification (a 6-digit code) is built in but **switched off for now**; start the server with `STEGO_VERIFY_EMAIL=1` to turn it on.
 - **Hide.** Pick a picture from the built-in gallery of 10, one of your own, or an upload (PNG, JPEG, BMP, iPhone HEIC). Write the secret and a password (at least 6 characters), choose PNG, JPEG or BMP, and the stego picture downloads straight away. A black-and-white picture stays black-and-white. *Text* mode hides the secret in invisible characters inside a visible sentence; copy it or save it as `.txt`. A meter shows how much the picture can hold, and **X-ray** / **Show hidden** let you see where the message went.
 - **Reveal.** Upload (or drop) a stego picture, or paste stego text, enter the password, and the message appears. After 5 wrong passwords in 15 minutes the account has to wait; Sign in is limited the same way.
-- **Gallery / Learn / History / Settings** in the left column. Learn and History come from Member 4.
+- **Gallery / Learn / History / Testing / Settings** in the left column. Learn and History come from Member 4, Testing from Member 5.
 
 The server stores **nothing you hide or reveal**: Hide builds the picture or text in memory and returns it to the browser; Reveal reads the upload and forgets it.
 

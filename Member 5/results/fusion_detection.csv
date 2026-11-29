@@ -1,0 +1,10 @@
+bits_per_colour_value,method,pictures,fusion_auc,fusion_spread,best_single_detector,best_single_auc,auc_Chi-square,auc_RS analysis,auc_SPA,auc_WS,auc_HCF-COM,auc_Adjacency HCF-COM,auc_ALE
+0.05,Plain LSB (random),225,0.774,0.052,WS,0.801,0.517,0.769,0.759,0.801,0.542,0.513,0.512
+0.05,Team's method (flips),225,0.652,0.017,RS analysis,0.7,0.51,0.7,0.666,0.697,0.524,0.501,0.503
+0.05,Team's method (safe ±1),225,0.522,0.022,WS,0.526,0.502,0.515,0.513,0.526,0.494,0.501,0.502
+0.1,Plain LSB (random),225,0.865,0.089,WS,0.888,0.535,0.866,0.863,0.888,0.576,0.519,0.52
+0.1,Team's method (flips),225,0.756,0.044,WS,0.768,0.516,0.75,0.734,0.768,0.537,0.499,0.508
+0.1,Team's method (safe ±1),225,0.519,0.017,WS,0.534,0.513,0.524,0.52,0.534,0.507,0.508,0.509
+0.2,Plain LSB (random),225,0.963,0.036,WS,0.953,0.572,0.93,0.939,0.953,0.635,0.538,0.535
+0.2,Team's method (flips),225,0.831,0.072,WS,0.858,0.54,0.84,0.823,0.858,0.549,0.492,0.514
+0.2,Team's method (safe ±1),225,0.516,0.018,SPA,0.528,0.526,0.522,0.528,0.522,0.515,0.516,0.514

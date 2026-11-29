@@ -1,0 +1,111 @@
+{# Member 5: Testing tab, included in Member 3's index.html #}
+<link rel="stylesheet" href="{{ url_for('member5.static', filename='member5.css') }}">
+<section class="view" data-view="testing" hidden>
+  <div class="m5" data-m5 dir="ltr" translate="no">
+    <section class="m5-card m5-intro">
+      <h2>Does it work, how well, and can it be detected?</h2>
+      <p class="m5-muted">Member 5's part: automated tests on the team's real code, live demos, an attack on our own app with the detectors from the research, and the measured results.</p>
+      <div class="m5-tiles" data-m5-tiles></div>
+    </section>
+
+    <div class="m5-tabs" role="tablist" aria-label="What to show">
+      <button type="button" class="m5-tab active" role="tab" aria-selected="true" data-m5-tab="run">Does it work?</button>
+      <button type="button" class="m5-tab" role="tab" aria-selected="false" data-m5-tab="damage">Damage test</button>
+      <button type="button" class="m5-tab" role="tab" aria-selected="false" data-m5-tab="birthday">Birthday attack</button>
+      <button type="button" class="m5-tab" role="tab" aria-selected="false" data-m5-tab="detect">Can it be detected?</button>
+      <button type="button" class="m5-tab" role="tab" aria-selected="false" data-m5-tab="results">Results</button>
+    </div>
+
+    <!-- 1. Does it work? The automated tests, grouped -->
+    <div data-m5-panel="run" role="tabpanel">
+      <section class="m5-card">
+        <div class="m5-chips" role="group" aria-label="Which tests" data-m5-groups></div>
+        <div class="m5-runbar">
+          <button type="button" class="btn primary" data-m5-run>Run the tests</button>
+          <span class="m5-muted" data-m5-elapsed></span>
+        </div>
+        <div class="m5-progress" aria-hidden="true"><div data-m5-bar></div></div>
+        <div class="m5-counts" data-m5-counts></div>
+        <div class="m5-banner" data-m5-banner hidden></div>
+      </section>
+      <div class="m5-groups" data-m5-list></div>
+    </div>
+
+    <!-- 2. Damage test -->
+    <div data-m5-panel="damage" role="tabpanel" hidden>
+      <section class="m5-card">
+        <h3>Damage test: never a wrong message</h3>
+        <p class="m5-muted">Hide a message, check an untouched copy, then damage the picture or the sentence in seven ways. The rule: the right message or a clear error, <b>never a different message</b>.</p>
+        <form class="m5-form" data-m5-damage>
+          <div class="m5-seg" data-m5-carrier>
+            <button type="button" class="active" aria-pressed="true" data-value="image">Picture</button>
+            <button type="button" aria-pressed="false" data-value="text">Sentence</button>
+          </div>
+          <label class="m5-field m5-grow">Secret message
+            <input name="message" maxlength="300" value="Meet me at the library at 5pm" required>
+          </label>
+          <label class="m5-field">Password (optional)
+            <input name="password" type="password" autocomplete="off" placeholder="no password">
+          </label>
+          <button type="submit" class="btn primary">Run the damage test</button>
+        </form>
+        <div class="status" data-m5-damage-status></div>
+        <ol class="m5-steps" data-m5-damage-out></ol>
+      </section>
+    </div>
+
+    <!-- 3. Birthday attack -->
+    <div data-m5-panel="birthday" role="tabpanel" hidden>
+      <section class="m5-card">
+        <h3>Birthday attack on our own checksum</h3>
+        <p class="m5-muted">Without a password, a hidden message is protected only by a CRC-32 checksum (32 bits, no key). Two messages with the same CRC-32 turn up after tens of thousands of tries, not 4.3 billion. Watch the attack swap a hidden message without any error, then fail once a password is used.</p>
+        <button type="button" class="btn primary" data-m5-birthday>Run the birthday attack</button>
+        <ol class="m5-steps" data-m5-birthday-out></ol>
+      </section>
+    </div>
+
+    <!-- 4. Can it be detected? (steganalysis of one picture or text, and the censor's answer) -->
+    <div data-m5-panel="detect" role="tabpanel" hidden>
+      <section class="m5-card">
+        <h3>Attack it: can someone tell a message is hidden?</h3>
+        <p class="m5-muted">Give a picture (for example one you just made with Hide) or a text. The classic detectors from the research run on it, like an attacker without the password. Click a check for its explanation. Nothing is stored.</p>
+        <form class="m5-form" data-m5-detect-picture>
+          <label class="m5-field m5-grow">Picture
+            <input type="file" name="image" accept="image/png,image/bmp,image/jpeg,image/heic,image/heif,.heic,.heif" required>
+          </label>
+          <label class="m5-field m5-grow">Original (optional: an attacker who has it)
+            <input type="file" name="original" accept="image/png,image/bmp,image/jpeg,image/heic,image/heif,.heic,.heif">
+          </label>
+          <button type="submit" class="btn primary">Check the picture</button>
+        </form>
+        <form class="m5-form" data-m5-detect-text>
+          <label class="m5-field m5-grow">Text
+            <textarea name="text" rows="3" maxlength="200000" placeholder="Paste a text, for example one copied from Hide"></textarea>
+          </label>
+          <button type="submit" class="btn primary">Check the text</button>
+        </form>
+        <div class="status" data-m5-detect-status></div>
+        <div class="m5-banner" data-m5-detect-verdict hidden></div>
+        <ul class="m5-checks" data-m5-detect-out></ul>
+        <div class="m5-wipe" data-m5-wipe hidden>
+          <div class="m5-runbar">
+            <button type="button" class="btn secondary" data-m5-wipe-go>Wipe it, like a censor</button>
+            <span class="m5-muted">A censor who cannot tell can still destroy every last-bit message, invisibly.</span>
+          </div>
+          <ul class="m5-checks" data-m5-wipe-out></ul>
+          <div class="m5-wiped" data-m5-wiped></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 5. Results -->
+    <div data-m5-panel="results" role="tabpanel" hidden>
+      <section class="m5-card">
+        <div class="m5-chips" role="group" aria-label="Which result" data-m5-chart-choice></div>
+        <figure class="m5-chart" data-m5-chart></figure>
+        <p class="m5-muted m5-small">Made by the five experiments. All numbers and tables are in <code>Member 5/README.md</code> and <code>Member 5/results/</code>.</p>
+      </section>
+    </div>
+  </div>
+</section>
+<script defer src="{{ url_for('member5.static', filename='member5.js') }}"></script>

@@ -38,7 +38,6 @@ import zlib
 
 import numpy as np
 
-import charts
 import common
 from common import image_stego, text_stego, to_array, to_bytes
 
@@ -362,6 +361,8 @@ def part_4(say: Report, rate: float) -> list[dict]:
 # --------------------------------------------------------------------- charts
 
 def tries_chart(rows: list[dict]):
+    import charts  # matplotlib is needed only to draw the charts, not for the attack or its tests
+
     figure, axes = charts.new_chart(
         "A collision needs about 2^(n/2) messages, not 2^n",
         "Random messages drawn until two share an n-bit check value (mean of the runs, logarithmic scale)")
@@ -384,6 +385,8 @@ def tries_chart(rows: list[dict]):
 
 
 def probability_chart(ordered: np.ndarray):
+    import charts  # matplotlib is needed only to draw the charts, not for the attack or its tests
+
     values = 2 ** 32
     half = tries_for_half(values)
     figure, axes = charts.new_chart(

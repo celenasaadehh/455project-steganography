@@ -2,8 +2,9 @@
 
 The earlier experiments measured how much a picture CHANGES (PSNR). That is not the
 same as how easy the hidden data is to DETECT. This script attacks the stego pictures
-with three classic detectors from the research literature and measures how often each
-one catches them.
+with four classic detectors from the research literature and measures how often each
+one catches them. The detectors are in detect.py, which the Testing tab also uses to
+check one picture or text at a time.
 
 Detectors (all look only at the picture, without the password or the original):
   Chi-square attack  Westfeld and Pfitzmann (1999). Flipping last bits makes the counts
@@ -14,6 +15,9 @@ Detectors (all look only at the picture, without the password or the original):
                      when their last bits are flipped.
   Sample pair        Dumitrescu, Wu and Wang (2003). Estimates the same share from
   analysis (SPA)     statistics of neighbouring pixel pairs. Usually the most accurate.
+  Weighted stego     Fridrich and Goljan (2004), improved by Ker and Boehme (2008). Predicts
+  analysis (WS)      every value from its neighbours and measures how far values lean
+                     towards their "flipped" partner, giving most weight to smooth areas.
 
 Hiding methods compared, at the same message sizes (bits per colour value; a black-and-white
 tile counts one value per pixel, because the team's code keeps such pictures grey):
@@ -42,10 +46,10 @@ import statistics
 import warnings
 
 import numpy as np
-from scipy.stats import chi2
 
 import charts
 import common
+from detect import chi_square_p, chi_square_scan_score, rs_estimate, spa_estimate, ws_estimate  # noqa: F401
 from common import image_stego, text_stega, to_bytes, to_image
 
 TILE = 256
@@ -55,114 +59,19 @@ TEAM = "Team's method"
 SEQUENTIAL = "Sequential LSB"
 RANDOM = "Random LSB"
 METHODS = (TEAM, SEQUENTIAL, RANDOM)
-DETECTORS = ("Chi-square", "RS analysis", "SPA")
+DETECTORS = ("Chi-square", "RS analysis", "SPA", "WS")
 PHOTOS = ("astronaut", "coffee", "chelsea", "rocket", "camera", "coins", "moon", "brick", "grass",
           "gravel", "immunohistochemistry", "hubble_deep_field", "cell", "retina", "clock")
 
 
 # ==================================================================== detectors
 
-def chi_square_p(values: np.ndarray) -> float:
-    """Westfeld-Pfitzmann chi-square attack. Returns the probability of embedding (near 1 = detected)."""
-    histogram = np.bincount(np.asarray(values, dtype=np.int64).ravel(), minlength=256)[:256].astype(np.float64)
-    even, odd = histogram[0::2], histogram[1::2]
-    expected = (even + odd) / 2
-    keep = expected > 4                      # categories with enough data, as in the original attack
-    if keep.sum() < 2:
-        return 0.0
-    statistic = float(np.sum((even[keep] - expected[keep]) ** 2 / expected[keep]))
-    return float(chi2.sf(statistic, int(keep.sum()) - 1))
-
-
-def _flip_positive(x):  # F1: 0<->1, 2<->3, ... (what LSB replacement does)
-    return x ^ 1
-
-
-def _flip_negative(x):  # F-1: -1<->0, 1<->2, 3<->4, ...
-    return ((x + 1) ^ 1) - 1
-
-
-def _rs_counts(groups: np.ndarray) -> tuple[float, float, float, float]:
-    """Share of regular and singular groups for the mask [0, 1, 1, 0] and its negative."""
-    mask = np.array([0, 1, 1, 0], dtype=bool)
-
-    def smoothness(g):
-        return np.abs(np.diff(g, axis=-1)).sum(axis=-1)
-
-    base = smoothness(groups)
-    positive = groups.copy()
-    positive[..., mask] = _flip_positive(positive[..., mask])
-    negative = groups.copy()
-    negative[..., mask] = _flip_negative(negative[..., mask])
-    fp, fn = smoothness(positive), smoothness(negative)
-    return (float(np.mean(fp > base)), float(np.mean(fp < base)),
-            float(np.mean(fn > base)), float(np.mean(fn < base)))
-
-
-def _rs_channel(channel: np.ndarray) -> float:
-    estimates = []
-    for plane in (channel, channel.T):                     # horizontal and vertical groups of 4
-        height, width = plane.shape
-        groups = plane[:, : width // 4 * 4].reshape(height, width // 4, 4).astype(np.int32)
-        r_m, s_m, r_n, s_n = _rs_counts(groups)
-        r_m1, s_m1, r_n1, s_n1 = _rs_counts(groups ^ 1)   # the same picture with every last bit flipped
-        d0, d1 = r_m - s_m, r_m1 - s_m1
-        dn0, dn1 = r_n - s_n, r_n1 - s_n1
-        a, b, c = 2 * (d1 + d0), dn0 - dn1 - d1 - 3 * d0, d0 - dn0
-        if abs(a) < 1e-12:
-            x = -c / b if abs(b) > 1e-12 else 0.0
-        else:
-            disc = b * b - 4 * a * c
-            if disc < 0:
-                x = -b / (2 * a)
-            else:
-                roots = ((-b + disc ** 0.5) / (2 * a), (-b - disc ** 0.5) / (2 * a))
-                x = min(roots, key=abs)
-        estimates.append(x / (x - 0.5) if abs(x - 0.5) > 1e-12 else 1.0)
-    return float(np.mean(estimates))
-
-
-def rs_estimate(pixels: np.ndarray) -> float:
-    """RS analysis. Estimated share of colour values carrying a hidden bit (0 = clean)."""
-    return float(np.mean([_rs_channel(pixels[:, :, c]) for c in range(pixels.shape[2])]))
-
-
-def _spa_channel(channel: np.ndarray) -> float:
-    estimates = []
-    for plane in (channel, channel.T):                     # horizontal and vertical neighbours
-        u = plane[:, :-1].astype(np.int32).ravel()
-        v = plane[:, 1:].astype(np.int32).ravel()
-        v_even = (v & 1) == 0
-        x = np.count_nonzero((v_even & (u < v)) | (~v_even & (u > v)))
-        y = np.count_nonzero((v_even & (u > v)) | (~v_even & (u < v)))
-        z = np.count_nonzero(u == v)
-        w = np.count_nonzero(((u >> 1) == (v >> 1)) & (u != v))
-        total = u.size
-        a, b, c = (w + z) / 2, 2 * x - total, y - x
-        if a == 0:
-            p = -c / b if b else 0.0
-        else:
-            disc = b * b - 4 * a * c
-            roots = ((-b - max(disc, 0) ** 0.5) / (2 * a), (-b + max(disc, 0) ** 0.5) / (2 * a))
-            p = min(roots)
-        estimates.append(p)
-    return float(np.mean(estimates))
-
-
-def spa_estimate(pixels: np.ndarray) -> float:
-    """Sample pair analysis. Estimated share of colour values carrying a hidden bit (0 = clean)."""
-    return float(np.mean([_spa_channel(pixels[:, :, c]) for c in range(pixels.shape[2])]))
-
-
-def chi_square_scan_score(pixels: np.ndarray) -> float:
-    """The attack as Westfeld and Pfitzmann use it: test the first 1%, 2%, ... 100% of the picture
-    in reading order and keep the highest probability of embedding."""
-    values = pixels.reshape(-1)
-    return max(chi_square_p(values[: values.size * percent // 100]) for percent in range(1, 101))
+# The detectors live in detect.py, shared with the Testing tab's "Can it be detected?" panel.
 
 
 def scores(pixels: np.ndarray) -> dict[str, float]:
-    return {"Chi-square": chi_square_scan_score(pixels), "RS analysis": rs_estimate(pixels), "SPA": spa_estimate(pixels)}
+    return {"Chi-square": chi_square_scan_score(pixels), "RS analysis": rs_estimate(pixels), "SPA": spa_estimate(pixels),
+            "WS": ws_estimate(pixels)}
 
 
 # ================================================================ hiding methods
@@ -214,8 +123,10 @@ def hide(method: str, pixels: np.ndarray, rate: float, rng: np.random.Generator)
 
 # ======================================================================= covers
 
-def photo_tiles() -> dict[str, np.ndarray]:
-    """Tiles of 256 x 256 from the real photos bundled with scikit-image (no download)."""
+def photo_tiles(size: int = TILE, limit: int | None = MAX_TILES_PER_PHOTO) -> dict[str, np.ndarray]:
+    """Tiles of size x size from the real photos bundled with scikit-image (no download), at most
+    `limit` per photo (None = every tile), in reading order. Names are "<photo>-<row>-<column>"
+    (the default 256 x 256 tiles keep their short names, such as "rocket-00")."""
     import skimage.data
 
     tiles = {}
@@ -226,11 +137,17 @@ def photo_tiles() -> dict[str, np.ndarray]:
         if image.ndim == 2:
             image = np.stack([image] * 3, axis=-1)
         image = image[:, :, :3].astype(np.uint8)
-        rows, columns = image.shape[0] // TILE, image.shape[1] // TILE
-        positions = [(r, c) for r in range(rows) for c in range(columns)][:MAX_TILES_PER_PHOTO]
+        rows, columns = image.shape[0] // size, image.shape[1] // size
+        positions = [(r, c) for r in range(rows) for c in range(columns)][:limit]
         for r, c in positions:
-            tiles[f"{name}-{r}{c}"] = np.ascontiguousarray(image[r * TILE:(r + 1) * TILE, c * TILE:(c + 1) * TILE])
+            key = f"{name}-{r}{c}" if size == TILE else f"{name}-{r}-{c}"
+            tiles[key] = np.ascontiguousarray(image[r * size:(r + 1) * size, c * size:(c + 1) * size])
     return tiles
+
+
+def photo_of(tile_name: str) -> str:
+    """The photo a tile was cut from (for keeping all tiles of one photo on the same side of a test)."""
+    return tile_name.split("-")[0]
 
 
 def gallery_pictures() -> dict[str, np.ndarray]:
@@ -334,6 +251,103 @@ def grey_cover_check(tiles: dict[str, np.ndarray], rng: np.random.Generator) -> 
     return rows
 
 
+# ============================================================ calibration and verdicts
+
+def ws_calibration(tiles: dict[str, np.ndarray], rng: np.random.Generator) -> list[dict]:
+    """What WS reads for a known share of last bits overwritten at random positions (median over the tiles)."""
+    rows = []
+    for share in (0.0, 0.05, 0.1, 0.2, 0.5):
+        readings = []
+        for pixels in tiles.values():
+            values = _values(pixels)
+            out = random_lsb(values, int(share * values.size), rng) if share else values
+            readings.append(ws_estimate(np.stack([out] * 3, axis=-1) if out.ndim == 2 else out))
+        rows.append({"true_share": share, "median_ws_reading": round(statistics.median(readings), 3),
+                     "lowest": round(min(readings), 3), "highest": round(max(readings), 3)})
+    return rows
+
+
+def verdict_check(tiles: dict[str, np.ndarray], rng: np.random.Generator) -> list[dict]:
+    """The verdicts of the Testing tab's "Can it be detected?" panel (detect.check_picture) on clean tiles and
+    on tiles with plain LSB written from the top-left. Black-and-white tiles are saved as real grey files."""
+    from detect import check_picture
+
+    def picture_file(values: np.ndarray) -> bytes:
+        return to_bytes(common.Image.fromarray(values))
+
+    rows = []
+    for label, share in (("Clean", 0.0), ("Plain LSB in 20% of the values", 0.2), ("Plain LSB in 50% of the values", 0.5)):
+        counts = {"found": 0, "likely": 0, "possible": 0, "none": 0}
+        for pixels in tiles.values():
+            values = _values(pixels)
+            if share:
+                values = sequential_lsb(values, int(share * values.size), rng)
+            counts[check_picture(picture_file(values))["verdict"]["outcome"]] += 1
+        rows.append({"pictures": label, "hidden_data_found": counts["found"], "hidden_data_likely": counts["likely"],
+                     "possible_hidden_data": counts["possible"], "nothing_found": counts["none"]})
+    return rows
+
+
+# ============================================================== format-aware detection
+
+def format_check(rng: np.random.Generator) -> list[dict]:
+    """Format-aware steganalysis: the attacker has the team's code (it is public) and looks for Member 1's
+    43-byte header, or Member 2's text packet. This is not a statistic: a picture is flagged only when
+    its tag "ILAB", its CRC-32 and its fields are valid, which a clean picture does by chance at most
+    about once in 2^64 tries. The hardening (+-1 changes) does not help here: it hides the changes, not the format."""
+    import re
+
+    import hardening
+    from detect import _own_format, check_text
+
+    def flagged(data: bytes) -> tuple[bool, int | None]:
+        own = _own_format(data)
+        found = re.search(r"(?:of |\()([\d,]+) bytes", own["detail"])
+        return own["outcome"] == "found", int(found.group(1).replace(",", "")) if found else None
+
+    rows = []
+    clean = {"photo tiles 128 x 128": photo_tiles(128, None), "photo tiles 256 x 256": photo_tiles()}
+    for label, tiles in clean.items():
+        hits = sum(flagged(to_bytes(common.Image.fromarray(_values(p))))[0] for p in tiles.values())
+        rows.append({"pictures": f"clean {label}", "count": len(tiles), "flagged": hits, "length_read_right": ""})
+    gallery = common.gallery_covers()
+    if gallery:
+        rows.append({"pictures": "clean gallery pictures", "count": len(gallery),
+                     "flagged": sum(flagged(data)[0] for data in gallery.values()), "length_read_right": ""})
+    tiles = photo_tiles()
+    for password in (None, "pw-format-1"):
+        for label, rate in (("10-byte message", None), ("nearly full", 0.2)):
+            for variant in ("flips", "safe +-1"):
+                hits = right = 0
+                for pixels in tiles.values():
+                    size = 10 if rate is None else message_bytes(pixels, rate) - (16 if password else 4)
+                    message = rng.integers(0, 256, size, dtype=np.uint8).tobytes()
+                    cover = to_bytes(common.Image.fromarray(_values(pixels)))
+                    block = hardening.flips() if variant == "flips" else hardening.plus_minus_one(rng)
+                    with block:
+                        stego = image_stego.embed(cover, message, password=password).image
+                    found, length = flagged(stego)
+                    hits += found
+                    right += length == size
+                rows.append({"pictures": f"team's method, {'password' if password else 'no password'}, {label}, {variant}",
+                             "count": len(tiles), "flagged": hits, "length_read_right": right})
+    if common.jpeg_ready():
+        jpeg_tiles = dict(list(tiles.items())[:10])
+        hits = sum(flagged(image_stego.embed(to_bytes(common.Image.fromarray(p)), "jpeg", password="pw-format-1",
+                                             output_format="JPEG").image)[0] for p in jpeg_tiles.values())
+        rows.append({"pictures": "team's JPEG mode, password, 4-byte message", "count": len(jpeg_tiles), "flagged": hits,
+                     "length_read_right": ""})
+    covers = {"English": common.letter_paragraph(400), "Arabic": "مرحبا بكم جميعا في الاجتماع الأسبوعي يوم الخميس بعد الظهر " * 3}
+    texts = {"clean": list(covers.values()) + ["Family 👨‍👩‍👧 photo attached", "می‌خواهم بروم"],
+             "stego": [text_stega.hide(c, secret, pw) for c in covers.values() for secret in ("a", "x" * 50)
+                       for pw in (None, "pw-format-1")]}
+    for kind, items in texts.items():
+        hits = sum(next(s for s in check_text(t)["steps"] if s["title"].startswith("Our own format"))["outcome"] == "found"
+                   for t in items)
+        rows.append({"pictures": f"{kind} texts (Member 2's packet)", "count": len(items), "flagged": hits, "length_read_right": ""})
+    return rows
+
+
 # ========================================================================= text
 
 ZERO_WIDTH = {"​", "‌", "‍", "⁠", "⁣", "﻿"}
@@ -377,7 +391,7 @@ COLOURS = {TEAM: charts.BLUE, SEQUENTIAL: charts.ORANGE, RANDOM: "#1baf7a"}
 def auc_chart(rows: list[dict], label: str, filename: str, title: str):
     import matplotlib.pyplot as plt
 
-    figure, panels = plt.subplots(1, 3, figsize=(11, 4.6), dpi=160, sharey=True)
+    figure, panels = plt.subplots(1, len(DETECTORS), figsize=(14, 4.6), dpi=160, sharey=True)
     figure.patch.set_facecolor(charts.SURFACE)
     figure.suptitle(title,
                     x=0.015, y=0.98, ha="left", va="top", fontsize=12.5, fontweight="bold", color=charts.INK)
@@ -449,7 +463,7 @@ def main():
         common.write_table("detect_gallery", gallery_rows)
         common.print_table("Detection on the website's gallery pictures", gallery_rows)
         print("\nChart:", auc_chart(gallery_rows, "the 10 website gallery pictures", "detect_auc_gallery.png",
-                                          "On the gallery pictures RS and SPA barely work; the chi-square scan catches only sequential LSB").name)
+                                          "On the gallery pictures RS and SPA barely work, WS works on larger messages, chi-square only on sequential LSB").name)
 
     # A photo whose clean version passes the scan everywhere, so any rise comes from the hidden data.
     # (Some clean photos already look "embedded" to this attack; those are its false alarms.)
@@ -458,10 +472,21 @@ def main():
     common.write_table("detect_chi_square_scan", scan)
     print("Chart:", scan_chart(scan, photo).name)
 
+    calibration = ws_calibration(tiles, rng)
+    common.write_table("detect_ws_calibration", calibration)
+    common.print_table("WS reading for a known share of random last bits (51 photo tiles)", calibration)
+    verdicts = verdict_check(tiles, rng)
+    common.write_table("detect_verdicts", verdicts)
+    common.print_table('Verdicts of the "Can it be detected?" panel on the photo tiles', verdicts)
+
     grey = grey_cover_check(tiles, rng)
     common.write_table("detect_greyscale_cover", grey)
     print(f"\nBlack-and-white uploads: channels differ after hiding 10 bytes in "
           f"{sum(r['channels_differ_after_10_byte_message'] for r in grey)} of {len(grey)}.")
+
+    formats = format_check(rng)
+    common.write_table("detect_format", formats)
+    common.print_table("Format-aware detection: the attacker looks for the team's public header or text packet", formats)
 
     known = known_cover_check(rng)
     if known:

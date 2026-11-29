@@ -1,0 +1,15 @@
+pictures,count,flagged,length_read_right
+clean photo tiles 128 x 128,340,0,
+clean photo tiles 256 x 256,51,0,
+clean gallery pictures,10,0,
+"team's method, no password, 10-byte message, flips",51,51,51
+"team's method, no password, 10-byte message, safe +-1",51,51,51
+"team's method, no password, nearly full, flips",51,51,51
+"team's method, no password, nearly full, safe +-1",51,51,51
+"team's method, password, 10-byte message, flips",51,51,51
+"team's method, password, 10-byte message, safe +-1",51,51,51
+"team's method, password, nearly full, flips",51,51,51
+"team's method, password, nearly full, safe +-1",51,51,51
+"team's JPEG mode, password, 4-byte message",10,10,
+clean texts (Member 2's packet),4,0,
+stego texts (Member 2's packet),8,8,

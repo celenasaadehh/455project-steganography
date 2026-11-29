@@ -11,12 +11,16 @@ Run from the "Member 5" folder:
 """
 from __future__ import annotations
 
+import base64
 import io
+import itertools
 import os
 import sys
 import tempfile
 import unittest
+from datetime import datetime, timedelta
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -266,6 +270,166 @@ class WebsiteTests(unittest.TestCase):
         stored = db.DB.read_bytes()
         self.assertNotIn(secret.encode("utf-8"), stored)
         self.assertNotIn(stego.encode("utf-8"), stored)
+
+    # ------------------------------------- new features: self-destruct, split, spread, QR
+
+    def picture_upload(self, seed=1, size=(64, 64), name="cover.png"):
+        return (io.BytesIO(to_bytes(common.noise_image(*size, seed=seed))), name)
+
+    @staticmethod
+    def parts_of(response) -> list[bytes]:
+        """The pictures of a split or spread hide, decoded from their data URIs."""
+        body = response.get_json()
+        return [base64.b64decode(part["data"].split(",", 1)[1]) for part in body["parts"]]
+
+    def reveal_pictures(self, client, pictures: list[bytes], password="pw-test-1"):
+        """Reveal with the first picture in "image" and the others as extra pictures, in this order."""
+        fields = {"carrier": "image", "password": password, "image": (io.BytesIO(pictures[0]), "p1.png")}
+        if len(pictures) > 1:
+            fields["more"] = [(io.BytesIO(p), f"p{i}.png") for i, p in enumerate(pictures[1:], 2)]
+        return client.post("/api/reveal", data=fields, content_type="multipart/form-data")
+
+    def later(self, minutes: int):
+        """Pretend the website's clock is this many minutes in the future."""
+        return mock.patch.object(self.website, "_now", return_value=self.website._now() + timedelta(minutes=minutes))
+
+    def test_self_destruct_reveals_before_the_date_and_refuses_after_it(self):
+        # One hour: readable now, refused two hours later with code "expired".
+        stego = self.hide(self.alice, carrier="text", cover="See you at lunch.", message="gone soon",
+                          expires="60").get_json()
+        self.assertIsNotNone(stego["expires"])
+        opened = self.reveal(self.bob, carrier="text", text=stego["text"]).get_json()
+        self.assertEqual((opened["message"], opened["expires"]), ("gone soon", stego["expires"]))
+        # The clock is set to the exact minute before and the exact minute of the date (naive UTC, like app._now).
+        expires_at = datetime.strptime(stego["expires"], "%Y-%m-%dT%H:%M:%SZ")
+        with mock.patch.object(self.website, "_now", return_value=expires_at - timedelta(minutes=1)):
+            self.assertEqual(self.reveal(self.bob, carrier="text", text=stego["text"]).status_code, 200)
+        with mock.patch.object(self.website, "_now", return_value=expires_at):
+            refused = self.reveal(self.bob, carrier="text", text=stego["text"])
+            self.assertEqual((refused.status_code, refused.get_json().get("code")), (410, "expired"))
+            self.assertNotIn("gone soon", str(refused.get_json()))
+        # The same with a picture: the date travels inside the hidden message.
+        response = self.hide(self.alice, carrier="image", image=self.picture_upload(), format="PNG",
+                             message="picture gone soon", expires="1440")
+        self.assertTrue(response.headers.get("X-Stego-Expires"))
+        picture = response.data
+        response.close()
+        self.assertEqual(self.reveal_picture(self.bob, picture).get_json()["message"], "picture gone soon")
+        with self.later(2 * 1440):
+            self.assertEqual(self.reveal_picture(self.bob, picture).get_json().get("code"), "expired")
+
+    def test_an_expired_picture_can_still_be_read_without_the_website(self):
+        # A known limit (README, security notes): the date is checked by the website, not by the encryption.
+        # Anyone with the picture, the password and Member 1's code reads the message after the date.
+        import extras
+        response = self.hide(self.alice, carrier="image", image=self.picture_upload(), format="PNG",
+                             message="still readable", expires="60")
+        picture = response.data
+        response.close()
+        with self.later(2 * 60):
+            self.assertEqual(self.reveal_picture(self.bob, picture).get_json().get("code"), "expired")
+        message, when = extras.unwrap_expiry(image_stego.extract(picture, password="pw-test-1").decode("utf-8"))
+        self.assertEqual(message, "still readable")
+        self.assertIsNotNone(when)                                   # the date is there, but nothing enforces it
+        with self.assertRaises(image_stego.PasswordError):          # without the password it stays unreadable
+            image_stego.extract(picture)
+
+    def test_self_destruct_needs_the_lock_and_a_listed_time(self):
+        no_lock = self.hide(self.alice, carrier="text", cover="A cover.", message="x", lock="0", password="", expires="60")
+        self.assertEqual(no_lock.status_code, 400)
+        self.assertIn("password lock", no_lock.get_json()["error"])
+        for minutes in ("5", "-60", "soon"):
+            with self.subTest(expires=minutes):
+                self.assertEqual(self.hide(self.alice, carrier="text", cover="A cover.", message="x",
+                                           expires=minutes).status_code, 400)
+
+    def test_split_gives_two_different_pictures_that_reveal_in_either_order(self):
+        response = self.hide(self.alice, carrier="image", format="PNG", message="only both halves together",
+                             split="1", image=self.picture_upload(1), image2=self.picture_upload(2, name="other.png"),
+                             expires="1440")
+        self.assertEqual(response.status_code, 200, response.get_json())
+        self.assertTrue(response.get_json()["split"])
+        expires = response.get_json()["expires"]
+        first, second = self.parts_of(response)
+        self.assertNotEqual(first, second)
+        for order in ([first, second], [second, first]):
+            with self.subTest(part_1_first=order[0] == first):
+                opened = self.reveal_pictures(self.bob, order).get_json()
+                self.assertEqual((opened["message"], opened["expires"]), ("only both halves together", expires))
+        # One half alone is not enough, and the algorithm alone finds only random-looking bytes in it.
+        for half in (first, second):
+            alone = self.reveal_picture(self.bob, half)
+            self.assertEqual((alone.status_code, alone.get_json().get("code")), (400, "need_part"))
+            self.assertNotIn(b"only both halves", image_stego.extract(half, password="pw-test-1"))
+        # Halves of two different messages are refused.
+        other = self.hide(self.alice, carrier="image", format="PNG", message="a different message!!",
+                          split="1", image=self.picture_upload(3), image2=self.picture_upload(4))
+        mixed = self.reveal_pictures(self.bob, [first, self.parts_of(other)[1]])
+        self.assertEqual((mixed.status_code, mixed.get_json().get("code")), (400, "need_part"))
+        self.assertIn("different messages", mixed.get_json()["error"])
+
+    def test_message_spread_over_three_pictures_reveals_in_every_order(self):
+        secret = "".join(chr(65 + i % 26) for i in range(600))      # too long for one 64 x 64 picture
+        response = self.hide(self.alice, carrier="image", format="PNG", message=secret, more_count="2",
+                             image=self.picture_upload(1), image_m0=self.picture_upload(2), image_m1=self.picture_upload(3))
+        self.assertEqual(response.status_code, 200, response.get_json())
+        self.assertTrue(response.get_json()["chain"])
+        pieces = self.parts_of(response)
+        self.assertEqual(len(pieces), 3)
+        for order in itertools.permutations(pieces):
+            with self.subTest(order=[pieces.index(p) + 1 for p in order]):
+                self.assertEqual(self.reveal_pictures(self.bob, list(order)).get_json()["message"], secret)
+        missing = self.reveal_pictures(self.bob, [pieces[0], pieces[2]])
+        self.assertEqual((missing.status_code, missing.get_json().get("code")), (400, "need_part"))
+        self.assertIn("Add picture 2 of 3", missing.get_json()["error"])
+
+    def test_short_message_with_extra_pictures_is_one_normal_picture(self):
+        response = self.hide(self.alice, carrier="image", format="PNG", message="short enough", more_count="2",
+                             image=self.picture_upload(1), image_m0=self.picture_upload(2), image_m1=self.picture_upload(3))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.mimetype, "image/png")      # a file download, not a list of pictures
+        picture = response.data
+        response.close()
+        self.assertEqual(self.reveal_picture(self.bob, picture).get_json()["message"], "short enough")
+
+    def test_message_too_long_even_for_all_the_pictures(self):
+        response = self.hide(self.alice, carrier="image", format="PNG", message="x" * 2000, more_count="1",
+                             image=self.picture_upload(1), image_m0=self.picture_upload(2))
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("Add another picture", response.get_json()["error"])
+
+    def test_an_ordinary_picture_among_the_added_ones_is_named(self):
+        stego = self.hide_picture(self.alice, image=self.picture_upload(1), format="PNG", message="real one")
+        ordinary = to_bytes(common.noise_image(64, 64, seed=9))
+        refused = self.reveal_pictures(self.bob, [stego, ordinary])
+        self.assertEqual((refused.status_code, refused.get_json().get("code")), (400, "need_part"))
+        self.assertIn("Picture 2 has no hidden message", refused.get_json()["error"])
+
+    @unittest.expectedFailure
+    def test_two_separate_messages_given_together_are_refused(self):
+        # Issue 8 (Member 3's extras.combine): two ordinary stego pictures of two different hides, given to
+        # Reveal together, return the first message and silently drop the second one.
+        one = self.hide_picture(self.alice, image=self.picture_upload(1), format="PNG", message="message one")
+        two = self.hide_picture(self.alice, image=self.picture_upload(2), format="PNG", message="message two")
+        refused = self.reveal_pictures(self.bob, [one, two])
+        self.assertEqual((refused.status_code, refused.get_json().get("code")), (400, "need_part"))
+
+    def test_qr_code_of_a_stego_text(self):
+        try:
+            import segno  # noqa: F401
+        except ImportError:
+            self.skipTest("segno is not installed (pip install -r requirements.txt)")
+        stego = self.hide(self.alice, carrier="text", cover="Scan me.", message="via QR").get_json()["text"]
+        answer = self.alice.post("/api/qr", json={"text": stego}).get_json()
+        self.assertTrue(answer["ok"])
+        prefix, data = answer["png"].split(",", 1)
+        self.assertEqual(prefix, "data:image/png;base64")
+        self.assertTrue(base64.b64decode(data).startswith(b"\x89PNG"))
+        too_long = self.alice.post("/api/qr", json={"text": "x" * 5000})
+        self.assertEqual(too_long.status_code, 400)
+        self.assertIn("too long for a QR code", too_long.get_json()["error"])
+        self.assertEqual(self.alice.post("/api/qr", json={"text": ""}).status_code, 400)
+        self.assertEqual(self.website.app.test_client().post("/api/qr", json={"text": stego}).status_code, 401)
 
     # ------------------------------------------- Member 4: History and Learn tabs
 

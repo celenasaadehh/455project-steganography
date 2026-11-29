@@ -1,0 +1,43 @@
+bits_per_colour_value,method,detector,auc
+0.05,Team's method (flips),Chi-square,0.506
+0.05,Team's method (flips),RS analysis,0.705
+0.05,Team's method (flips),SPA,0.715
+0.05,Team's method (flips),WS,0.739
+0.05,Team's method (flips),HCF-COM,0.525
+0.05,Team's method (flips),Adjacency HCF-COM,0.5
+0.05,Team's method (flips),ALE,0.511
+0.05,Safe ±1,Chi-square,0.496
+0.05,Safe ±1,RS analysis,0.515
+0.05,Safe ±1,SPA,0.517
+0.05,Safe ±1,WS,0.528
+0.05,Safe ±1,HCF-COM,0.494
+0.05,Safe ±1,Adjacency HCF-COM,0.503
+0.05,Safe ±1,ALE,0.502
+0.1,Team's method (flips),Chi-square,0.503
+0.1,Team's method (flips),RS analysis,0.783
+0.1,Team's method (flips),SPA,0.814
+0.1,Team's method (flips),WS,0.806
+0.1,Team's method (flips),HCF-COM,0.532
+0.1,Team's method (flips),Adjacency HCF-COM,0.498
+0.1,Team's method (flips),ALE,0.505
+0.1,Safe ±1,Chi-square,0.497
+0.1,Safe ±1,RS analysis,0.549
+0.1,Safe ±1,SPA,0.531
+0.1,Safe ±1,WS,0.539
+0.1,Safe ±1,HCF-COM,0.493
+0.1,Safe ±1,Adjacency HCF-COM,0.5
+0.1,Safe ±1,ALE,0.503
+0.2,Team's method (flips),Chi-square,0.52
+0.2,Team's method (flips),RS analysis,0.893
+0.2,Team's method (flips),SPA,0.91
+0.2,Team's method (flips),WS,0.91
+0.2,Team's method (flips),HCF-COM,0.56
+0.2,Team's method (flips),Adjacency HCF-COM,0.494
+0.2,Team's method (flips),ALE,0.501
+0.2,Safe ±1,Chi-square,0.5
+0.2,Safe ±1,RS analysis,0.538
+0.2,Safe ±1,SPA,0.528
+0.2,Safe ±1,WS,0.533
+0.2,Safe ±1,HCF-COM,0.495
+0.2,Safe ±1,Adjacency HCF-COM,0.51
+0.2,Safe ±1,ALE,0.508

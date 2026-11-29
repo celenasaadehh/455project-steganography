@@ -1,0 +1,4 @@
+bits_per_colour_value,pictures,refused_flips,refused_simple_plus_minus,refused_safe_plus_minus,share_of_changes_turned_back_into_flips
+0.05,51,0,27,0,0.0017
+0.1,51,0,28,0,0.0018
+0.2,51,0,30,0,0.002
