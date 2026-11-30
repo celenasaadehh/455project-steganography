@@ -185,7 +185,7 @@
           <li>Use the salt${t.encrypted ? ' + password' : ''} to find the message groups in the same random order and read them.</li>
           <li>${t.encrypted ? 'Decrypt with AES-256-GCM. A wrong password breaks the seal and is refused.' : 'Check the CRC to make sure nothing was damaged.'}</li></ol>
           <div class="m4-secret">${esc(t.recovered)}</div>
-          ${t.ok ? '<div class="m4-note ok">✓ Recovered exactly, by Member 1\'s real <code>extract()</code>.</div>' : '<div class="status error">The recovered text does not match.</div>'}
+          ${t.ok ? '<div class="m4-note ok">✓ Recovered exactly, by the same code the Reveal page uses.</div>' : '<div class="status error">The recovered text does not match.</div>'}
           <div class="m4-row"><a class="btn secondary" download="stego-learn.png" href="data:image/png;base64,${t.png_base64}">Download this picture</a>
           <span class="m4-muted">Never resize, crop or convert it, or the message is lost.</span></div>`;
       } },
@@ -280,7 +280,7 @@
           <li>Join the bits into bytes and check the tag (<code>${t.locked ? 'TL' : 'TS'}</code>).</li>
           <li>${t.locked ? 'Decrypt with the password (AES-256-GCM).' : 'Check the length and the CRC.'}</li></ol>
           <div class="m4-secret">${esc(t.recovered)}</div>
-          ${t.ok ? '<div class="m4-note ok">✓ Recovered exactly, by Member 2\'s real <code>reveal()</code>.</div>' : ''}`;
+          ${t.ok ? '<div class="m4-note ok">✓ Recovered exactly, by the same code the Reveal page uses.</div>' : ''}`;
         checkBox(el);
       } },
     ];
@@ -406,7 +406,7 @@
     out.innerHTML = robustTable(modes.map(m => m.label), rows) +
       `<p>PNG mode survived <b>${survived} of ${modes[0].rows.length}</b> changes. It hides in the exact last bit of each value, so anything that recalculates the pixels (brightness, resizing, JPEG) erases the message. Cropping or rotating also breaks it, because every pixel moves to a new position.</p>` +
       (res.lab.jpeg_available ? '<p>JPEG mode is built differently and survives JPEG re-saving, at the cost of much less space.</p>'
-        : '<div class="m4-note">Our app also has a <b>JPEG mode</b> designed to survive JPEG re-saving. It needs a one-time setup on this computer (see Member 1\'s guide); once set up, a second column appears here.</div>') +
+        : '<div class="m4-note">Our app also has a <b>JPEG mode</b> designed to survive JPEG re-saving. It needs a one-time setup on the server; once set up, a second column appears here.</div>') +
       '<div class="m4-note warn"><b>Lesson:</b> send stego pictures as a file or as PNG. Many chat apps resize and convert photos to JPEG, which erases a PNG-mode message.</div>';
   });
   $('[data-m4-rtxt-go]')?.addEventListener('click', async (e) => {
@@ -423,7 +423,7 @@
     const survived = res.lab.rows.filter(r => r.ok).length;
     out.hidden = false;
     out.innerHTML = robustTable(['Zero-width text'], rows) +
-      `<p>The text survived <b>${survived} of ${res.lab.rows.length}</b> changes. Visible edits don't matter, because the invisible characters sit after the first word. But anything that deletes invisible characters erases the message${res.lab.rows.find(r => r.key === 'emoji' && !r.ok) ? ', and so does adding a joined emoji, because emoji use one of the same invisible characters (a known issue found by Member 5\'s tests)' : ''}.</p>`;
+      `<p>The text survived <b>${survived} of ${res.lab.rows.length}</b> changes. Visible edits don't matter, because the invisible characters sit after the first word. But anything that deletes invisible characters erases the message${res.lab.rows.find(r => r.key === 'emoji' && !r.ok) ? ', and so does adding a joined emoji, because emoji use one of the same invisible characters' : ''}.</p>`;
   });
 
   /* ================= HISTORY ================= */

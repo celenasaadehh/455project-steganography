@@ -8,8 +8,8 @@
     <a href="#m4-lock">Password lock</a>
     <a href="#m4-extras">Extra options</a>
     <a href="#m4-try">See it step by step</a>
-    <a href="#m4-detect">🔍 Detection lab</a>
-    <a href="#m4-robust">🧪 What breaks it?</a>
+    <a href="#m4-detect">Detection lab</a>
+    <a href="#m4-robust">What breaks it?</a>
     <a href="#m4-compare">Compared to others</a>
   </nav>
 
@@ -32,7 +32,7 @@
     <h3>The basic idea: the last bit</h3>
     <p>A picture is a grid of <strong>pixels</strong>. Every pixel has three colour values, <span class="m4-r">Red</span>, <span class="m4-g">Green</span> and <span class="m4-b">Blue</span>, each a number from 0 to 255 stored as 8 bits. The <strong>last bit</strong> is the least important: changing it moves the value by only 1, which no eye can see.</p>
     <p class="m4-eq">Red = 204 = <code>1100110<u>0</u></code> &nbsp;→&nbsp; <code>1100110<u>1</u></code> = 205</p>
-    <p>The simplest method (called <strong>LSB</strong>, least significant bit) writes one message bit into the last bit of every colour value, starting at the top-left. It works, but the changes are crowded together at the top of the picture, and statistical tools can spot them. <strong>Our app (Member 1's code) improves this in four ways:</strong></p>
+    <p>The simplest method (called <strong>LSB</strong>, least significant bit) writes one message bit into the last bit of every colour value, starting at the top-left. It works, but the changes are crowded together at the top of the picture, and statistical tools can spot them. <strong>Stego Studio improves this in four ways:</strong></p>
 
     <div class="m4-steps">
       <div class="m4-step"><span>1</span><div>
@@ -71,7 +71,7 @@
   <!-- ===================== 3. TEXT ===================== -->
   <section class="m4-card" id="m4-text">
     <h2>How we hide a message in text</h2>
-    <p>Unicode, the system computers use for all the world's letters, includes characters that are <strong>completely invisible</strong> and take up no space. They exist for languages such as Arabic and Persian, to control how letters join. Our app (Member 2's code) uses <strong>four</strong> of them, so each invisible character carries <strong>2 bits</strong>:</p>
+    <p>Unicode, the system computers use for all the world's letters, includes characters that are <strong>completely invisible</strong> and take up no space. They exist for languages such as Arabic and Persian, to control how letters join. Stego Studio uses <strong>four</strong> of them, so each invisible character carries <strong>2 bits</strong>:</p>
     <div class="m4-symbols">
       <div><span class="m4-zw z0">00</span> U+200B Zero Width Space</div>
       <div><span class="m4-zw z1">01</span> U+200C Zero Width Non-Joiner</div>
@@ -97,7 +97,7 @@
       <li>The message is encrypted with <strong>AES-256-GCM</strong>. GCM also adds a 16-byte "seal" (authentication tag): if the password is wrong <em>or</em> one bit of the carrier was changed, the app refuses instead of showing garbage.</li>
       <li>For pictures, the password also decides <strong>which pixels</strong> hold the message.</li>
     </ol>
-    <p>Share the password another way, for example by phone. Without the lock, an unlocked message is protected only by a 32-bit CRC check value, which catches accidents but not attackers: Member 5's birthday attack found two different messages with the same CRC after only about 80,000 tries on average, out of 4.3 billion possible values, so a hidden message could be swapped for a fake one that still passes the check.</p>
+    <p>Share the password another way, for example by phone. Without the lock, an unlocked message is protected only by a 32-bit CRC check value, which catches accidents but not attackers: a birthday attack (the same maths as the "birthday paradox") finds two different messages with the same CRC after only about 80,000 tries on average, out of 4.3 billion possible values, so a hidden message could be swapped for a fake one that still passes the check.</p>
   </section>
 
   <!-- ===================== EXTRA OPTIONS ===================== -->
@@ -105,12 +105,12 @@
     <h2>Extra options when hiding</h2>
     <p>These options change only <em>what</em> gets hidden. The hiding itself is still done by the picture and text methods above.</p>
 
-    <h3>⏱ Self-destruct</h3>
+    <h3>Self-destruct</h3>
     <p>With the lock on, a message can expire after 1 hour, 1 day, 7 days or 30 days. The expiry date is written in front of your message <strong>before</strong> it is encrypted and hidden, so it travels inside the sealed part. After that date, Reveal refuses the message.</p>
     <p><b>Why it needs the lock:</b> without encryption, anyone could edit the date in the hidden bits and recompute the simple CRC check, so the message would never expire. Inside AES-GCM, changing even one bit of the date breaks the seal and the message is refused.</p>
     <p class="m4-muted">The date is checked by the website, not by the maths: someone with the password and the raw hiding code could still read an expired message.</p>
 
-    <h3>✂ Split into two pictures</h3>
+    <h3>Split into two pictures</h3>
     <p>Your message is turned into two halves, each hidden in its own picture. <strong>Each half alone is pure random noise</strong>; only both together give the message. It works like a one-time pad:</p>
     <ol class="m4-ol">
       <li>Make a random "pad" <b>R</b> exactly as long as the message <b>M</b>.</li>
@@ -126,10 +126,10 @@
       <div data-m4-xor-out></div>
     </div>
 
-    <h3>➕ Add another picture</h3>
+    <h3>Add another picture</h3>
     <p>When a message is too long for one picture, more pictures can be added (up to 10). The message is cut into <strong>numbered pieces</strong> that fit each picture's space. Each piece carries a small label (tag <code>CHAIN1</code>, the message id, its piece number and the total), so Reveal can put the pieces back in order, whatever order you upload them in, and says exactly which one is missing ("Add picture 2 of 3"). If the message already fits in the first picture, you simply get one normal picture.</p>
 
-    <h3>▦ QR code for text</h3>
+    <h3>QR code for text</h3>
     <p>A stego sentence can be shown as a <strong>QR code</strong>, to scan with a phone and paste into Reveal. The invisible characters survive because a QR code stores the text's exact bytes. They are expensive, though: each invisible character takes 3 bytes in the QR code, and each hidden byte needs 4 of them (12 bytes of QR space per hidden byte), so only short messages fit. A message that is too long gets a clear error instead of a broken code.</p>
   </section>
 
@@ -174,7 +174,7 @@
 
   <!-- ===================== LAB 1: DETECTION ===================== -->
   <section class="m4-card" id="m4-detect">
-    <h2>🔍 Lab: can it be detected?</h2>
+    <h2>Lab: can it be detected?</h2>
     <p>Hiding a message is only half the story. <strong>Steganalysis</strong> is the science of <em>finding</em> hidden messages. This lab hides the <strong>same random message</strong> in the same picture two ways, with <b>plain LSB</b> (the textbook method) and with <b>our app</b>, then attacks both with a classic detector:</p>
     <p><b>The chi-square attack</b> (Westfeld &amp; Pfitzmann, 2000). LSB hiding makes each pair of colour values (like 100 and 101) appear almost equally often. The attack reads the picture from top to bottom and measures how "suspiciously equal" those pairs are, giving a probability from 0% to 100% that data is hidden.</p>
     <div class="m4-lab" data-m4-lab="detect">
@@ -196,7 +196,7 @@
 
   <!-- ===================== LAB 2: ROBUSTNESS ===================== -->
   <section class="m4-card" id="m4-robust">
-    <h2>🧪 Lab: what breaks the message?</h2>
+    <h2>Lab: what breaks the message?</h2>
     <p>Once it leaves your computer, a picture or text can be changed by apps, by editing or by people. This lab hides a message with <strong>our real code</strong>, applies everyday changes one by one, and tries to reveal the message after each.</p>
     <div class="m4-tabs" role="tablist">
       <button class="m4-tab active" data-m4-rtab="img" role="tab">Picture</button>
