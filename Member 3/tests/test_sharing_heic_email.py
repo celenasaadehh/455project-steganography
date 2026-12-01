@@ -279,7 +279,8 @@ class MailerSettingsTests(unittest.TestCase):
         env = {k: "" for k in mailer.KEYS}
         with mock.patch.dict(os.environ, env), mock.patch.object(mailer, "ENV_FILE", Path("/nonexistent/mail.env")):
             self.assertFalse(mailer.configured())
-            self.assertEqual(set(mailer.missing()), {"SMTP_USER", "SMTP_PASS", "SMTP_HOST"})
+            # The project's sender address (and so Gmail's host) is built in; only the App Password must be set.
+            self.assertEqual(set(mailer.missing()), {"SMTP_PASS"})
             with self.assertRaises(mailer.MailError):
                 mailer.send("a@b.co", "s", "t")
 
