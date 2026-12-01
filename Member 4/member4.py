@@ -49,6 +49,10 @@ CREATE TABLE IF NOT EXISTS member4_history (
   details TEXT NOT NULL DEFAULT ''-- e.g. "Split into 2 pictures · Self-destructs 01 Dec 2026, 10:00 UTC"
 );
 CREATE INDEX IF NOT EXISTS idx_m4_hist ON member4_history(user_id, created);
+CREATE TABLE IF NOT EXISTS member4_welcome (
+  user_id INTEGER PRIMARY KEY,   -- one row once the account has been shown the "start with Learn" welcome
+  seen TEXT NOT NULL DEFAULT (datetime('now'))
+);
 """
 
 IMAGE_METHODS = {
@@ -162,6 +166,20 @@ def learn_check_text():
                                                           request.form.get("password") or None))
 
 
+# ---------------------------------------------------------------- Welcome (first sign-in goes to Learn)
+@bp.get("/api/learn/welcome")
+def learn_welcome():
+    """Is this the account's first visit? The welcome is recommended, never forced, and shown only once."""
+    seen = db.one("SELECT 1 AS x FROM member4_welcome WHERE user_id=?", _uid()) is not None
+    return jsonify(ok=True, first_time=not seen)
+
+
+@bp.post("/api/learn/welcome")
+def learn_welcome_seen():
+    db.run("INSERT OR IGNORE INTO member4_welcome(user_id) VALUES (?)", _uid())
+    return jsonify(ok=True)
+
+
 # ---------------------------------------------------------------- History
 def _row(r: dict) -> dict:
     return {k: r[k] for k in ("id", "created", "action", "carrier", "method", "message_chars", "other", "error", "details")} | {
@@ -255,7 +273,7 @@ def _was_locked(carrier: str, pictures: list) -> bool:
     try:
         if carrier == "text":
             _, _, packet = txt.read_packet(request.form.get("text", ""))
-            return packet[:2] in (txt.LOCKED_MAGIC, txt.SPREAD_LOCKED_MAGIC)
+            return packet[:2] in (txt.LOCKED_MAGIC, getattr(txt, "SPREAD_LOCKED_MAGIC", txt.LOCKED_MAGIC))
         if not pictures:
             return False
         stream = pictures[0].stream
@@ -279,6 +297,7 @@ def _record(response):
         if ep == "delete_me":
             if ok:
                 db.run("DELETE FROM member4_history WHERE user_id=?", uid)
+                db.run("DELETE FROM member4_welcome WHERE user_id=?", uid)
             return response
         carrier = "text" if request.form.get("carrier") == "text" else "image"
         if ep == "hide_secret":

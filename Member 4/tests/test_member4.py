@@ -74,7 +74,7 @@ class TextTrace(unittest.TestCase):
         t = L.trace_text("See you tomorrow!", "gate B")
         self.assertTrue(t["ok"])
         self.assertEqual(t["stats"]["hidden_chars"], (4 + len("gate B") + 4) * 4)  # header + message + CRC, 4 chars per byte
-        self.assertEqual(t["payload_rows"][0]["field"], "Tag 'DS'")
+        self.assertIn(t["payload_rows"][0]["field"], ("Tag 'DS'", "Tag 'TS'"))  # spread format, or the older one-run format
 
     def test_visible_text_unchanged(self):
         import text_stega as txt
@@ -209,9 +209,25 @@ class HistoryApi(unittest.TestCase):
         h = self._history(a)[0]
         self.assertFalse(h["locked"]); self.assertEqual(h["other"], "p.png")
 
+    def test_welcome_is_shown_once_per_account_and_deleted_with_it(self):
+        import db
+        a = self.app.test_client()
+        self.login(a, f"w{uuid.uuid4().hex[:8]}@t.com")
+        self.assertTrue(a.get("/api/learn/welcome").get_json()["first_time"])
+        self.assertTrue(a.post("/api/learn/welcome").get_json()["ok"])
+        self.assertTrue(a.post("/api/learn/welcome").get_json()["ok"])          # twice is fine
+        self.assertFalse(a.get("/api/learn/welcome").get_json()["first_time"])
+        b = self.app.test_client()
+        self.login(b, f"w{uuid.uuid4().hex[:8]}@t.com")
+        self.assertTrue(b.get("/api/learn/welcome").get_json()["first_time"])   # another account still gets it
+        uid = a.get("/api/me").get_json()["user"]["id"]
+        self.assertTrue(a.delete("/api/me", json={"password": "secret123"}).get_json()["ok"])
+        self.assertIsNone(db.one("SELECT 1 AS x FROM member4_welcome WHERE user_id=?", uid))
+
     def test_requires_login(self):
         self.assertEqual(self.app.test_client().get("/api/history").status_code, 401)
         self.assertEqual(self.app.test_client().post("/api/learn/text").status_code, 401)
+        self.assertEqual(self.app.test_client().get("/api/learn/welcome").status_code, 401)
 
 
 if __name__ == "__main__":

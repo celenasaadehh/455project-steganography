@@ -217,15 +217,16 @@ def _try_extract(data: bytes, message: str, password: str | None) -> dict:
 
 def robustness_image(cover: bytes, message: str, password: str | None = None) -> dict:
     out = {"modes": []}
-    modes = [("PNG", "PNG (default, most capacity)")]
+    modes = [("PNG", "PNG (most space, send as a file)")]
     try:
         img.capacity(cover, "JPEG")
-        modes.append(("JPEG", "JPEG mode (built to survive JPEG)"))
+        modes.append(("JPEG", "JPEG (WhatsApp-safe photo)"))
         jpeg_ok = True
     except Exception:
         jpeg_ok = False
     for fmt, label in modes:
-        stego = img.embed(cover, message, password=password, output_format=fmt).image
+        side = getattr(img, "MESSENGER_MAX_SIDE", None) if fmt == "JPEG" else None   # as the Hide page makes it
+        stego = img.embed(cover, message, password=password, output_format=fmt, **({"max_side": side} if side else {})).image
         arr = _rgb(stego)
         rows = []
         for key, name, attack in IMAGE_ATTACKS:
