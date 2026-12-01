@@ -39,6 +39,8 @@ def config() -> dict:
             k, v = k.strip(), v.strip().strip('"').strip("'")
             if k in KEYS and not cfg[k]:
                 cfg[k] = v
+    if not cfg["SMTP_USER"]:
+        cfg["SMTP_USER"] = "hraibec@gmail.com"
     cfg["SMTP_USER"] = cfg["SMTP_USER"].strip()
     if cfg["SMTP_USER"].lower().endswith(("@gmail.com", "@googlemail.com")):
         cfg["SMTP_HOST"] = cfg["SMTP_HOST"] or "smtp.gmail.com"
