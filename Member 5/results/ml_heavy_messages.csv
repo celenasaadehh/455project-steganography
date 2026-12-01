@@ -1,0 +1,5 @@
+bits_per_colour_value,method,hidden_bits_per_value,ml_auc,ml_auc_spread,ml_error_own_cutoff,ml_error_own_cutoff_spread,ml_p_e,ml_p_e_spread,ws_auc,ws_auc_spread,ws_p_e,ws_p_e_spread,ml_auc_tile_split_leak,ml_auc_tile_split_leak_spread
+0.5,Random LSB (flips),0.5,0.795,0.169,0.297,0.121,0.242,0.139,0.976,0.035,0.026,0.043,0.886,0.043
+0.5,LSB matching (±1),0.5,0.724,0.176,0.356,0.141,0.28,0.149,0.505,0.053,0.431,0.038,0.86,0.062
+1.0,Random LSB (flips),1.0,0.833,0.167,0.198,0.147,0.185,0.143,0.995,0.01,0.009,0.014,0.955,0.016
+1.0,LSB matching (±1),1.0,0.74,0.174,0.316,0.164,0.26,0.138,0.462,0.055,0.445,0.049,0.892,0.028

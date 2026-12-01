@@ -53,47 +53,120 @@ GALLERY = HERE.parent / "Member 3" / "static" / "gallery"
 bp = Blueprint("member5", __name__, template_folder="templates",
                static_folder="static", static_url_path="/member5/static")
 
-FILE_TITLES = {
-    "test_image_algorithm": "Picture hiding (Member 1)",
-    "test_text_algorithm": "Text hiding, through the website's names (Member 2)",
-    "test_text_steganography_folder": "Text hiding, English and Arabic (Member 2)",
-    "test_integration": "Everything together, through the real website (Members 1 to 4)",
-    "test_extras": "Website extras: self-destruct, split, spread, QR (Member 3)",
-    "test_detect": "Can it be detected? The detectors on one picture or text",
-    "test_steganalysis": "Detection experiment: the detectors on many photos",
-    "test_hardening": "Hardening: ±1 changes instead of flips",
-    "test_ml_steganalysis": "Machine-learning steganalysis (SPAM features and an FLD ensemble)",
-    "test_pooled_steganalysis": "Many pictures from one sender, and the message size",
-    "test_jpeg_steganalysis": "Attacking the team's JPEG mode (calibration)",
-    "test_fusion_steganalysis": "All classic detectors combined by a learned classifier (fusion)",
-    "test_birthday_attack": "Birthday attack: the maths and the collision search",
-    "test_testing_tab": "This Testing tab",
-}
-# Short names for the choice bar, and one sentence each saying what the group proves.
-FILE_SHORT = {
-    "test_image_algorithm": "Pictures", "test_text_algorithm": "Text", "test_text_steganography_folder": "English & Arabic",
-    "test_integration": "Website", "test_extras": "Extras", "test_detect": "Detectors",
-    "test_steganalysis": "Detection experiment", "test_hardening": "Hardening", "test_ml_steganalysis": "Machine learning",
-    "test_pooled_steganalysis": "Many pictures", "test_jpeg_steganalysis": "JPEG attack", "test_fusion_steganalysis": "Fusion",
-    "test_birthday_attack": "Birthday attack",
-    "test_testing_tab": "This tab",
-}
-FILE_SUMMARY = {
-    "test_image_algorithm": "Every message comes back exactly, passwords work, the picture barely changes, and damage never gives a wrong message.",
-    "test_text_algorithm": "Messages hidden in sentences come back exactly, the visible text never changes, and any damage is caught.",
-    "test_text_steganography_folder": "The same text hiding in English and Arabic sentences, through the text module's own functions.",
-    "test_integration": "The real website: hide, download, reveal, passwords and wrong-password limits, self-destruct, split and spread pictures, QR, History and Learn.",
-    "test_extras": "The extras on their own: split halves are random noise alone, spread pieces join in any order, the self-destruct date survives.",
-    "test_detect": "The checks behind \"Can it be detected?\" find hidden data and leave clean pictures and texts alone.",
-    "test_steganalysis": "The detectors of the detection experiment give the right answers on photos with a known answer.",
-    "test_hardening": "With ±1 changes the team's pictures still read back with the unchanged reader, and RS, SPA and WS lose them.",
-    "test_ml_steganalysis": "The machine-learning detector's features and classifier are correct, and it learns to catch hidden data.",
-    "test_pooled_steganalysis": "Averaging a detector over many pictures and estimating the message size work on known answers.",
-    "test_jpeg_steganalysis": "The calibration attack on the team's JPEG mode measures what it should, without unfair covers.",
-    "test_fusion_steganalysis": "The learned combination of the 7 classic detectors learns the right weights and never mixes photos between learning and testing.",
-    "test_birthday_attack": "The birthday-attack formulas and the collision search are correct.",
-    "test_testing_tab": "This tab itself: live runs, the demos, the numbers and sign-in.",
-}
+# The test files are the levels of the "Run the tests" game, in this order, in three worlds that follow
+# the work: does it work (the tester), can it be broken (the hacker), can it be fixed (the defender).
+# The tests also run in this order (see start_run), so the levels light up one after another.
+WORLDS = [
+    {"id": "works", "title": "Does it work?", "role": "The tester",
+     "summary": "Every feature of the team's code, through its own functions and through the real website."},
+    {"id": "broken", "title": "Can it be broken?", "role": "The hacker",
+     "summary": "The attacks from the research: a forged message, the classic and learned detectors, many pictures."},
+    {"id": "fixed", "title": "Can it be fixed?", "role": "The defender",
+     "summary": "The fix for what the attacks found, checked to keep every message readable."},
+]
+LEVELS = [
+    {"file": "test_image_algorithm", "world": "works", "short": "Pictures", "title": "Picture hiding (Member 1)",
+     "summary": "Every message comes back exactly, passwords work, the picture barely changes, and damage never gives a wrong message.",
+     "bullets": ["Each colour value changes by at most 1 out of 255",
+                 "Cropped, resized or damaged pictures give an error, never a wrong message",
+                 "A wrong or missing password is refused"],
+     "flow": ["Picture + secret", "Hide", "Damage it", "Reveal", "Right or error"]},
+    {"file": "test_text_algorithm", "world": "works", "short": "Text", "title": "Text hiding, through the website's names (Member 2)",
+     "summary": "Messages hidden in sentences come back exactly, the visible text never changes, and any damage is caught.",
+     "bullets": ["The visible words stay exactly as typed; only invisible characters are added",
+                 "Changing or deleting any single hidden character is always caught",
+                 "The message survives capital letters, line wrapping and extra text around it"],
+     "flow": ["Text + secret", "Hide invisibly", "Edit the text", "Reveal", "Right or error"]},
+    {"file": "test_text_steganography_folder", "world": "works", "short": "English & Arabic",
+     "title": "Text hiding, English and Arabic (Member 2)",
+     "summary": "The same text hiding in English and Arabic sentences, through the text module's own functions.",
+     "bullets": ["English and Arabic sentences both carry a hidden message",
+                 "Any damaged hidden character gives an error, never a wrong text",
+                 "Emoji made of joined characters are kept intact"],
+     "flow": ["Sentence + secret", "Hide invisibly", "Damage it", "Reveal", "Right or error"]},
+    {"file": "test_extras", "world": "works", "short": "Extras", "title": "Website extras: self-destruct, split, spread, QR (Member 3)",
+     "summary": "The extras on their own: split halves are random noise alone, spread pieces join in any order, the self-destruct date survives.",
+     "bullets": ["Each half of a split secret is random noise on its own",
+                 "Pieces spread over several pictures join in any order; missing ones are named",
+                 "A self-destruct date travels hidden inside the message"],
+     "flow": ["Secret", "Split or spread", "Hide in pictures", "Join the pieces", "Message back"]},
+    {"file": "test_integration", "world": "works", "short": "Website", "title": "Everything together, through the real website (Members 1 to 4)",
+     "summary": "The real website: hide, download, reveal, passwords and wrong-password limits, self-destruct, split and spread pictures, QR, History and Learn.",
+     "bullets": ["Hide, download and reveal work end to end, as a user would do it",
+                 "After 5 wrong passwords, guessing is paused, even for the right one",
+                 "Manual Hide and Reveal never store the secret or the text hiding it"],
+     "flow": ["Sign in", "Hide", "Download", "Reveal", "Message or refusal"]},
+    {"file": "test_testing_tab", "world": "works", "short": "This tab", "title": "This Testing tab",
+     "summary": "This tab itself: live runs, the demos, the numbers and sign-in.",
+     "bullets": ["Every test that Python runs is listed here, and reported live",
+                 "The damage demo never shows a wrong message; the birthday swap works only without a password",
+                 "Every number on this tab comes from the saved result tables"],
+     "flow": ["Pick a level", "Run it live", "Report each test", "Same numbers"]},
+    {"file": "test_birthday_attack", "world": "broken", "short": "Birthday attack", "title": "Birthday attack: the maths and the collision search",
+     "summary": "The birthday-attack formulas and the collision search are correct.",
+     "bullets": ["23 people already give a 50% chance of a shared birthday",
+                 "Four times more possible check values only doubles the attacker's work",
+                 "Real searches find true collisions, within 10% of the predicted effort"],
+     "flow": ["Random messages", "Check value", "Spot a repeat", "Count tries", "Matches the maths"]},
+    {"file": "test_detect", "world": "broken", "short": "Detectors", "title": "Can it be detected? The detectors on one picture or text",
+     "summary": "The checks behind \"Can it be detected?\" find hidden data and leave clean pictures and texts alone.",
+     "bullets": ["A clean photo passes; plain last-bit hiding trips the detectors",
+                 "Hidden text tricks are caught, while emoji, Arabic and French stay clean",
+                 "The censor's wipe destroys a locked message, changing no value by more than 1"],
+     "flow": ["Picture or text", "Run detectors", "Verdict", "Wipe it"]},
+    {"file": "test_steganalysis", "world": "broken", "short": "Detection experiment", "title": "Detection experiment: the detectors on many photos",
+     "summary": "The detectors of the detection experiment give the right answers on photos with a known answer.",
+     "bullets": ["RS and SPA estimate how much of a photo hides data, within 6 percentage points",
+                 "The chi-square scan finds front-to-back hiding but not the team's scattered changes",
+                 "The text scanner flags every hidden-message text and no clean text"],
+     "flow": ["Clean photo", "Hide a known amount", "Run detectors", "Right answer"]},
+    {"file": "test_ml_steganalysis", "world": "broken", "short": "Machine learning", "title": "Machine-learning steganalysis (SPAM features and an FLD ensemble)",
+     "summary": "The machine-learning detector's features and classifier are correct, and it learns to catch hidden data.",
+     "bullets": ["A trained detector catches heavy ±1 hiding in photos it never saw",
+                 "No detector is ever tested on a photo it learned from",
+                 "On pure random noise it can only guess, as it should"],
+     "flow": ["Photo tiles", "Hide", "Learn", "Test unseen photos", "Caught or guessing"]},
+    {"file": "test_srm_steganalysis", "world": "broken", "short": "Rich model", "title": "Rich-model detector (SRM-lite) and the benchmark of every picture detector",
+     "summary": "The rich-model features are built as in the paper, and every detector is compared on the same unseen photos.",
+     "bullets": ["Its 4,290 measurements match a slow, hand-checked version exactly",
+                 "No detector or alarm threshold ever sees a test photo while learning",
+                 "On pure random noise it scores no better than a coin flip"],
+     "flow": ["Photo tiles", "Hide", "4,290 measurements", "Learn on others", "Fair score"]},
+    {"file": "test_fusion_steganalysis", "world": "broken", "short": "Fusion", "title": "All classic detectors combined by a learned classifier (fusion)",
+     "summary": "The learned combination of the 7 detectors learns the right weights and never mixes photos between learning and testing.",
+     "bullets": ["The combination learns which detector really sees the hidden data",
+                 "One photo's tiles are never in both learning and testing",
+                 "Every hidden message fits and changes each value by at most 1"],
+     "flow": ["Photo tiles", "Hide", "7 detectors", "Combine scores", "Fair score"]},
+    {"file": "test_pooled_steganalysis", "world": "broken", "short": "Many pictures", "title": "Many pictures from one sender, and the message size",
+     "summary": "Averaging a detector over many pictures and estimating the message size work on known answers.",
+     "bullets": ["Many pictures from one sender reveal faint hiding, as theory predicts",
+                 "Size estimates are right for plain hiding; safe ±1 reads near zero",
+                 "A leak in pure-black areas is pinned down, and its fix keeps messages readable"],
+     "flow": ["Many pictures", "Hide a little", "Score each", "Pool the scores", "Matches theory"]},
+    {"file": "test_jpeg_steganalysis", "world": "broken", "short": "JPEG attack", "title": "Attacking the team's JPEG mode (calibration)",
+     "summary": "The calibration attack on the team's JPEG mode measures what it should, without unfair covers.",
+     "bullets": ["Only four brightness numbers per 8 x 8 square change; colour stays untouched",
+                 "Calibration tells every clean JPEG from its twin with a message",
+                 "The learning detector is never tested on photos it learned from"],
+     "flow": ["Photo", "JPEG mode hide", "Measure the blocks", "Compare with calibration", "Caught"]},
+    {"file": "test_text_benchmark", "world": "broken", "short": "Text benchmark", "title": "Text detection benchmark: many languages, eight hiding methods",
+     "summary": "Every text hiding method works, and the detection and false-alarm rates are computed on known answers.",
+     "bullets": ["Every hiding method hides and reveals a message with no visible change",
+                 "The team's own hidden text is always caught, and never in a clean text",
+                 "Invisible joiners inside Arabic words slip past the detector: a known gap"],
+     "flow": ["Texts in many languages", "Hide 8 ways", "Run the detector", "Caught or missed"]},
+    {"file": "test_hardening", "world": "fixed", "short": "Hardening", "title": "Hardening: ±1 changes instead of flips",
+     "summary": "With ±1 changes the team's pictures still read back with the unchanged reader, and RS, SPA and WS lose them.",
+     "bullets": ["Safe ±1 (random ±1, a few changes turned back into flips) still returns the exact message",
+                 "RS, SPA and WS score these pictures clearly lower than flipped ones",
+                 "The same values change, still by only 1"],
+     "flow": ["Picture + secret", "+1 or -1, not flip", "Run detectors", "Read it back", "Hidden and readable"]},
+]
+FILE_TITLES = {level["file"]: level["title"] for level in LEVELS}
+FILE_SHORT = {level["file"]: level["short"] for level in LEVELS}
+FILE_SUMMARY = {level["file"]: level["summary"] for level in LEVELS}
+LEVEL_OF = {level["file"]: level for level in LEVELS}
 
 
 def _fail(message: str, status: int = 400):
@@ -121,8 +194,8 @@ def suites() -> dict:
         try:
             tree = ast.parse(path.read_text(encoding="utf-8"))
         except SyntaxError as error:
-            files.append({"file": path.stem, "title": FILE_TITLES.get(path.stem, path.stem), "count": 0,
-                          "short": FILE_SHORT.get(path.stem, path.stem), "summary": f"This file cannot be read: {error}",
+            files.append({**_level_fields(path.stem), "file": path.stem, "title": FILE_TITLES.get(path.stem, path.stem),
+                          "count": 0, "short": FILE_SHORT.get(path.stem, path.stem), "summary": f"This file cannot be read: {error}",
                           "doc": f"This file cannot be read: {error}", "classes": []})
             continue
         classes = []
@@ -134,12 +207,23 @@ def suites() -> dict:
                     classes.append({"cls": node.name, "tests": tests})
         count = sum(len(c["tests"]) for c in classes)
         total += count
-        files.append({"file": path.stem, "title": FILE_TITLES.get(path.stem, path.stem), "count": count,
+        files.append({**_level_fields(path.stem), "file": path.stem, "title": FILE_TITLES.get(path.stem, path.stem), "count": count,
                       "short": FILE_SHORT.get(path.stem, path.stem), "summary": FILE_SUMMARY.get(path.stem, ""),
                       "doc": (ast.get_docstring(tree) or "").split("\n\n")[0], "classes": classes})
-    order = list(FILE_TITLES)
-    files.sort(key=lambda f: order.index(f["file"]) if f["file"] in order else len(order))
-    return {"files": files, "total": total}
+    files.sort(key=lambda f: _rank(f["file"]))
+    return {"files": files, "total": total, "worlds": WORLDS}
+
+
+def _rank(file: str) -> int:
+    """Position of a test file in the game (files that are not a level yet come last)."""
+    order = list(LEVEL_OF)
+    return order.index(file) if file in order else len(order)
+
+
+def _level_fields(file: str) -> dict:
+    """World, bullets and flow diagram of a test file's level (a file without a level gets a plain one)."""
+    level = LEVEL_OF.get(file, {})
+    return {"world": level.get("world", "works"), "bullets": level.get("bullets", []), "flow": level.get("flow", [])}
 
 
 def test_source(file: str, cls: str, test: str) -> str | None:
@@ -225,7 +309,8 @@ def start_run(file: str | None = None) -> tuple[str, bool, str | None]:
             RUNS.pop(next(iter(RUNS)))
         run_id = uuid.uuid4().hex[:12]
         command = [sys.executable, "-u", str(HERE / "live_runner.py")] + ([file] if file else [])
-        env = {**os.environ, "STEGO_VERIFY_EMAIL": "0", "PYTHONDONTWRITEBYTECODE": "1"}
+        env = {**os.environ, "STEGO_VERIFY_EMAIL": "0", "PYTHONDONTWRITEBYTECODE": "1",
+               "STEGO_TEST_ORDER": ",".join(LEVEL_OF)}           # the levels light up in order
         proc = subprocess.Popen(command, cwd=HERE, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                                 text=True, encoding="utf-8", errors="replace")
         run = {"events": [], "done": False, "stderr": deque(maxlen=40), "file": file, "timed_out": False}
@@ -275,7 +360,7 @@ def _check(result_of, secret):
     try:
         got = result_of()
     except ValueError as error:          # every stego error is a ValueError
-        if type(error).__name__ == "DependencyError":      # the JPEG helper is not built on this computer
+        if type(error).__name__ == "DependencyError":      # a decoder Member 1's code needs is missing here
             return "unavailable", f"Not tested here: {error}"
         return "rejected", f"{type(error).__name__}: {error}"
     return ("same", "The original message came back.") if got == secret else ("wrong", f"Got {got!r}")
@@ -557,8 +642,10 @@ CHARTS = [       # (file, caption, short name for the choice bar)
     ("ml_detection.png", "Machine-learning steganalysis against the classic WS detector", "Machine learning"),
     ("pooled_detection.png", "Many pictures from one sender: detection grows with the number of pictures", "Many pictures"),
     ("size_estimate.png", "How big is the message? What RS, SPA and WS estimate against the true size", "Message size"),
-    ("jpeg_detection.png", "Attacking the team's JPEG mode with calibration", "JPEG attack"),
-    ("fusion_detection.png", "All 7 classic detectors combined by a learned classifier, against the best single one", "Fusion"),
+    ("jpeg_vs_png.png", "Attacking the team's JPEG mode: calibration catches it far more easily than the PNG mode", "JPEG attack"),
+    ("srm_benchmark.png", "Every picture detector on the same unseen photos: the rich model leads against ±1, WS against flips", "Rich model"),
+    ("text_benchmark.png", "Text detection: what each check catches, and its false alarms on normal texts in many languages", "Text detection"),
+    ("fusion_detection.png", "All 7 detectors (4 classic, 3 made for ±1) combined by a learned classifier, against the best single one", "Fusion"),
     ("text_overhead.png", "Invisible characters added to a sentence", "Text size"),
     ("birthday_tries_vs_bits.png", "Birthday attack: tries needed against check-value size", "Birthday attack"),
     ("birthday_crc32_probability.png", "Chance of a CRC-32 collision against the number of messages", "CRC-32 collisions"),
@@ -578,29 +665,29 @@ def results() -> dict:
     numbers = []
     capacity = next((r for r in _rows("image_capacity") if r["image_size"].startswith("960 x 720")), None)
     if capacity:
-        numbers.append({"value": f"{int(capacity['capacity_bytes']):,} B",
-                        "label": "fit in a 960 x 720 gallery picture",
+        numbers.append({"key": "capacity", "value": f"{int(capacity['capacity_bytes']):,} B",
+                        "label": "fit in a 960 x 720 gallery picture (PNG output)",
                         "note": f"{capacity['percent_of_plain_lsb']}% of what plain LSB could hold"})
     full = {r["method"].split(" (")[0]: r for r in _rows("image_distortion_summary")
             if r["payload_percent_of_capacity"] == "100"}
     team = next((v for k, v in full.items() if k.startswith("texture")), None)
     lsb = next((v for k, v in full.items() if k.startswith("sequential")), None)
     if team and lsb:
-        numbers.append({"value": f"{float(team['mean_psnr_db']):.1f} dB", "label": "PSNR of a completely full picture",
+        numbers.append({"key": "psnr", "value": f"{float(team['mean_psnr_db']):.1f} dB", "label": "PSNR of a completely full picture (PNG output)",
                         "note": f"plain LSB: {float(lsb['mean_psnr_db']):.1f} dB; above 40 dB nobody can see it"})
     detect = [r for r in _rows("detect_photos") if r["bits_per_colour_value"] == "0.2" and r["detector"] != "Chi-square"]
     caught = {(r["method"], r["detector"]): float(r["caught_at_5_percent_false_alarms"]) for r in detect}
     if caught:
         ours = [v for (m, _), v in caught.items() if m == "Team's method"]
         plain = [v for (m, _), v in caught.items() if m == "Sequential LSB"]
-        numbers.append({"value": f"{min(ours):.0%}–{max(ours):.0%}",
-                        "label": "of photos caught by RS / SPA / WS (nearly full)",
+        numbers.append({"key": "caught", "value": f"{min(ours):.0%}–{max(ours):.0%}",
+                        "label": "of photos caught by RS / SPA / WS (PNG, last-bit flips, nearly full)",
                         "note": f"plain LSB: {min(plain):.0%}–{max(plain):.0%}"})
     formats = _rows("detect_format")
     if formats:
         stego = [r for r in formats if r["pictures"].startswith("team's method")]
         clean = [r for r in formats if r["pictures"].startswith("clean") and "texts" not in r["pictures"]]
-        numbers.append({"value": f"{sum(int(r['flagged']) for r in stego)} / {sum(int(r['count']) for r in stego)}",
+        numbers.append({"key": "header", "value": f"{sum(int(r['flagged']) for r in stego)} / {sum(int(r['count']) for r in stego)}",
                         "label": "Hide pictures given away by the public header, even with a password",
                         "note": f"and {sum(int(r['flagged']) for r in clean)} of {sum(int(r['count']) for r in clean)} "
                                 "clean pictures flagged"})
@@ -609,21 +696,46 @@ def results() -> dict:
     if hardening:
         flips = max(v for (m, _), v in hardening.items() if m != "Safe ±1")
         safe = max(v for (m, _), v in hardening.items() if m == "Safe ±1")
-        numbers.append({"value": f"{flips:.2f} → {safe:.2f}", "label": "best detection AUC with ±1 changes (nearly full)",
-                        "note": "0.5 = guessing; Member 1's reader stays the same"})
+        numbers.append({"key": "hardening", "value": f"{flips:.2f} → {safe:.2f}", "label": "best of RS / SPA / WS: AUC with flips → with safe ±1 (nearly full)",
+                        "note": "0.5 = guessing; a learned rich model still does better (see Results)"})
+    small = {r["hiding_mode"]: float(r["caught_at_5_percent_false_alarms"]) for r in _rows("jpeg_png_comparison")
+             if r["message"] == "10 bytes"}
+    jpeg = next((v for k, v in small.items() if k.startswith("JPEG")), None)
+    png = next((v for k, v in small.items() if "flips" in k), None)
+    if jpeg is not None and png is not None:
+        numbers.append({"key": "jpeg", "value": f"{jpeg:.0%} vs {png:.0%}", "label": "caught with a 10-byte message: JPEG mode vs PNG mode",
+                        "note": "JPEG: calibration attack; PNG: best of 7 detectors; the price of surviving re-compression"})
     digest = next((r for r in _rows("birthday_digest_sizes") if r["check_value_bits"] == "32"), None)
     attack = next(iter(_rows("birthday_attack_on_project")), None)
     if digest:
-        numbers.append({"value": f"{float(digest['measured_mean_tries']):,.0f}",
+        numbers.append({"key": "birthday", "value": f"{float(digest['measured_mean_tries']):,.0f}",
                         "label": "tries for a 32-bit collision (measured)",
                         "note": f"theory {float(digest['theory_mean_tries']):,.0f}; not 4.3 billion"})
     if attack:
-        numbers.append({"value": "Accepted" if attack["text_swap_accepted"] == "True" else "Rejected",
+        numbers.append({"key": "swap", "value": "Accepted" if attack["text_swap_accepted"] == "True" else "Rejected",
                         "label": "swapped message without a password",
                         "note": "rejected with a password" if attack["locked_text_change_rejected"] == "True" else ""})
     charts = [{"file": name, "caption": caption, "short": short} for name, caption, short in CHARTS
               if (RESULTS / name).exists()]
-    return {"numbers": numbers, "charts": charts}
+    return {"numbers": numbers, "charts": charts, "hardening": _hardening()}
+
+
+def _hardening() -> dict | None:
+    """Before and after numbers of the safe ±1 fix (nearly full pictures), for the "Fix it" part's diagram."""
+    auc = {(r["method"], r["detector"]): float(r["auc"]) for r in _rows("hardening_detection")
+           if r["bits_per_colour_value"] == "0.2"}
+    detectors = []
+    for name, short in (("RS analysis", "RS"), ("SPA", "SPA"), ("WS", "WS")):
+        flips = next((v for (method, detector), v in auc.items() if detector == name and method != "Safe ±1"), None)
+        safe = auc.get(("Safe ±1", name))
+        if flips is not None and safe is not None:
+            detectors.append({"name": short, "flips": flips, "safe": safe})
+    works = next((r for r in _rows("hardening_works") if r["bits_per_colour_value"] == "0.2"), None)
+    if not detectors or not works:
+        return None
+    return {"detectors": detectors, "pictures": int(works["pictures"]),
+            "refused_simple": int(works["refused_simple_plus_minus"]), "refused_safe": int(works["refused_safe_plus_minus"]),
+            "turned_back": float(works["share_of_changes_turned_back_into_flips"])}
 
 
 @bp.get("/api/testing/results")

@@ -1,0 +1,16 @@
+pictures,step,team_setting,message,message_bytes,share_changed,survives_quality_95,survives_quality_85,survives_quality_75,survives_quality_60,survives_quality_40,auc_calibrated_blockiness,auc_mode_map_highest_mode,auc_calibrated_histogram,auc_fisher_blind_features,auc_fisher_6_features
+"Hide page output, 256 x 256 tiles",4,False,10 bytes,10.0,0.271,1.0,0.02,0.0,0.0,0.0,0.617,0.591,0.769,0.614,0.787
+"Hide page output, 256 x 256 tiles",4,False,100% of capacity,59.0,0.483,1.0,0.0,0.0,0.0,0.0,0.646,0.617,0.878,0.66,0.855
+"Hide page output, 256 x 256 tiles",8,False,10 bytes,10.0,0.452,1.0,1.0,0.922,0.0,0.0,0.739,0.668,0.979,0.758,0.964
+"Hide page output, 256 x 256 tiles",8,False,100% of capacity,59.0,0.743,1.0,1.0,0.941,0.0,0.0,0.78,0.701,0.981,0.79,0.959
+"Hide page output, 256 x 256 tiles",16,False,10 bytes,10.0,0.54,1.0,1.0,1.0,1.0,0.196,0.882,0.729,0.995,0.87,0.96
+"Hide page output, 256 x 256 tiles",16,False,100% of capacity,59.0,0.873,1.0,1.0,1.0,1.0,0.02,0.917,0.749,0.996,0.916,0.984
+"Hide page output, 256 x 256 tiles",32,False,10 bytes,10.0,0.583,1.0,1.0,1.0,1.0,1.0,0.99,0.826,0.996,0.96,1.0
+"Hide page output, 256 x 256 tiles",32,False,100% of capacity,59.0,0.934,1.0,1.0,1.0,1.0,1.0,0.996,0.874,0.999,0.991,1.0
+"Hide page output, 256 x 256 tiles",48,True,10 bytes,10.0,0.601,1.0,1.0,1.0,1.0,1.0,0.998,0.904,0.999,0.995,1.0
+"Hide page output, 256 x 256 tiles",48,True,100% of capacity,59.0,0.955,1.0,1.0,1.0,1.0,1.0,1.0,0.956,1.0,0.999,1.0
+"Hide page output, 512 x 512 tiles",4,False,10 bytes,10.0,0.058,0.923,0.0,0.0,0.0,0.0,0.592,0.533,0.604,0.574,0.574
+"Hide page output, 512 x 512 tiles",8,False,10 bytes,10.0,0.11,1.0,1.0,0.846,0.0,0.0,0.704,0.639,0.852,0.627,0.722
+"Hide page output, 512 x 512 tiles",16,False,10 bytes,10.0,0.133,1.0,1.0,1.0,1.0,0.154,0.811,0.763,0.976,0.704,0.799
+"Hide page output, 512 x 512 tiles",32,False,10 bytes,10.0,0.145,1.0,1.0,1.0,1.0,1.0,0.911,0.828,0.988,0.822,0.899
+"Hide page output, 512 x 512 tiles",48,True,10 bytes,10.0,0.149,1.0,1.0,1.0,1.0,1.0,0.959,0.852,0.994,0.911,0.988

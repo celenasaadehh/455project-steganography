@@ -1,0 +1,6 @@
+pictures,true_share,median_estimate,lowest,highest,median_with_true_cover_as_reference,lowest_with_true_cover,highest_with_true_cover
+Clean,0.0,0.012,-0.091,0.84,0.0,0.0,0.0
+Message of 10 bytes,0.613,0.507,0.392,0.954,0.631,0.595,0.78
+Message of 25% of capacity,0.645,0.545,0.458,0.93,0.658,0.634,0.806
+Message of 50% of capacity,0.762,0.674,0.624,0.96,0.777,0.741,0.908
+Message of 100% of capacity,0.996,0.989,0.918,1.012,0.995,0.949,1.04

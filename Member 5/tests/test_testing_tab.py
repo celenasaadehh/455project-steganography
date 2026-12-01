@@ -63,6 +63,20 @@ class TestListTests(TabTestCase):
                 self.assertNotEqual(group["short"], group["file"])
                 self.assertTrue(group["summary"])
 
+    def test_every_test_file_is_a_level_with_bullets_and_a_diagram(self):
+        listed = member5.suites()
+        worlds = [w["id"] for w in listed["worlds"]]
+        self.assertEqual({level["file"] for level in member5.LEVELS}, {path.stem for path in member5._test_files()})
+        self.assertEqual([f["file"] for f in listed["files"]], [level["file"] for level in member5.LEVELS])
+        for group in listed["files"]:                    # a new test file needs its level in member5.LEVELS
+            with self.subTest(file=group["file"]):
+                self.assertIn(group["world"], worlds)
+                self.assertEqual(len(group["bullets"]), 3)
+                self.assertTrue(3 <= len(group["flow"]) <= 5)
+        # The worlds come one after another: does it work, can it be broken, can it be fixed.
+        order = [worlds.index(f["world"]) for f in listed["files"]]
+        self.assertEqual(order, sorted(order))
+
     def test_source_shows_the_real_code_of_a_test(self):
         code = member5.test_source("test_birthday_attack", "TheoryTests", "test_classic_birthday_paradox")
         self.assertTrue(code.startswith("def test_classic_birthday_paradox"))
@@ -139,6 +153,15 @@ class TestLiveRun(TabTestCase):
         self.assertEqual(done[0]["total"], 8)
         self.assertEqual(done[0]["pass"], 8)
 
+    def test_the_levels_run_in_their_own_order(self):
+        suite = unittest.defaultTestLoader.discover(str(member5.TESTS), pattern="test_[bh]*.py", top_level_dir=str(member5.TESTS))
+        before = [live_runner.describe(test)["file"] for test in live_runner.flatten(suite)]
+        ordered = live_runner.in_order(suite, ["test_hardening", "test_birthday_attack"])
+        after = [live_runner.describe(test)["file"] for test in live_runner.flatten(ordered)]
+        self.assertEqual((before[0], before[-1]), ("test_birthday_attack", "test_hardening"))   # alphabetical
+        self.assertEqual((after[0], after[-1]), ("test_hardening", "test_birthday_attack"))     # as asked
+        self.assertEqual(sorted(after), sorted(before))                                          # the same tests
+
     def test_run_refuses_an_unknown_file(self):
         for name in ("no_such_file", "../member5", "test_birthday_attack.py"):
             with self.subTest(name=name):
@@ -203,13 +226,29 @@ class TestResults(TabTestCase):
         safe = max(float(r["auc"]) for r in hardening if r["method"] == "Safe ±1")
         formats = [r for r in self.table("detect_format") if r["pictures"].startswith("team's method")]
         header = f"{sum(int(r['flagged']) for r in formats)} / {sum(int(r['count']) for r in formats)}"
+        small = {r["hiding_mode"]: float(r["caught_at_5_percent_false_alarms"]) for r in self.table("jpeg_png_comparison")
+                 if r["message"] == "10 bytes"}
+        jpeg = f"{next(v for k, v in small.items() if k.startswith('JPEG')):.0%} vs {next(v for k, v in small.items() if 'flips' in k):.0%}"
         tries = next(float(r["measured_mean_tries"]) for r in self.table("birthday_digest_sizes") if r["check_value_bits"] == "32")
         swap = self.table("birthday_attack_on_project")[0]["text_swap_accepted"] == "True"
         self.assertEqual(values, [f"{int(capacity['capacity_bytes']):,} B", f"{team_psnr:.1f} dB",
-                                  f"{min(caught):.0%}–{max(caught):.0%}", header, f"{flips:.2f} → {safe:.2f}", f"{tries:,.0f}",
+                                  f"{min(caught):.0%}–{max(caught):.0%}", header, f"{flips:.2f} → {safe:.2f}", jpeg, f"{tries:,.0f}",
                                   "Accepted" if swap else "Rejected"])
         reply = self.signed_in().get("/api/testing/results").get_json()
         self.assertEqual([n["value"] for n in reply["numbers"]], values)
+
+    def test_fix_numbers_come_from_the_hardening_tables(self):
+        fix = member5.results()["hardening"]
+        rows = [r for r in self.table("hardening_detection") if r["bits_per_colour_value"] == "0.2"]
+        for shown, name in zip(fix["detectors"], ("RS analysis", "SPA", "WS")):
+            with self.subTest(detector=name):
+                flips = next(float(r["auc"]) for r in rows if r["detector"] == name and r["method"] == "Team's method (flips)")
+                safe = next(float(r["auc"]) for r in rows if r["detector"] == name and r["method"] == "Safe ±1")
+                self.assertEqual((shown["flips"], shown["safe"]), (flips, safe))
+        works = next(r for r in self.table("hardening_works") if r["bits_per_colour_value"] == "0.2")
+        self.assertEqual((fix["pictures"], fix["refused_safe"], fix["refused_simple"]),
+                         (int(works["pictures"]), int(works["refused_safe_plus_minus"]), int(works["refused_simple_plus_minus"])))
+        self.assertEqual(len(fix["detectors"]), 3)
 
     def test_chart_route_serves_only_the_listed_charts(self):
         client = self.signed_in()

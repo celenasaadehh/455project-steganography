@@ -1,41 +1,138 @@
-{# Member 5: Testing tab, included in Member 3's index.html #}
+{# Member 5: Testing tab, included in Member 3's index.html.
+   Seven short parts, one at a time, like the Learn tab. Part buttons, Back/Next, the visited bar,
+   the level map of the tests and everything that moves are drawn by static/member5.js. #}
 <link rel="stylesheet" href="{{ url_for('member5.static', filename='member5.css') }}">
 <section class="view" data-view="testing" hidden>
   <div class="m5" data-m5 dir="ltr" translate="no">
-    <section class="m5-card m5-intro">
-      <h2>Does it work, how well, and can it be detected?</h2>
-      <p class="m5-muted">Member 5's part: automated tests on the team's real code, live demos, an attack on our own app with the detectors from the research, and the measured results.</p>
-      <div class="m5-tiles" data-m5-tiles></div>
+
+    <header class="m5-head">
+      <div>
+        <h2>Test it, attack it, fix it</h2>
+        <p class="m5-muted">7 short parts. Start at part 1, or jump to any part.</p>
+      </div>
+      <div class="m5-visited" aria-live="polite">
+        <div class="m5-vbar"><i data-m5-visited-bar></i></div>
+        <span data-m5-visited-text>0 of 7 parts visited</span>
+      </div>
+    </header>
+
+    <nav class="m5-subnav" role="tablist" aria-label="Testing parts" data-m5-subnav>
+      <button type="button" role="tab" id="m5-tab-overview" aria-controls="m5-part-overview" data-m5-go="overview"><b>1</b>Overview</button>
+      <button type="button" role="tab" id="m5-tab-run" aria-controls="m5-part-run" data-m5-go="run"><b>2</b>Run the tests</button>
+      <button type="button" role="tab" id="m5-tab-damage" aria-controls="m5-part-damage" data-m5-go="damage"><b>3</b>Damage test</button>
+      <button type="button" role="tab" id="m5-tab-birthday" aria-controls="m5-part-birthday" data-m5-go="birthday"><b>4</b>Birthday attack</button>
+      <button type="button" role="tab" id="m5-tab-detect" aria-controls="m5-part-detect" data-m5-go="detect"><b>5</b>Detect it</button>
+      <button type="button" role="tab" id="m5-tab-fix" aria-controls="m5-part-fix" data-m5-go="fix"><b>6</b>Fix it</button>
+      <button type="button" role="tab" id="m5-tab-results" aria-controls="m5-part-results" data-m5-go="results"><b>7</b>Results</button>
+    </nav>
+
+    <!-- ================================================================ 1. OVERVIEW -->
+    <section class="m5-part" id="m5-part-overview" aria-labelledby="m5-tab-overview" data-m5-part="overview" role="tabpanel" hidden>
+      <div class="m5-parthead">
+        <span class="m5-partnum">Part 1 of 7</span>
+        <h2>What was tested, and how</h2>
+        <p class="m5-tldr"><b>In short:</b> first the team's code was tested (does it work?), then attacked the way a hacker would (can it be broken?), then a fix was designed for what the attacks found (can it be fixed?). Everything on this tab runs the team's real code.</p>
+      </div>
+
+      <div class="m5-card">
+        <h3>Three steps</h3>
+        <ol class="m5-journey">
+          <li>
+            <span class="m5-jnum">1</span>
+            <div>
+              <span class="m5-role">The tester</span>
+              <h4>Does it work?</h4>
+              <ul class="m5-bullets">
+                <li>Automated tests on every member's code and on the real website</li>
+                <li>Damage a picture or a sentence: never a wrong message</li>
+              </ul>
+              <div class="m5-row">
+                <button type="button" class="m5-linkbtn" data-m5-go="run">Part 2: Run the tests</button>
+                <button type="button" class="m5-linkbtn" data-m5-go="damage">Part 3: Damage test</button>
+              </div>
+            </div>
+          </li>
+          <li>
+            <span class="m5-jnum">2</span>
+            <div>
+              <span class="m5-role">The hacker</span>
+              <h4>Can it be broken?</h4>
+              <ul class="m5-bullets">
+                <li>Swap a message without a password, with the birthday attack</li>
+                <li>Run the detectors from the research on our pictures and texts</li>
+              </ul>
+              <div class="m5-row">
+                <button type="button" class="m5-linkbtn" data-m5-go="birthday">Part 4: Birthday attack</button>
+                <button type="button" class="m5-linkbtn" data-m5-go="detect">Part 5: Detect it</button>
+              </div>
+            </div>
+          </li>
+          <li>
+            <span class="m5-jnum">3</span>
+            <div>
+              <span class="m5-role">The defender</span>
+              <h4>Can it be fixed?</h4>
+              <ul class="m5-bullets">
+                <li>Change values by +1 or −1 instead of flipping the last bit</li>
+                <li>The classic detectors drop to guessing; the message stays readable</li>
+              </ul>
+              <div class="m5-row">
+                <button type="button" class="m5-linkbtn" data-m5-go="fix">Part 6: Fix it</button>
+              </div>
+            </div>
+          </li>
+        </ol>
+      </div>
+
+      <div class="m5-card">
+        <h3>Key numbers</h3>
+        <div class="m5-tiles" data-m5-tiles-key></div>
+        <p class="m5-muted m5-small">Every number is read from the experiments' result tables. All of them are in <button type="button" class="m5-linkbtn" data-m5-go="results">part 7</button>.</p>
+      </div>
     </section>
 
-    <div class="m5-tabs" role="tablist" aria-label="What to show">
-      <button type="button" class="m5-tab active" role="tab" aria-selected="true" data-m5-tab="run">Does it work?</button>
-      <button type="button" class="m5-tab" role="tab" aria-selected="false" data-m5-tab="damage">Damage test</button>
-      <button type="button" class="m5-tab" role="tab" aria-selected="false" data-m5-tab="birthday">Birthday attack</button>
-      <button type="button" class="m5-tab" role="tab" aria-selected="false" data-m5-tab="detect">Can it be detected?</button>
-      <button type="button" class="m5-tab" role="tab" aria-selected="false" data-m5-tab="results">Results</button>
-    </div>
+    <!-- ================================================================ 2. RUN THE TESTS -->
+    <section class="m5-part" id="m5-part-run" aria-labelledby="m5-tab-run" data-m5-part="run" role="tabpanel" hidden>
+      <div class="m5-parthead">
+        <span class="m5-partnum">Part 2 of 7</span>
+        <h2>Run the tests</h2>
+        <p class="m5-tldr"><b>In short:</b> <span data-m5-run-tldr>the automated tests are grouped into levels.</span> Press Play: each level lights up, shows what it proves, and turns green when all its tests pass.</p>
+      </div>
 
-    <!-- 1. Does it work? The automated tests, grouped -->
-    <div data-m5-panel="run" role="tabpanel">
-      <section class="m5-card">
-        <div class="m5-chips" role="group" aria-label="Which tests" data-m5-groups></div>
-        <div class="m5-runbar">
-          <button type="button" class="btn primary" data-m5-run>Run the tests</button>
-          <span class="m5-muted" data-m5-elapsed></span>
+      <div class="m5-card m5-arcade">
+        <div class="m5-score">
+          <div class="m5-stat"><b data-m5-s-passed>0</b><span>tests passed</span></div>
+          <div class="m5-stat"><b data-m5-s-levels>0</b><span>levels cleared</span></div>
+          <div class="m5-stat"><b data-m5-s-time>0.0 s</b><span>time</span></div>
+          <button type="button" class="btn primary m5-play" data-m5-run disabled>Play</button>
         </div>
         <div class="m5-progress" aria-hidden="true"><div data-m5-bar></div></div>
         <div class="m5-counts" data-m5-counts></div>
-        <div class="m5-banner" data-m5-banner hidden></div>
-      </section>
-      <div class="m5-groups" data-m5-list></div>
-    </div>
+        <div class="m5-banner" role="status" data-m5-banner hidden></div>
 
-    <!-- 2. Damage test -->
-    <div data-m5-panel="damage" role="tabpanel" hidden>
-      <section class="m5-card">
-        <h3>Damage test: never a wrong message</h3>
-        <p class="m5-muted">Hide a message, check an untouched copy, then damage the picture or the sentence in seven ways. The rule: the right message or a clear error, <b>never a different message</b>.</p>
+        <div class="m5-brief" data-m5-brief></div>
+        <ul class="m5-feed" data-m5-feed aria-label="Latest results"></ul>
+        <div class="m5-map" role="group" aria-label="Levels" data-m5-map></div>
+      </div>
+
+      <div class="m5-every">
+        <div class="m5-every-head">
+          <h3>Every test, level by level</h3>
+          <button type="button" class="m5-linkbtn" aria-expanded="false" data-m5-every>Show them</button>
+        </div>
+        <p class="m5-muted">Click a test to see its code. A failed test opens its level here by itself.</p>
+        <div class="m5-groups" data-m5-list hidden></div>
+      </div>
+    </section>
+
+    <!-- ================================================================ 3. DAMAGE TEST -->
+    <section class="m5-part" id="m5-part-damage" aria-labelledby="m5-tab-damage" data-m5-part="damage" role="tabpanel" hidden>
+      <div class="m5-parthead">
+        <span class="m5-partnum">Part 3 of 7</span>
+        <h2>Damage test</h2>
+        <p class="m5-tldr"><b>In short:</b> hide a message, check an untouched copy, then damage the picture or the sentence in seven ways. The rule: the right message or a clear error, <b>never a different message</b>.</p>
+      </div>
+      <div class="m5-card">
         <form class="m5-form" data-m5-damage>
           <div class="m5-seg" data-m5-carrier>
             <button type="button" class="active" aria-pressed="true" data-value="image">Picture</button>
@@ -51,24 +148,32 @@
         </form>
         <div class="status" data-m5-damage-status></div>
         <ol class="m5-steps" data-m5-damage-out></ol>
-      </section>
-    </div>
+      </div>
+    </section>
 
-    <!-- 3. Birthday attack -->
-    <div data-m5-panel="birthday" role="tabpanel" hidden>
-      <section class="m5-card">
-        <h3>Birthday attack on our own checksum</h3>
-        <p class="m5-muted">Without a password, a hidden message is protected only by a CRC-32 checksum (32 bits, no key). Two messages with the same CRC-32 turn up after tens of thousands of tries, not 4.3 billion. Watch the attack swap a hidden message without any error, then fail once a password is used.</p>
+    <!-- ================================================================ 4. BIRTHDAY ATTACK -->
+    <section class="m5-part" id="m5-part-birthday" aria-labelledby="m5-tab-birthday" data-m5-part="birthday" role="tabpanel" hidden>
+      <div class="m5-parthead">
+        <span class="m5-partnum">Part 4 of 7</span>
+        <h2>Birthday attack</h2>
+        <p class="m5-tldr"><b>In short:</b> without a password, a hidden message is protected only by a CRC-32 checksum (32 bits, no key). Two messages with the same CRC-32 turn up after about a hundred thousand tries, not 4.3 billion.</p>
+      </div>
+      <div class="m5-card">
+        <h3>Watch it swap a message</h3>
+        <p class="m5-muted">The attack finds two messages with the same checksum, swaps one for the other without any error, then fails once a password is used.</p>
         <button type="button" class="btn primary" data-m5-birthday>Run the birthday attack</button>
         <ol class="m5-steps" data-m5-birthday-out></ol>
-      </section>
-    </div>
+      </div>
+    </section>
 
-    <!-- 4. Can it be detected? (steganalysis of one picture or text, and the censor's answer) -->
-    <div data-m5-panel="detect" role="tabpanel" hidden>
-      <section class="m5-card">
-        <h3>Attack it: can someone tell a message is hidden?</h3>
-        <p class="m5-muted">Give a picture (for example one you just made with Hide) or a text. The classic detectors from the research run on it, like an attacker without the password. Click a check for its explanation. Nothing is stored.</p>
+    <!-- ================================================================ 5. DETECT IT -->
+    <section class="m5-part" id="m5-part-detect" aria-labelledby="m5-tab-detect" data-m5-part="detect" role="tabpanel" hidden>
+      <div class="m5-parthead">
+        <span class="m5-partnum">Part 5 of 7</span>
+        <h2>Detect it: can someone tell a message is hidden?</h2>
+        <p class="m5-tldr"><b>In short:</b> give a picture (for example one you just made with Hide) or a text. The classic detectors from the research run on it, like an attacker without the password. Nothing is stored.</p>
+      </div>
+      <div class="m5-card">
         <form class="m5-form" data-m5-detect-picture>
           <label class="m5-field m5-grow">Picture
             <input type="file" name="image" accept="image/png,image/bmp,image/jpeg,image/heic,image/heif,.heic,.heif" required>
@@ -85,7 +190,8 @@
           <button type="submit" class="btn primary">Check the text</button>
         </form>
         <div class="status" data-m5-detect-status></div>
-        <div class="m5-banner" data-m5-detect-verdict hidden></div>
+        <div class="m5-banner" role="status" data-m5-detect-verdict hidden></div>
+        <p class="m5-muted m5-small" data-m5-detect-hint hidden>Click a check for its explanation.</p>
         <ul class="m5-checks" data-m5-detect-out></ul>
         <div class="m5-wipe" data-m5-wipe hidden>
           <div class="m5-runbar">
@@ -95,17 +201,71 @@
           <ul class="m5-checks" data-m5-wipe-out></ul>
           <div class="m5-wiped" data-m5-wiped></div>
         </div>
-      </section>
-    </div>
+      </div>
+    </section>
 
-    <!-- 5. Results -->
-    <div data-m5-panel="results" role="tabpanel" hidden>
-      <section class="m5-card">
-        <div class="m5-chips" role="group" aria-label="Which result" data-m5-chart-choice></div>
+    <!-- ================================================================ 6. FIX IT -->
+    <section class="m5-part" id="m5-part-fix" aria-labelledby="m5-tab-fix" data-m5-part="fix" role="tabpanel" hidden>
+      <div class="m5-parthead">
+        <span class="m5-partnum">Part 6 of 7</span>
+        <h2>Fix it: safe ±1</h2>
+        <p class="m5-tldr"><b>In short:</b> the attacks found that flipping the last bit leaves a pattern the classic detectors see. Changing a value by +1 or −1 at random removes the pattern; with one extra check before saving (below), it keeps the same message, the same picture quality and the same reader.</p>
+      </div>
+
+      <div class="m5-card">
+        <h3>What the attacks found</h3>
+        <div class="m5-pairs">
+          <div>
+            <span class="m5-role">Flip (before the fix)</span>
+            <div class="m5-vals"><span>100</span><i>↔</i><span>101</span></div>
+            <p class="m5-muted">A value only moves inside its pair. RS, SPA and WS measure exactly that.</p>
+          </div>
+          <div>
+            <span class="m5-role">±1 (the fix)</span>
+            <div class="m5-vals"><span>99</span><i>←</i><span class="m5-now">100</span><i>→</i><span>101</span></div>
+            <p class="m5-muted">The last bit still changes, so the message is the same, but the pairs disappear.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="m5-card">
+        <h3>The fix in three steps</h3>
+        <ol class="m5-howto">
+          <li><b>Add or subtract 1 at random</b> where a value has to change, instead of flipping its last bit.</li>
+          <li><b>Check the tile choice again before saving.</b> The reader picks the busy 8 x 8 tiles from the top 7 bits, and a ±1 that is not a flip changes them (100 → 99, or 101 → 102).</li>
+          <li><b>Turn those few changes back into flips</b> <span data-m5-fix-share></span>, so the unchanged reader finds every tile and every message.</li>
+        </ol>
+      </div>
+
+      <div class="m5-card">
+        <h3>Before and after</h3>
+        <p class="m5-muted">Detection AUC on real photos with a nearly full message: 1.0 = always caught, 0.5 = guessing.</p>
+        <div class="m5-bars" data-m5-fixbars></div>
+        <div class="m5-tiles" data-m5-fixtiles></div>
+        <p class="m5-muted m5-small">The picture method is Member 1's. This fix is a tested change handed to her. The numbers were measured with <code>Member 5/hardening.py</code>, which switches the change on in her code from outside, and level 16 of <button type="button" class="m5-linkbtn" data-m5-go="run">the tests</button> checks that version.</p>
+      </div>
+    </section>
+
+    <!-- ================================================================ 7. RESULTS -->
+    <section class="m5-part" id="m5-part-results" aria-labelledby="m5-tab-results" data-m5-part="results" role="tabpanel" hidden>
+      <div class="m5-parthead">
+        <span class="m5-partnum">Part 7 of 7</span>
+        <h2>Results</h2>
+        <p class="m5-tldr"><b>In short:</b> every headline number and chart from the experiments, read from their result tables so they always match.</p>
+      </div>
+      <div class="m5-card">
+        <h3>All the numbers</h3>
+        <div class="m5-tiles" data-m5-tiles-all></div>
+      </div>
+      <div class="m5-card">
+        <h3>The charts</h3>
+        <div class="m5-chips" role="group" aria-label="Which chart" data-m5-chart-choice></div>
         <figure class="m5-chart" data-m5-chart></figure>
-        <p class="m5-muted m5-small">Made by the five experiments. All numbers and tables are in <code>Member 5/README.md</code> and <code>Member 5/results/</code>.</p>
-      </section>
-    </div>
+        <p class="m5-muted m5-small">Made by the experiments in this folder. All numbers and tables are in <code>Member 5/README.md</code> and <code>Member 5/results/</code>.</p>
+      </div>
+    </section>
+
+    <nav class="m5-partnav" aria-label="Back and next" data-m5-partnav></nav>
   </div>
 </section>
 <script defer src="{{ url_for('member5.static', filename='member5.js') }}"></script>

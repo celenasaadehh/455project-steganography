@@ -19,20 +19,30 @@ Nothing here copies the code under test. Every script imports it directly from i
 |---|---|
 | `tests/test_image_algorithm.py` | 58 automated tests of the image carrier: round trips, passwords, capacity limits, distortion, bad input, tampering, JPEG, black-and-white covers staying grey |
 | `tests/test_text_algorithm.py` | 40 automated tests of the text carrier through the names the website calls (`hide`, `reveal`): round trips, invisibility, limits, passwords, tampering, emoji and Persian covers, and the fixed issue 1 |
-| `tests/test_text_steganography_folder.py` | 29 automated tests of the text carrier through its own names (`encode_text`, `decode_text`): round trips, one block after the first space, Arabic mode, bad input, tampering |
+| `tests/test_text_steganography_folder.py` | 29 automated tests of the text carrier through its own names (`encode_text`, `decode_text`): round trips, hidden characters spread over the spaces, Arabic mode, bad input, tampering |
 | `tests/test_integration.py` | 32 tests of the algorithms together and through the website: register, hide and download, upload and reveal, privacy, password rules (including the lock switched off) and wrong-password limits, self-destruct (and that an expired picture can still be read without the website), split and spread pictures, QR code, History and Learn tabs, one known issue |
 | `tests/test_extras.py` | 19 tests of the website's extras (`Member 3/extras.py`): the two XOR halves of a split message, the numbered pieces of a spread message, the self-destruct date, the QR code |
-| `tests/test_detect.py` | 43 tests of the detectors behind "Can it be detected?": WS, chi-square and ALE on known answers, the picture checks (our header, also in black-and-white files, locked JPEGs and damaged messages, the gallery originals, grey pictures, plain LSB caught, clean photos not flagged, pictures too large or too small), the attacker tools (size estimate, comparison with an original, the wipe, which the JPEG mode survives) and the text checks (our format, invisible characters, spaces at line ends, look-alike letters, unusual spaces, tag characters; emoji, flags, Arabic, Indic and CJK writing and French spacing not flagged) |
+| `tests/test_detect.py` | 44 tests of the detectors behind "Can it be detected?": WS, chi-square and ALE on known answers, the picture checks (our header, also in black-and-white files, locked JPEGs and damaged messages, the gallery originals, grey pictures, plain LSB caught, clean photos not flagged, pictures too large or too small), the attacker tools (blind heatmap, size estimate, comparison with an original, the wipe, which the JPEG mode survives) and the text checks (our format, invisible characters, spaces at line ends, look-alike letters, unusual spaces, tag characters; emoji, flags, Arabic, Indic and CJK writing and French spacing not flagged) |
 | `tests/test_birthday_attack.py` | 8 tests of the mathematics and the collision search used by the experiment |
 | `tests/test_steganalysis.py` | 11 tests of the detection experiment: the detectors on photos with a known answer, the AUC and 5% metrics, the hiding methods, the black-and-white and known-gallery-cover checks, the text scanner |
 | `tests/test_hardening.py` | 9 tests of the hardening experiment: the ±1 version changes the same values by the same amount, reads back with Member 1's unchanged reader (with and without a password), is never refused, beats RS, SPA and WS, the flips baseline only flips, and Member 1's code is left as it was |
+| `tests/test_ml_steganalysis.py` | 40 tests of the machine-learning experiment: SPAM features and the FLD ensemble on known answers, no photo ever on both sides of a test, the metrics and their chance levels, the final detector |
+| `tests/test_pooled_steganalysis.py` | 37 tests of the pooled and size experiments: changes per hidden bit, pools never reusing a tile or mixing photos, the tables built from known answers |
+| `tests/test_jpeg_steganalysis.py` | 22 tests of the JPEG attack: covers identical to what the team's code hides in, only the 4 used coefficients change, the calibration detectors on known answers |
+| `tests/test_srm_steganalysis.py` | 22 tests of the rich-model benchmark: the residual kernels, quantisation and symmetries, the feature count, identical folds and stego pictures for every detector, thresholds set on training photos only |
+| `tests/test_text_benchmark.py` | 32 tests of the text benchmark: each text hiding method round-trips, the corpus and its categories, the rates and the known blind spots |
 | `tests/test_fusion_steganalysis.py` | 5 tests of the fusion experiment: the classifier learns the right weights, photos never end up on both sides, every picture gets 7 finite scores, messages are capped at what fits |
-| `tests/test_testing_tab.py` | 14 tests of the Testing tab: the test list matches what unittest runs, a live run reports every test, a failing set-up or an unloadable file is still reported, only real tests' code can be shown, the demos never return a wrong message, the numbers come from the result tables, sign-in is required |
+| `tests/test_testing_tab.py` | 17 tests of the Testing tab: the test list matches what unittest runs, every test file is a level with its bullets and diagram, the levels run in their order, a live run reports every test, a failing set-up or an unloadable file is still reported, only real tests' code can be shown, the demos never return a wrong message, the numbers (including the Fix it part's) come from the result tables, sign-in is required |
 | `evaluate_images.py` | Measures image capacity, distortion (MSE, PSNR, SSIM), robustness and speed |
 | `evaluate_text.py` | Measures text overhead (English and Arabic, with and without a password), robustness and whether the visible text is unchanged |
 | `steganalysis.py` | The detection experiment: four classic detectors against the team's method and plain LSB on many pictures, format-aware (header) detection, WS calibration, the verdicts of the Testing tab's detection panel, plus text detection |
 | `hardening.py` | The hardening experiment: the team's method with ±1 changes instead of flips, against the four classic detectors and three made for ±1 |
-| `fusion_steganalysis.py` | The fusion experiment: all seven classic detectors combined by a learned classifier, against the best single one |
+| `fusion_steganalysis.py` | The fusion experiment: all seven detectors (four classic, three made for ±1) combined by a learned classifier, against the best single one |
+| `ml_steganalysis.py` | The machine-learning experiment: SPAM features and an FLD ensemble, tested on photos it never saw |
+| `pooled_steganalysis.py` | How big is the message (quantitative steganalysis), and how many pictures from one sender give it away (pooled steganalysis) |
+| `jpeg_steganalysis.py` | The attack on the team's JPEG mode (calibration) |
+| `srm_steganalysis.py` | A reduced spatial rich model (4,290 residual features) and one fair benchmark of every picture detector on unseen photos |
+| `text_benchmark.py` | The text-detection benchmark: 517 clean texts in many languages and 516 stego texts made by 8 methods |
 | `detect.py` | The detectors themselves, shared by the experiments and the Testing tab's "Can it be detected?" panel, which runs them on one picture or text; also the attacker tools (size estimate, comparison with an original, the censor's wipe) |
 | `birthday_attack.py` | The birthday attack experiment |
 | `member5.py`, `live_runner.py`, `templates/member5/`, `static/` | The Testing tab of the website: the server part, the live test runner, the page, its script and style |
@@ -60,6 +70,11 @@ python evaluate_text.py
 python steganalysis.py
 python hardening.py
 python fusion_steganalysis.py
+python ml_steganalysis.py
+python pooled_steganalysis.py
+python jpeg_steganalysis.py
+python srm_steganalysis.py
+python text_benchmark.py
 python birthday_attack.py
 ```
 
@@ -69,7 +84,7 @@ The tests can also be run from the repository root, like the other members' test
 python -m unittest discover -s "Member 5/tests" -v
 ```
 
-On a laptop that is not busy with other work, the tests take about 20 seconds, `evaluate_text.py` about 8 seconds, `evaluate_images.py` about 20 seconds, `birthday_attack.py` about 20 seconds, `hardening.py` and `fusion_steganalysis.py` about 35 seconds each and `steganalysis.py` about two minutes. The experiments use fixed random seeds, so most results repeat exactly from run to run. Two things can move slightly: every embedding with the team's method uses a fresh random salt, so its distortion and detection figures change a little, and timings depend on the computer.
+On a laptop that is not busy with other work, the tests take about 25 seconds, `evaluate_text.py` about 8 seconds, `evaluate_images.py` about 20 seconds, `birthday_attack.py` about 20 seconds, `hardening.py` and `fusion_steganalysis.py` about 35 seconds each, `ml_steganalysis.py` about a minute and a half, `text_benchmark.py` about 5 seconds, and `steganalysis.py`, `pooled_steganalysis.py`, `jpeg_steganalysis.py` and `srm_steganalysis.py` about two to five minutes each. The experiments use fixed random seeds, so most results repeat exactly from run to run. Two things can move slightly: every embedding with the team's method uses a fresh random salt, so its distortion and detection figures change a little, and timings depend on the computer.
 
 JPEG output needs no extra program (Member 1's JPEG mode is pure Python), so the JPEG tests always run and the JPEG rows are always in the tables.
 
@@ -82,13 +97,15 @@ cd "../Member 3"
 "../Member 5/.venv/bin/python" app.py
 ```
 
-The tab opens with a few headline numbers and a bar with five choices, so each part can be shown on its own; details stay folded until clicked:
+The tab is laid out like the Learn tab: a header with a "parts visited" bar, numbered part buttons, one part at a time with a part number, a title and an "In short" line, and Back/Next buttons at the bottom. Details stay folded until clicked. The seven parts follow the work: tester, then hacker, then defender.
 
-1. **Does it work?** The tests in groups, chosen from a second bar: Pictures, Text, English & Arabic, Website, Extras, Detectors, Detection experiment, Hardening, Fusion, Birthday attack and This tab. Each group is a card with one sentence saying what it proves. The Run button runs the chosen group, or all of them: each card counts up live and ends green ("✓ 58 of 58 passed") or red, and a red card opens by itself to show which test failed. Inside a card every test is listed in plain words with its time, and clicking one shows its real code. The tests run in a separate Python process (`live_runner.py`, which prints one JSON line per result), so they never touch the running website or its database; the website tests use their own temporary database as always. The whole suite takes about 20 seconds. If a class's set-up fails or a test file cannot be loaded, each test it holds is shown with that error, and a run that takes longer than 5 minutes is stopped.
-2. **Damage test.** hides a message (your own words, with or without a password) in the Ocean gallery picture or in a sentence, checks an untouched copy, then damages it in seven ways (re-saved, one hidden change undone, brighter, cropped, rotated, resized, JPEG for pictures; reply added, word changed, spaces cleaned, one hidden character of the message deleted or swapped, cut, invisible characters stripped for text). Each step shows "Same message" or "Rejected with an error" (or "Not tested on this computer" for JPEG when the JPEG helper is not built), and the last step checks that no damaged copy gave a different message.
-3. **Birthday attack.** the same attack as `birthday_attack.py` Part 3, live: it finds two messages with the same CRC-32 in about a tenth of a second (a table of 131,072 versions of the harmless message, then versions of the harmful one until one matches: 32,768 tries on average), swaps them inside a stego sentence and a stego picture without a password (both accepted, no error), then shows that one changed encrypted character is rejected when a password is used.
-4. **Can it be detected?** Runs the detectors of `detect.py` on one picture or text you give it (see "Can it be detected?" below), and optionally compares a picture with its original. The verdict comes first, then one line per check with its result; clicking a line shows its explanation, and for pictures the last-bit picture, the chi-square curve or the map of changed values. A "Wipe it, like a censor" button then destroys any last-bit message and shows that the team's reader finds nothing.
-5. **Results.** Headline numbers read from the tables in `results/` (so they always match the latest run of the experiments), and one chart at a time, chosen from a bar of eight.
+1. **Overview.** The three steps (does it work, can it be broken, can it be fixed), each with links to its parts, and the key numbers.
+2. **Run the tests.** The tests as a game: each test file is a level (16 levels), in three worlds that follow the same three steps: Pictures, Text, English & Arabic, Extras, Website and This tab; then Birthday attack, Detectors, Detection experiment, Machine learning, Rich model, Fusion, Many pictures, JPEG attack and Text benchmark; then Hardening. A scoreboard counts the tests passed, the levels cleared and the time. Play runs every level, or only the level picked on the level map. The level being played lights up, and a card shows what it proves in three bullets and a small diagram of what its tests do; each level stays on screen for at least 1.5 seconds so it can be read. A feed shows the latest results, and a level turns green with a star when all its tests pass, or red when one fails. The levels and their bullets are listed in `LEVELS` in `member5.py`, and the tests run in that order (`STEGO_TEST_ORDER`, read by `live_runner.py`). Under the game, every test is listed level by level in plain words with its time, and clicking one shows its real code; a level with a failed test opens by itself. The tests run in a separate Python process (`live_runner.py`, which prints one JSON line per result), so they never touch the running website or its database; the website tests use their own temporary database as always. The whole suite takes about 30 seconds. If a class's set-up fails or a test file cannot be loaded, each test it holds is shown with that error, and a run that takes longer than 5 minutes is stopped.
+3. **Damage test.** Hides a message (your own words, with or without a password) in the Ocean gallery picture or in a sentence, checks an untouched copy, then damages it in seven ways (re-saved, one hidden change undone, brighter, cropped, rotated, resized, JPEG for pictures; reply added, word changed, spaces cleaned, one hidden character of the message deleted or swapped, cut, invisible characters stripped for text). Each step shows "Same message" or "Rejected with an error", and the last step checks that no damaged copy gave a different message.
+4. **Birthday attack.** The same attack as `birthday_attack.py` Part 3, live: it finds two messages with the same CRC-32 in about a tenth of a second (a table of 131,072 versions of the harmless message, then versions of the harmful one until one matches: 32,768 tries on average), swaps them inside a stego sentence and a stego picture without a password (both accepted, no error), then shows that one changed encrypted character is rejected when a password is used.
+5. **Detect it.** Runs the detectors of `detect.py` on one picture or text you give it (see "Can it be detected?" below), and optionally compares a picture with its original. The verdict comes first, then one line per check with its result; clicking a line shows its explanation, and for pictures the last-bit picture, the blind heatmap, the chi-square curve or the map of changed values. A "Wipe it, like a censor" button then destroys any last-bit message and shows that the team's reader finds nothing.
+6. **Fix it.** The safe ±1 fix (see "Hardening" below): why flips are detected, the fix in three steps, and the before-and-after detection of RS, SPA and WS with the number of photos whose message could not be read back, all read from `results/hardening_*.csv`.
+7. **Results.** Every headline number, read from the tables in `results/` (so they always match the latest run of the experiments), and one chart at a time, chosen from a bar.
 
 Every part needs a signed-in user, like the rest of the website.
 
@@ -118,16 +135,21 @@ Two security notes:
 | `test_integration.py` | 32 | 31 pass; 1 expected failure (issue 8) |
 | `test_birthday_attack.py` | 8 | 8 pass |
 | `test_steganalysis.py` | 11 | 11 pass |
-| `test_testing_tab.py` | 14 | 14 pass |
+| `test_testing_tab.py` | 17 | 17 pass |
 | `test_extras.py` | 19 | 19 pass |
-| `test_detect.py` | 43 | 43 pass |
+| `test_detect.py` | 44 | 44 pass |
 | `test_hardening.py` | 9 | 9 pass |
 | `test_fusion_steganalysis.py` | 5 | 5 pass |
-| **Total** | **268** | **267 pass, 1 expected failure (issue 8)** |
+| `test_ml_steganalysis.py` | 40 | 40 pass |
+| `test_pooled_steganalysis.py` | 37 | 37 pass |
+| `test_jpeg_steganalysis.py` | 22 | 22 pass |
+| `test_srm_steganalysis.py` | 22 | 22 pass |
+| `test_text_benchmark.py` | 32 | 32 pass |
+| **Total** | **425** | **424 pass, 1 expected failure (issue 8)** |
 
 An "expected failure" (marked with `@unittest.expectedFailure`) is a test that describes how the code should behave but does not yet; the run still ends with `OK (expected failures=1)`. Issues 1 and 2 were covered this way: issue 1's test now passes normally, and issue 2's test was removed when the website stopped sending messages. Issues 3 to 7 were fixed or resolved and are checked by normal tests (issue 7, about documents, by reading them). Issue 8 is open.
 
-The other members' own tests were also run on the same code: Member 1's 17 tests (including JPEG and HEIC) and Member 4's 16 tests all pass. Member 1's tests need the `Member 1` folder on Python's path, for example `PYTHONPATH="Member 1" python -m unittest discover -s "Member 1/support/tests"` from the repository root.
+The other members' own tests were also run on the same code: Member 1's 31 tests (including JPEG and HEIC) and Member 4's 16 tests all pass, and so do Member 3's 28 tests, except 3 that are skipped unless `aiosmtpd` is installed. Member 1's tests need the `Member 1` folder on Python's path, for example `PYTHONPATH="Member 1" python -m unittest discover -s "Member 1/support/tests"` from the repository root.
 
 The most important property checked for every carrier is this: after an accidental change to the stego picture or text (any single changed character or colour value, random bit flips, cropping, recompression), the algorithm returns either the original message or an error, and never a wrong message. This held in every test, for both algorithms. A deliberate change is different: without a password it can produce a different message (see the birthday attack experiment, Part 3).
 
@@ -173,13 +195,13 @@ Measured on 14 cover pictures (the 10 gallery pictures and 4 generated ones), wi
 
 | Message size | JPEG PSNR, all 14 covers (lowest) | JPEG PSNR, gallery pictures | SSIM, gallery pictures |
 |---|---:|---:|---:|
-| 10% of capacity | 38.0 dB (32.7 dB) | 39.8 dB | 0.959 |
-| 50% | 33.9 dB (32.0 dB) | 34.3 dB | 0.864 |
-| 100% | 31.7 dB (31.4 dB) | 31.5 dB | 0.765 |
+| 10% of capacity | 36.2 dB (29.8 dB) | 37.9 dB | 0.955 |
+| 50% | 33.0 dB (29.2 dB) | 33.6 dB | 0.861 |
+| 100% | 31.0 dB (28.6 dB) | 31.2 dB | 0.762 |
 
 - On the four small 256 x 192 covers the fixed JPEG header alone uses two thirds of the 3,072 coefficients the method can use (4 per 8 x 8 block), so even a small message distorts them almost as much as a full one. That is why the all-cover mean and lowest values at 10% are low; the gallery pictures show the normal case.
-- Below about 40 dB a change can be visible, so a full JPEG may show faint block patterns; Member 1's technical guide also warns that JPEG changes can be visible. Pixel values change by up to 40.
-- The solid-colour cover has the lowest SSIM (0.58 when full), because there is no texture to hide the change.
+- Below about 40 dB a change can be visible, so a full JPEG may show faint block patterns; Member 1's technical guide also warns that JPEG changes can be visible. Pixel values change by up to 57 (44 on the gallery pictures).
+- The black-and-white checkerboard has the lowest SSIM (0.33 when full) and PSNR (28.6 dB), and the solid-colour cover the next lowest SSIM (0.57), because neither has texture inside its 8 x 8 blocks to hide the change.
 - JPEG trades picture quality and capacity for surviving recompression (next section). PNG is the better choice whenever the file can be sent unchanged.
 
 Chart (PNG output only): `results/image_quality_vs_payload.png`. Tables: `results/image_distortion.csv` (every cover; the gallery-only JPEG figures above are the mean of its ten gallery rows) and `results/image_distortion_summary.csv` (averages over all 14 covers).
@@ -192,11 +214,11 @@ Measured on a 512 x 384 test picture.
 |---|---|
 | PNG saved again as PNG, converted to BMP, alpha channel added | Message recovered |
 | PNG saved as JPEG, cropped by one column, resized, rotated, mirrored, brightness +1, greyscale | Rejected with an error |
-| JPEG saved again as JPEG at quality 95, 85, 75, 60, 40 or 20 | Message recovered |
-| JPEG resized to 75%, or converted to PNG | Rejected with an error |
+| JPEG saved again as JPEG at quality 95, 85, 75, 60, 40 or 20, or converted to PNG | Message recovered |
+| JPEG resized to 75% | Rejected with an error |
 
 - A PNG survives every lossless copy, and every whole-picture edit tested destroys it. Accidental damage never produces a wrong message. Apps that recompress pictures (most messaging apps) will destroy it, so a PNG has to be sent as a file.
-- A JPEG survives being saved again as a JPEG down to quality 30 on all 14 covers. Quality 20 worked on 13 of them but not on the sharp-edged checkerboard. It does not survive resizing. Converting it to PNG also loses the message, because the extractor reads JPEG coefficients from JPEG files only. Most messaging apps also resize pictures, so a JPEG is safest sent as a file too.
+- A JPEG survives being saved again as a JPEG down to quality 20 on all 14 covers. It does not survive resizing. Converting it to PNG keeps the message, because the reader now tries both methods whatever the file type. Most messaging apps also resize pictures, so a JPEG is safest sent as a file too.
 
 Hiding a 100-byte message in a 960 x 720 picture took about 105 ms without a password and 154 ms with one (median of 11 runs). Extracting took about 36 ms and 85 ms. The password adds about 50 ms, almost all of it the scrypt key derivation (about 40 to 50 ms, depending on how busy the computer is), which is slow on purpose. These times depend on the computer: an earlier run on the same laptop was about a quarter faster.
 
@@ -218,7 +240,7 @@ Measured with the English cover "Hello there, see you at lunch tomorrow." (39 ch
 | 1,000 bytes | 4,032 | 311 times larger | 8,064 | 485 times larger |
 | 10,000 bytes | 40,032 | 3,080 times larger | 80,064 | 4,805 times larger |
 
-So the hidden message cannot be seen, but a long secret in a short sentence is easy to notice from the size of the text. Without a password, hiding or revealing even 10,000 bytes took under 15 ms in English and under 30 ms in Arabic. With a password every operation took about 46 to 84 ms; almost all of the extra time is the scrypt key derivation (about 40 to 50 ms), which is slow on purpose, so for short secrets it is almost the whole time.
+So the hidden message cannot be seen, but a long secret in a short sentence is easy to notice from the size of the text. Without a password, hiding or revealing even 10,000 bytes took under 20 ms in English and under 30 ms in Arabic. With a password every operation took about 37 to 67 ms; almost all of the extra time is the scrypt key derivation (about 35 to 50 ms, depending on how busy the computer is), which is slow on purpose, so for short secrets it is almost the whole time.
 
 Chart: `results/text_overhead.png`. Table: `results/text_overhead.csv`.
 
@@ -230,11 +252,11 @@ The same edits were made to a stego text with an English cover and one with an A
 |---|---|
 | Text added before or after, upper case, trimming, collapsing spaces, wrapping lines at 40 columns, Unicode normalisation (NFC, NFKC), JSON, UTF-16 | Message recovered |
 | A reply that contains an emoji built from joined characters | Message recovered |
-| Text cut after the hidden block | Message recovered (the block sits right after the first space, near the start) |
-| One invisible character deleted, text cut inside the hidden block, another stego text pasted after it | Rejected with an error |
+| Text cut after the last hidden character | Message recovered (new messages are spread over the spaces up to the last one, so only the last word can be cut) |
+| One invisible character deleted, text cut halfway through the hidden characters, another stego text pasted after it | Rejected with an error |
 | Sent through a system that keeps only ASCII or only printable characters | Rejected with an error (the message is gone) |
 
-The visible text stayed exactly as typed for every cover tested, with and without a password: an English sentence, one word, French with accents, Japanese, Arabic, a family emoji joined with U+200D and a Persian word written with U+200C. Arabic and Persian covers switch to the Arabic mode automatically. This works because only a run of 8 or more invisible characters counts as the hidden message, so the single joiners that emoji and Persian words need are left alone. Spaces and line breaks inside the run are allowed, which is why wrapped lines still work. One rare cover still fails: see issue 1.
+The visible text stayed exactly as typed for every cover tested, with and without a password: an English sentence, one word, French with accents, Japanese, Arabic, a family emoji joined with U+200D and a Persian word written with U+200C. Arabic and Persian covers switch to the Arabic mode automatically. This works because a cover that already has invisible characters of its own gets the older one-block format, in which only a run of 8 or more invisible characters counts as the hidden message, so the single joiners that emoji and Persian words need are left alone; the spread format never uses U+200D. Line breaks between the hidden characters are allowed, which is why wrapped lines still work. A rare cover that used to crash the text code is fixed (issue 1).
 
 Tables: `results/text_robustness.csv`, `results/text_visibility.csv`.
 
@@ -275,7 +297,7 @@ Each cell: share of the 51 stego pictures caught when at most 5% of clean pictur
 - **Sequential LSB is the easiest to catch at small sizes, but only by the chi-square scan**, which reads the picture in the order it was written and sees exactly where the message stops (`results/detect_chi_square_scan.png`). RS and SPA detect random LSB at least as well as sequential LSB (higher AUC at every size), WS at every size but 0.1 (0.91 against 0.92), and they often catch it more often (at 0.1, SPA 49% against 39%; at 0.2, RS 96% against 86%).
 - **The team's method is the hardest of the three hiding methods to detect, but it is not undetectable.** At the largest size, RS, SPA and WS catch plain LSB in 82 to 100% of the photos, but the team's method in 16 to 37%. Two likely reasons, not tested separately: it changes about 41% fewer values for the same message (about 3.4 bits per change against 2), and it changes them only in textured areas, where these detectors are known to be less accurate. The chi-square scan barely sees it, because the changes are scattered.
 - Small messages (0.02 bits per colour value or less, about 490 bytes in a 256 x 256 picture) are rarely caught by RS, SPA and WS: 10% of pictures or fewer, for every method. Only the chi-square scan still catches some sequential LSB pictures (12 to 14%).
-- These are classic detectors. Modern machine-learning detectors are much stronger, so the team's method is probably easier to detect than shown here.
+- These are classic detectors. In the research literature, machine-learning detectors trained on thousands of pictures are much stronger. On these 15 photos the SPAM + FLD ensemble was weaker than WS against the team's flips (AUC 0.60 against 0.86 at 0.2; see "Machine-learning steganalysis" below).
 
 **Black-and-white photos.** A black-and-white photo has identical red, green and blue values. The team's code used to turn a black-and-white upload into a colour picture with PNG or BMP output, so hiding even 10 bytes made the three channels differ in all 26 black-and-white tiles, which anyone can check in one line (issue 5). Member 1's code now keeps such pictures in grey mode (one value per pixel), and after the fix all 26 tiles come back as greyscale files with no colour. The cost is capacity: a grey picture holds about a third as much as a colour one of the same size.
 
@@ -297,7 +319,7 @@ So the header gives away every Hide picture and its exact message length, even w
 
 **What could make the team's method harder to detect.** It flips the last bit (2 becomes 3, 3 becomes 2), which leaves the pair pattern that all four detectors look for. The next section tests the fix from the research: changing values by +1 or −1 at random instead.
 
-Limits: 51 tiles from 15 photos is a small set (research uses about 10,000 pictures), and only classic detectors were used (no machine learning). 26 of the 51 tiles come from black-and-white photos; since issue 5 was fixed they stay grey, so all three methods hide in one value per pixel there. JPEG output was not tested, because the team's JPEG mode changes DCT coefficients with dithered quantisation, which none of these four detectors models.
+Limits: 51 tiles from 15 photos is a small set (research uses about 10,000 pictures), and this experiment uses only the four classic detectors (their fusion, machine learning and pooling over many pictures are tested in their own sections below). 26 of the 51 tiles come from black-and-white photos; since issue 5 was fixed they stay grey, so all three methods hide in one value per pixel there. The team's JPEG mode changes DCT coefficients, which none of these four detectors models; it is attacked in its own section below.
 
 Charts: `results/detect_auc_photos.png`, `results/detect_chi_square_scan.png`, `results/detect_auc_gallery.png`. Tables: `results/detect_photos.csv`, `results/detect_gallery.csv`, `results/detect_chi_square_scan.csv`, `results/detect_ws_calibration.csv`, `results/detect_verdicts.csv`, `results/detect_format.csv`, `results/detect_greyscale_cover.csv`, `results/detect_known_gallery_cover.csv`, `results/detect_text.csv`.
 
@@ -337,7 +359,7 @@ The detection experiment shows that RS, SPA and WS catch some of the team's pict
 - **With safe ±1, every classic detector is close to guessing at every size** (AUC 0.50 to 0.55), where today's flips reach 0.89 to 0.91 at the largest size.
 - **The three ±1 detectors catch neither version on these photos** (AUC at most 0.56). They work best on large messages in grey pictures that were never compressed; many of these photos were JPEG-compressed before, which already blurs their histograms.
 - Picture quality and capacity do not change: the same values change, by 1, as before.
-- ±1 is not undetectable. Machine-learning detectors trained on ±1 pictures find it, especially for large messages. It removes the weakness that the classic detectors use.
+- ±1 is not undetectable: the machine-learning detector below still sees it, weakly (AUC 0.60 at 0.2 bits per value), and a small leak remains in pure black or white areas (see "Many pictures"). It removes the weakness that the classic detectors use.
 
 **Recommendation for Member 1.** Use safe ±1 in `_Spatial.write` and `_Spatial.render` of `image_stego.py`: in the write step, add or subtract 1 at random instead of flipping (0 can only go up, 255 only down); before saving, compute the tile choice again on the changed picture and turn the changes in any tile that dropped out back into flips. The reader and the file format do not change, so pictures made before and after the change open the same way. JPEG output is not affected.
 
@@ -345,9 +367,9 @@ Limits: the same 51 tiles as the detection experiment and one run (each embeddin
 
 Chart: `results/hardening_detection.png`. Tables: `results/hardening_works.csv`, `results/hardening_detection.csv`.
 
-## Fusion: all classic detectors together
+## Fusion: all seven detectors together
 
-An attacker does not have to pick one detector. `fusion_steganalysis.py` gives the seven scores of every picture (chi-square, RS, SPA, WS, HCF-COM, adjacency HCF-COM, ALE) to a Fisher linear discriminant (Fisher, 1936; the base learner of the ensemble classifier of Kodovský, Fridrich and Holub, 2012), which learns from clean and stego pictures how to weigh them. Pictures: 225 tiles of 128 x 128 (at most 24 per photo). The photos are split into 5 groups; the classifier learns on 4 and is tested on the fifth, so it never sees a test photo while learning.
+An attacker does not have to pick one detector. `fusion_steganalysis.py` gives the seven scores of every picture (the four classic detectors chi-square, RS, SPA and WS, and the three ±1 detectors HCF-COM, adjacency HCF-COM and ALE) to a Fisher linear discriminant (Fisher, 1936; the base learner of the ensemble classifier of Kodovský, Fridrich and Holub, 2012), which learns from clean and stego pictures how to weigh them. Pictures: 225 tiles of 128 x 128 (at most 24 per photo). The photos are split into 5 groups; the classifier learns on 4 and is tested on the fifth, so it never sees a test photo while learning.
 
 | Method | Bits per value | Fusion of 7 detectors (AUC) | Best single detector (AUC) |
 |---|---:|---:|---:|
@@ -361,21 +383,128 @@ An attacker does not have to pick one detector. `fusion_steganalysis.py` gives t
 | Team's method (flips) | 0.2 | 0.83 ± 0.07 | WS: 0.86 |
 | Team's method (safe ±1) | 0.2 | 0.52 ± 0.02 | SPA: 0.53 |
 
-- **Combining does not beat WS alone.** RS, SPA and WS read the same trace (the 2k ↔ 2k+1 pattern of flips), and the three ±1 detectors add nothing on these photos, so the learned combination is no better than the best single detector, and sometimes slightly worse (it has to learn its weights from about 180 tiles). The "best single detector" column is also a little optimistic, because it is picked after seeing the test results.
+- **Combining does not clearly beat the best single detector.** RS, SPA and WS read the same trace (the 2k ↔ 2k+1 pattern of flips), and the three ±1 detectors add nothing on these photos. So the learned combination stays within its spread of the best single detector: slightly below it in 8 of the 9 rows and 0.01 above it in one (plain LSB at 0.2). It has to learn its weights from about 180 tiles. The "best single detector" column is also a little optimistic, because it is picked after seeing the test results.
 - **Safe ±1 stays at guessing** whichever way the seven detectors are combined.
 
 Limits: a small set of pictures, one linear classifier, and one run (the team's rows move by a few points from run to run because of the random salt). Tests: `tests/test_fusion_steganalysis.py`.
 
 Chart: `results/fusion_detection.png`. Table: `results/fusion_detection.csv`.
 
+## Machine-learning steganalysis: SPAM features and an FLD ensemble
+
+The classic detectors each look for one known weakness. Modern steganalysis is "blind": it describes a picture with hundreds of numbers that hidden data disturbs a little, and a classifier learns from examples where clean ends and stego begins. `ml_steganalysis.py` builds the standard version from scratch in numpy: **SPAM** features (Pevný, Bas and Fridrich, IEEE Transactions on Information Forensics and Security, 2010: how the difference between neighbouring values follows the two before it, 686 features) and the **FLD ensemble** (Kodovský, Fridrich and Holub, IEEE Transactions on Information Forensics and Security, 2012: 51 Fisher linear discriminants on random sets of 200 features, majority vote). Pictures: 225 tiles of 128 x 128 from the 15 photos. The test is 5-fold cross-validation **by photo**: the detector is always tested on photos it never saw, and a tile and its stego version stay together. The whole experiment was run 5 times. Tests: `tests/test_ml_steganalysis.py` (40).
+
+| Method | ML AUC at 0.05 | 0.1 | 0.2 (lowest–highest of 5 runs) | WS AUC at 0.2, same tiles |
+|---|---:|---:|---:|---:|
+| Random LSB (flips) | 0.57 | 0.59 | 0.66 (0.64–0.69) | 0.94 |
+| LSB matching (random ±1) | 0.58 | 0.60 | 0.67 (0.65–0.68) | 0.51 |
+| **Team's method (flips)** | 0.55 | 0.56 | 0.60 (0.59–0.63) | 0.86 |
+| **Team's method (safe ±1)** | 0.55 | 0.56 | 0.60 (0.57–0.62) | 0.52 |
+
+- **Against flips, the classic WS beats machine learning at every size** (team's method: 0.75 to 0.86 against 0.55 to 0.60).
+- **Against ±1, WS is guessing; only machine learning sees anything, and weakly**: 0.60 for the team's safe ±1 at 0.2, mostly from two very smooth black-and-white photos (moon and cell). Without them its pooled AUC drops from 0.59 to 0.53 at 0.2, and is 0.51 at 0.05.
+- So **safe ±1 beats the classic detectors (WS 0.86 → 0.52) and makes no difference to machine learning** (0.60 and 0.60), because SPAM measures added noise in general, not the 2k ↔ 2k+1 pattern.
+- **The team's method is harder for machine learning than textbook ±1**: at 0.2 the gap is about 0.07 for both (0.67 against 0.60; 0.04 to 0.09 and 0.03 to 0.11 across the 5 runs), with photo-bootstrap intervals above 0, because matrix embedding changes fewer values and only in busy tiles.
+- **Testing on tiles from the training photos flatters**: the AUC rises from 0.60 to 0.70–0.71. A small detector learns the photos as much as the hidden data (cover-source mismatch).
+- **Not in the panel.** A final detector trained on all tiles, at a threshold that flags 4.0% of clean tiles, catches only 4.9% of the team's pictures: its score mostly says what kind of photo it is. It is saved with its measured rates (`results/ml_detector.npz`), but the Testing tab does not use it.
+
+Limits: 225 tiles from 15 photos is tiny for machine learning (research uses about 10,000 pictures from one source), so an attacker with many photos like the victim's would do better. SPAM is an early feature set; richer models (the spatial rich model, 34,671 features) and deep networks are stronger but need far more training pictures.
+
+Chart: `results/ml_detection.png`. Tables: `results/ml_detection.csv` and the other `results/ml_*.csv` files (runs, significance, per photo, transfer, features, heavy messages, the final detector).
+
+## Rich-model steganalysis (SRM-lite): one fair benchmark of every picture detector
+
+`srm_steganalysis.py` builds a reduced **spatial rich model** in numpy (Fridrich and Kodovský, IEEE Transactions on Information Forensics and Security, 2012; the full model has 34,671 features). It takes 1st-, 2nd- and 3rd-order, SQUARE 3x3 and EDGE 3x3 residuals and their min and max. Each is quantised with q = c and 2c, cut to −2..2, and counted as 4-D co-occurrences with the paper's symmetries: **4,290 features**. The classifier is the FLD ensemble of `ml_steganalysis.py` (51 learners, 300 features each, fixed in advance). Every detector uses the same tiles, stego pictures and photo folds as `ml_steganalysis.py` (3 of its 5 runs). It is tested on photos it never saw, with its 5% threshold set on the training photos. Tests: `tests/test_srm_steganalysis.py` (22).
+
+| Method (0.2 bits per value) | SRM-lite | SPAM | WS | Best classic | Fusion of 7 | Caught at 5% (false alarms): SRM-lite / WS | Upper bound: SRM-lite / WS |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| **Team's method (flips)** | 0.67 (0.64–0.68) | 0.58 | **0.86** | 0.86 | 0.86 | 0.1% (0%) / 14.5% (6%) | 18% / 52% |
+| **Team's method (safe ±1)** | **0.65** (0.62–0.66) | 0.60 | 0.52 | 0.50 | 0.51 | 1% (0%) / 6% (6%) | 18% / 7% |
+| Random LSB (flips) | 0.75 (0.74–0.76) | 0.67 | 0.935 | 0.93 | **0.943** | 2% (0.1%) / 62% (6%) | 28% / 73% |
+| LSB matching (±1) | **0.71** (0.70–0.73) | 0.67 | 0.50 | 0.57 | 0.55 | 4% (0.4%) / 6.5% (6%) | 22% / 9% |
+
+AUC: mean of 3 runs (lowest–highest in brackets). Caught: share of stego tiles above the training-photo threshold, with the share of clean test tiles it flags in brackets. Upper bound: threshold set on the test photos, which is not usable in practice.
+
+- **The rich model beats SPAM, but only modestly.** Its AUC is higher in all 12 combinations of method and size, in every run (+0.02 to +0.09). The photo bootstrap (20,000 draws) confirms this only for random LSB at 0.1 and 0.2. It is borderline for the team's flips at 0.2 (+0.09), and for LSB matching and the team's safe ±1 at 0.1 (lower end 0.000 to 0.003). SPAM reads 0.58 here and 0.60 in the section above only because of the classifier's random draws. Against those SPAM runs, SRM-lite still wins 35 of 36.
+- **Against ±1 changes it has the highest AUC.** On the team's safe ±1 at 0.2 its P_E is 0.35, against 0.46 with no signal. The bootstrap confirms its lead over WS, the best classic detector and the fusion in 17 of the 18 ±1 comparisons. Its lead over SPAM is not confirmed.
+- **Against flips WS still wins clearly.** For the team's flips, the best classic detector is WS in 15 of 15 folds at every size, and the fusion adds nothing. Only on random LSB at 0.2 does the fusion edge past WS. The Fusion section's 0.83 used that script's own folds and pictures and one run. Here the fusion reaches 0.86, the same as WS.
+- **A good AUC does not mean pictures get caught.** On new photos the SRM-lite vote share shifts from photo to photo, and its threshold comes from weaker inner ensembles. For the team's pictures at 0.2 the threshold needs 44 to 51 of the 51 votes; in one fold it needs all 51, so nothing there can be flagged. Even the upper bound is only 18%. On safe ±1, WS's 6% equals its false alarms, so it detects nothing.
+
+Limits: a learner's bootstrap holds only about 114 different clean tiles. So 300 features per learner already relies on the ridge term, and the learned numbers are pessimistic. SRM-lite is about an eighth of the full SRM: no 5x5 kernels, no q = 1.5c, fewer minmax groupings, and scans only along the residual's direction. 3 runs instead of 5, to stay under 5 minutes. The fusion's threshold comes from its own training scores, so it raises 5–10% false alarms on new photos instead of 5%. PNG mode only.
+
+Chart: `results/srm_benchmark.png`. Tables: `results/srm_benchmark.csv` (all sizes, P_E and its chance level, thresholds per fold), `results/srm_comparison.csv`, `results/srm_submodels.csv`, `results/srm_subspace.csv`.
+
+## Many pictures, and how big the message is (pooled and quantitative steganalysis)
+
+`pooled_steganalysis.py` measures what an attacker learns beyond yes or no. Everything is seeded, so a rerun gives the same numbers. Tests: `tests/test_pooled_steganalysis.py` (37).
+
+**How big is the message?** RS, SPA and WS count changed values and assume each hidden bit changes its value half the time. Estimated size divided by true size at 0.2 bits per value (median of the 51 photo tiles):
+
+| Method | RS | SPA | WS |
+|---|---:|---:|---:|
+| Random LSB | 1.06 | 1.03 | 1.11 |
+| **Team's method (flips)** | 0.49 | 0.45 | 0.46 |
+| **Team's method (safe ±1)** | 0.06 | 0.07 | 0.02 |
+
+Plain LSB is sized about right. The team's flips are read at about half their size: matrix embedding changes only 7 values for every 24 hidden bits (measured 0.291 changes per bit, against 0.5 for plain LSB), so the estimators should read 7/12 of the size. Safe ±1 reads as almost nothing. For messages of 0.02 bits per value (about 210 bytes in a tile) the clean reading alone is close to the message size for RS and SPA (median 135 and 159 bytes; WS about 0, but it varies widely from tile to tile). An attacker with the team's code does not need any of this: the public header holds the exact length.
+
+**Many pictures from one sender** (Ker, "Batch steganography and pooled steganalysis", Information Hiding 2006). A small message may pass in one picture, but the attacker can combine a detector over all K pictures of one sender. Set-up: 205 tiles of 128 x 128; clean and stego pools always come from different photos; 1,000 random splits. AUC when the attacker takes the median WS reading of K pictures:
+
+| Method | Message (bits per value) | 1 picture | 5 | 10 | 20 | 50 |
+|---|---|---:|---:|---:|---:|---:|
+| **Team's method (flips)** | 0.02 | 0.63 | 0.77 | 0.87 | 0.95 | 1.00 |
+| **Team's method (flips)** | 0.05 | 0.70 | 0.89 | 0.96 | 1.00 | 1.00 |
+| **Team's method (safe ±1)** | 0.02 | 0.50 | 0.48 | 0.48 | 0.46 | 0.42 |
+| **Team's method (safe ±1)** | 0.05 | 0.51 | 0.52 | 0.53 | 0.53 | 0.52 |
+
+- **With flips, a small message that passes in one picture is caught after 11 to 20 pictures** (0.95 at 20 pictures), and at 0.05 bits per value after 6 to 10. The median works far better than the plain mean of Ker (2006), which reaches only 0.74 after 50 pictures, because a few textured photos drag a mean around.
+- **With safe ±1, no pooled detector reaches 0.75 within 50 pictures.** (A median below 0.5 is expected here: random changes with no direction lower the median of a pool.)
+- **The square root law** (Ker, IEEE Signal Processing Letters 2007; Ker, Pevný, Kodovský and Fridrich, ACM MM&Sec 2008): the evidence against a sender grows with the square root of the number of pictures, so the message that can be hidden safely grows only like the square root of the cover size. For flips, median pooling follows the law's prediction closely.
+- **A small leak of safe ±1 in pure black or white areas.** At 0 a ±1 change can only go up and at 255 only down, which is exactly the flip. WS reads it clearly on 2 tiles of one photo (black retina corners whose green channel is about 99% zeros). A refinement, "no forced flips" (in a group of 7, changing position t has the same effect as changing two positions a and b with a XOR b = t, so a pair of other values can change instead), cuts such flips from 15% to 4% of the changes on the 17 tiles with at least 1% of values at 0 or 255 (on the two leaking retina tiles from about 43% to 5–10%); one tile still leaks. Suggested to Member 1 as an optional addition to safe ±1.
+
+Limits: 15 photos is a small set; the mean-pooled results at 20 to 50 pictures move by about ±0.1 depending on which photos are included, while the median-pooled answers for flips are the robust ones. Only WS and SPA were pooled.
+
+Charts: `results/size_estimate.png`, `results/pooled_detection.png`, `results/pooled_leak.png`. Tables: `results/size_*.csv`, `results/pooled_*.csv`.
+
+## Attacking the team's JPEG mode (calibration)
+
+The JPEG mode is built to survive re-compression: in every 8 x 8 block it moves 4 DCT coefficients onto a coarse grid (dithered quantisation index modulation with step 48; Chen and Wornell, 2001). `jpeg_steganalysis.py` attacks it blind, with the **calibration attack** (Fridrich, Goljan and Hogea, Information Hiding 2002; Fridrich, Information Hiding 2004): decompress the picture, crop 4 pixels on each side, compress it again with the same quantisation, and compare the picture with this estimate of its cover. Covers are exactly the files the team's code writes when nothing is hidden (quality 98, the same colour planes), so there is no cover-source mismatch. Pictures: the 51 photo tiles; runs are seeded and repeat exactly. Tests: `tests/test_jpeg_steganalysis.py` (22).
+
+| Detector | What it knows | 10-byte message | Full (59 bytes) |
+|---|---|---:|---:|
+| RS, SPA, WS (pixel detectors) | nothing | 14–28% (0.54–0.63) | 18–31% (0.54–0.65) |
+| **Calibrated blockiness** | nothing | **100% (1.00)** | 100% (1.00) |
+| Calibrated histogram | the 4 coefficients | 100% (1.00) | 100% (1.00) |
+| Fisher discriminant on calibrated features | nothing (trained on other photos) | 94% (0.99) | 100% (1.00) |
+| Optimised Huffman tables (file structure) | nothing | 0% (0.50) | 0% (0.50) |
+| Our own format (header) | the team's code | 100% | 100% |
+
+Each cell: share of the 51 pictures caught when at most 5% of clean pictures are wrongly flagged, with the AUC in brackets. **The same 10 bytes in the PNG mode**: the best of seven detectors reaches AUC 0.55 with flips and 0.51 with safe ±1 (4 to 6% caught, about the false-alarm rate).
+
+- **The JPEG mode is far easier to detect than the PNG mode**: a blind calibration detector catches every JPEG, even with a 10-byte message.
+- **Why, both measured.** The step size: to survive re-saving, each bit must move its coefficient further than the new rounding can undo, and blind blockiness rises from 0.62 at step 4 to 1.00 at the team's step 48. The rate: the public header alone takes 2,064 of the 4,096 usable coefficients of a 256 x 256 picture, so even 10 bytes change 60% of them (PSNR 33.2 dB, against 77.4 dB for the same message in the PNG mode).
+- **No step size is both robust and hidden** at 256 x 256: every step that survives re-saving at quality 75 is caught by the calibrated histogram with AUC 0.98 or more.
+- **The trace survives re-compression too**: after re-saving at quality 85 the message is still read in 51 of 51 tiles, and calibration still catches 86 to 100%.
+- **No file fingerprint any more**: the old C helper wrote optimised Huffman tables, which gave every JPEG away (100%) before re-saving. Member 1's pure-Python writer saves with Pillow's standard tables, like the cover, so this check is now at guessing (AUC 0.50).
+- **The panel's pixel detectors do not see these JPEGs** (AUC 0.51 to 0.65), which is why the panel calls their signs on JPEGs unreliable; only the header check finds them.
+- The dither hides nothing: 98.5% of the hidden bits can be read as (value mod 96) ≥ 48 without it. Today that gives nothing away (the header is public and locked messages are encrypted).
+
+**Recommendation for the website.** Use PNG (with safe ±1) whenever the file can be sent unchanged. Choose JPEG only when the picture has to survive re-compression, knowing that the message is then easy to detect, even by someone without the team's code. The Hide page could say so next to the JPEG option. Since 1 December the website's default picture output is the WhatsApp-safe JPEG mode (Member 1), chosen so that messages survive chat apps; this experiment shows the price: such pictures are easy to detect. For secrecy rather than robustness, PNG sent as a file is the better choice.
+
+Limits: 51 tiles (plus 13 larger ones for some checks); only quality-98 covers (what the team's code writes); no password (a password changes which coefficients carry the message, not the size of the changes); 6 simple calibration features where Fridrich's 2004 set has 23; settings chosen on these same tiles.
+
+Charts: `results/jpeg_vs_png.png`, `results/jpeg_detection.png`, `results/jpeg_histogram.png`, `results/jpeg_mode_map.png`, `results/jpeg_tradeoff.png`. Tables: `results/jpeg_*.csv`.
+
 ## Can it be detected? (one picture or text, in the Testing tab)
 
-The detection experiment above measures the detectors on many pictures. The Testing tab's **Can it be detected?** panel runs the same detectors (`detect.py`) on **one** picture or text that the user gives it, the way an attacker without the password would, and shows every step and a verdict. Its purpose is to answer, for any file the team's app made, "how hidden is this message really?".
+The detection experiment above measures the detectors on many pictures. The Testing tab's **Detect it** part runs the same detectors (`detect.py`) on **one** picture or text that the user gives it, the way an attacker without the password would, and shows every step and a verdict. Its purpose is to answer, for any file the team's app made, "how hidden is this message really?".
 
 **Research: detection methods for each carrier, and what was implemented.**
 
 | Carrier | Method (source) | What it looks for | In `detect.py`? |
 |---|---|---|---|
+| Picture | Blind heatmap (local WS) | Where in the picture the hidden data probably is | Yes |
+| Picture | Pooled steganalysis (Ker, 2006) | Many pictures from one sender together | In `pooled_steganalysis.py` (the experiment) |
 | Picture | Visual attack (Westfeld and Pfitzmann, 1999) | The last bit of every value drawn as a picture: overwritten bits look like even noise | Yes |
 | Picture | Chi-square attack (Westfeld and Pfitzmann, 1999) | Value pairs (2k, 2k+1) made equally common by last-bit replacement, scanned from the top-left | Yes |
 | Picture | RS analysis (Fridrich, Goljan and Du, 2001) | How groups of pixels react when their last bits are flipped | Yes |
@@ -384,18 +513,18 @@ The detection experiment above measures the detectors on many pictures. The Test
 | Picture | Format signature (any known tool) | The tool's own header; our 43-byte header is public by design | Yes, for Stego Studio's format |
 | Picture | Known cover | Comparison with the original picture, when it is public | Yes, against the 10 gallery pictures |
 | Picture | Colour noise in a grey picture | A black-and-white picture whose channels differ by 1 | Yes |
-| Picture | LSB matching detectors: HCF-COM (Harmsen and Pearlman, 2003; Ker, 2005) | The blur that ±1 changes leave in the histogram of values | In `hardening.py` (the experiment), not in the panel: on these photos they catch neither version |
-| Picture | Machine-learning detectors (rich models such as SRM with a trained classifier, or neural networks such as SRNet) | Patterns learned from thousands of clean and stego pictures | No: they need a large training set and training time; the README's limits explain what this means for the results |
-| Picture | JPEG detectors (calibration, Fridrich 2004) | Changes to DCT coefficients | No: the team's JPEG mode uses dithered quantisation, which these do not model |
+| Picture | LSB matching detectors: HCF-COM and adjacency HCF-COM (Harmsen and Pearlman, 2003; Ker, 2005), ALE (Zhang, Cox and Doërr, 2007) | The blur that ±1 changes leave in the histogram of values, and how much its peaks and dips shrink | In `hardening.py` and `fusion_steganalysis.py` (the experiments; ALE's code is in `detect.py`), not in the panel: on these photos they catch neither version |
+| Picture | Machine-learning detectors (SPAM features with an FLD ensemble; rich models such as SRM; neural networks such as SRNet) | Patterns learned from clean and stego pictures | SPAM + FLD ensemble in `ml_steganalysis.py` and a reduced rich model (SRM-lite, 4,290 features) in `srm_steganalysis.py` (the experiments), not in the panel: on our 15 photos they are too weak for one picture. Neural networks: no, they need thousands of training pictures |
+| Picture | JPEG detectors (calibration: Fridrich, Goljan and Hogea, 2002; Fridrich, 2004) | Changes to DCT coefficients | In `jpeg_steganalysis.py` (the experiment): it catches 100% of the team's JPEGs. In the panel only the header check finds them |
 | Text | Invisible characters | Zero-width and other format characters, and how long their runs are | Yes |
-| Text | Format signature | Stego Studio's TS / TL packet (and the older ZW format) | Yes |
+| Text | Format signature | Stego Studio's TS / TL or DS / DL packet (and the older ZW format) | Yes |
 | Text | Whitespace steganography (SNOW) | Spaces and tabs at the ends of lines | Yes |
 | Text | Homoglyphs | Latin words containing Cyrillic or Greek look-alike letters | Yes |
 | Text | Unusual spaces | No-break, thin, em and other space characters | Yes |
 | Text | Unicode tags and variation selectors | Invisible tag characters (which can spell out text) and stray variation selectors | Yes |
 | Text | Linguistic steganalysis | Odd word choices left by synonym swapping or text written by a language model | No: it needs language models and training data |
 
-**How the verdict is made.** A check that is certain (our header, a changed gallery picture, colour noise in a grey picture, our text packet) gives **Hidden data found**. Otherwise, for pictures, the statistical detectors decide: two strong signs give **Hidden data is likely**, one strong or two weak signs give **Possible hidden data**, and no sign or one weak sign gives **Nothing found**. For texts, one strong sign gives **Hidden data is likely** and one weak sign **Possible hidden data**. The chi-square pattern (high at the start, then a drop) counts as strong only when RS, SPA or WS also see something, because 5 of the 51 clean test tiles show that pattern by themselves. For JPEG files and the website's gallery pictures the statistical signs are reported as unclear, because those pictures read high even when clean. Normal characters are not counted as signs: U+200D joining emoji into one (also after a variation selector, as in the rainbow flag), U+200C inside Persian words, the tag letters of the England, Scotland and Wales flags, a variation selector after an emoji or a symbol such as ©, French no-break spaces before ! ? ; : and inside « », and a single space at the end of a line or of the text.
+**How the verdict is made.** A check that is certain (our header, a changed gallery picture, colour noise in a grey picture, our text packet) gives **Hidden data found**. Otherwise, for pictures, the statistical detectors decide: two strong signs give **Hidden data is likely**, one strong or two weak signs give **Possible hidden data**, and no sign or one weak sign gives **Nothing found**. For texts, one strong sign gives **Hidden data is likely** and one weak sign **Possible hidden data**. The chi-square pattern (high at the start, then a drop) counts as strong only when RS, SPA or WS also see something, because 5 of the 51 clean test tiles show that pattern by themselves. For JPEG files, the website's gallery pictures and pictures smaller than 64 x 64 pixels the statistical signs are reported as unclear, because such pictures read high even when clean or are too small for these statistics. Normal characters are not counted as signs: U+200D joining emoji into one (also after a variation selector, as in the rainbow flag), U+200C inside Persian words, the tag letters of the England, Scotland and Wales flags, a variation selector after an emoji or a symbol such as ©, French no-break spaces before ! ? ; : and inside « », and a single space at the end of a line or of the text.
 
 **How well the verdict works** (measured by `steganalysis.py` with `detect.check_picture` on the 51 photo tiles, the black-and-white ones saved as real grey files, plain LSB written from the top-left; `results/detect_verdicts.csv`):
 
@@ -410,8 +539,57 @@ A picture made by the Hide page is always **found**, because of the public heade
 **Beyond yes or no: what else an attacker can do** (also in the panel, and checked by `tests/test_detect.py`):
 
 - **Estimate the message size** (quantitative steganalysis). RS, SPA and WS estimate the share of colour values that carry a hidden bit; that share times the number of values, divided by 8, is the message size in bytes. For plain LSB spread over a photo with half the values overwritten, the estimate is within 25% of the true size on almost every photo tile; for smaller messages the error is larger. The estimators assume the message is spread over the whole picture. For the team's method the estimate is usually well below the true size for large messages (matrix embedding hides more bits per changed value), and for small messages the picture's own clean reading dominates, so it can even be too high.
+- **Find where it is hidden, blind** (a heatmap, without the original). WS is measured on every block of 64 x 64 pixels and the blocks that read high are drawn in red. Checked on the photo tiles (not saved in `results/`): on clean photos about 3 to 5% of the blocks look hot by chance, mostly in very textured areas such as grass and gravel. Plain LSB written into every value of the top half of a 256 x 256 tile turns that half red in all 51 tiles; with half of those values, at least one block turns red in all 51. The team's method leaves no clear hot region: it adds at most a few hot blocks, as clean photos have, because its changes are spread thinly over all the busy tiles. The faint readings it adds can still follow where its changes are (correlation between a block's reading and its share of changed values: about 0 on the astronaut photo, above 0.9 on smooth photos such as moon, cell and retina).
 - **Compare with the original** (the known-cover attack with any original the attacker can get, for example the same photo posted online; phone photos are turned upright first, as the Hide page does). For last-bit hiding (PNG and BMP output, with flips or ±1) every changed value shows up, each changed by exactly 1, and the panel draws them in red on a map. If the pictures differ by more than 1, or the picture is a JPEG (compression changes values anyway, and the team's JPEG mode changes them by more than 1), the panel says it cannot tell. Keep originals private.
-- **Wipe it, like a censor** (the "active warden"). A censor who cannot tell which pictures hide something can destroy every last-bit message anyway: the panel replaces the last bit of every value with a random bit (about half the values change by 1, PSNR about 51 dB, invisible; grey pictures stay grey and the colour profile is kept), and the team's reader then finds nothing in PNG or BMP output, with or without a password. The team's **JPEG mode survives** the wipe, as it is built to: its message is in the JPEG's DCT coefficients, and saving the wiped picture as JPEG again brings it back. Flipping every last bit would *not* work against the team's method: in each group of 7 values, 1 XOR 2 XOR ... XOR 7 = 0, so flipping all seven last bits leaves the 3 hidden bits unchanged. For texts the panel removes the invisible characters (zero-width characters, stray tags and variation selectors, invisible fillers, fake flag sequences), the spaces and tabs at line ends and the unusual spaces, and turns look-alike letters inside Latin words back into Latin ones; normal emoji, flags, Persian, Arabic and Indic spelling and CJK glyph variants stay. Not caught: words written entirely in look-alike letters. The price: a wiped picture reads as full of hidden data to SPA and WS (RS becomes unstable), so a censor wipes everything rather than accusing anyone.
+- **Wipe it, like a censor** (the "active warden"). A censor who cannot tell which pictures hide something can destroy every last-bit message anyway: the panel replaces the last bit of every value with a random bit (about half the values change by 1, PSNR about 51 dB, invisible; grey pictures stay grey and the colour profile is kept), and the team's reader then finds nothing in PNG or BMP output, with or without a password. The team's **JPEG mode survives** the wipe, as it is built to: its message is in the DCT coefficients of the brightness, and the team's reader, which tries both methods on any file, finds it in the wiped PNG itself. Flipping every last bit would *not* work against the team's method: in each group of 7 values, 1 XOR 2 XOR ... XOR 7 = 0, so flipping all seven last bits leaves the 3 hidden bits unchanged. For texts the panel removes the invisible characters (zero-width characters, stray tags and variation selectors, invisible fillers, fake flag sequences), the spaces and tabs at line ends and the unusual spaces, and turns look-alike letters inside Latin words back into Latin ones; normal emoji, flags, Persian, Arabic and Indic spelling and CJK glyph variants stay. Not caught: words written entirely in look-alike letters. The price: a wiped picture reads as full of hidden data to SPA and WS (RS becomes unstable), so a censor wipes everything rather than accusing anyone.
+
+## Text steganalysis benchmark: detection and false alarms
+
+`text_benchmark.py` tests the text checks of the panel (`detect.check_text`) and the censor's wipe (`detect.wipe_text`) on texts built locally: 268 hand-written clean texts in 23 categories chosen to include hard cases (Arabic, Persian, Hindi, Thai and Khmer, Chinese and Japanese, Russian, Greek, Hebrew, French, emoji posts, e-mails, code, Markdown, numbers with thin spaces, text copied from web pages), 249 texts from the team's own files (reported apart), and 516 stego texts hiding 1 to 64 bytes with the team's method or seven others. Tests: `tests/test_text_benchmark.py` (32).
+
+| Texts | Number | Likely | Possible or likely | Wipe: message gone (clean: unchanged) |
+|---|---:|---:|---:|---:|
+| (a) Team's method (found as our format: 100%) | 96 | 100% | 100% | 100% |
+| (b) SNOW, on line ends inside the text | 27 | 67% | 100% | 100% |
+| (b) SNOW, only after the last visible character | 33 | 42% | 100% | 100% |
+| (c) Homoglyphs | 60 | 100% | 100% | 100% |
+| (d) Zero-width character per word gap | 60 | 100% | 100% | 100% |
+| (e) Tag characters | 60 | 100% | 100% | 100% |
+| (f) Variation selectors | 60 | 68% | 88% | 88% |
+| (g) Unusual spaces | 60 | 75% | 100% | 100% |
+| (h) Joiners inside Arabic words | 60 | 0% | 0% | 0% |
+| **Clean, hand-written (hard cases)** | 268 | 1.9% (5) | 13.1% (35) | 86.2% |
+| **Clean, team's files** | 249 | 0% | 0.4% (1) | 99.6% |
+
+- **Our format is found in 96 of 96 stego texts, even with a password, and in none of the 517 clean texts.**
+- **The benchmark found two weaknesses in the detectors, and both were fixed:** spaces and tabs after the last word of a one-line text were ignored (in the first run, 34 of 60 SNOW texts passed unseen; now 2 or more spaces or a tab at the very end count, and all 60 are flagged), and normal zero-width spaces in Thai and Khmer, a byte-order mark at the start, soft hyphens and direction marks in right-to-left text were false alarms (now 0 in those categories).
+- **One blind spot remains, by design:** zero-width joiners between Arabic letters, which Persian spelling needs, are accepted, so method (h) passes (0 of 60) and survives the wipe. A 1-byte message in variation selectors after an emoji also passes.
+- **The remaining false alarms come from characters real texts use:** thin, no-break and ideographic spaces (16), spaces at line ends in code and e-mails (8 weak, 3 strong), Greek letters in science ("αvβ3"), web copy. Most are "possible", not "likely". The team's own files give 1 false alarm in 249.
+- **The wipe has a price:** it changes 14% of the hard clean texts (spaces made plain, line-end spaces removed), but it removes every message except methods (f) and (h).
+
+Limits: the categories were chosen to include hard cases and hold 6 to 43 texts each, so no rate here is a population rate. Homoglyphs use only the panel's own look-alike list. Methods (b) to (h) follow published descriptions with ASCII messages. Methods that change the words themselves (synonyms) are out of reach. One seed.
+
+Chart: `results/text_benchmark.png`. Tables: `results/text_benchmark_methods.csv`, `results/text_benchmark_clean.csv` and the other `results/text_benchmark_*.csv` files.
+
+## Before and after: every attack, and what fixes it
+
+All numbers are measured in the sections above (PNG output unless stated). "With the fix" is measured on the team's real code with the change applied from outside by `hardening.py`; Member 1's file is not changed.
+
+| Attack (what the attacker has) | The team's method today | With the fix | The fix (whose) |
+|---|---|---|---|
+| RS, SPA, WS on one nearly full picture | AUC 0.89–0.91 | 0.53–0.54 (guessing) | Safe ±1 changes (Member 1; reader and format unchanged) |
+| Machine learning (SPAM + FLD ensemble) | AUC 0.60 | 0.60 (no change, but weak) | – |
+| Rich model (SRM-lite, 4,290 features) | AUC 0.67 | 0.65: the strongest detector against ±1, but at a threshold set on other photos it catches about 1% | – |
+| 20 pictures from one sender, tiny messages (median WS) | AUC 0.95 | 0.46, and never above 0.53 even with 50 pictures | Safe ±1 (Member 1) |
+| Estimating the message size | about half the true size | about 0 | Safe ±1 (Member 1) |
+| The public header (attacker has the team's code) | 408 of 408 found, exact length, even locked | not measured: a design change | Header at password-derived positions for locked messages (Member 1, proposal) |
+| Known cover: a gallery picture | 10 of 10 found | not applicable with the user's own photo: there is no public original (the header row still applies) | Use your own photos; the Hide page could warn (Member 3) |
+| The original picture | every change visible | same | Keep originals private |
+| JPEG mode, calibration attack | 100% caught, even with 10 bytes | PNG: 4–6% (about the false-alarm rate) | Use PNG unless the picture must survive re-compression (Member 3: a note next to the JPEG option) |
+| Swapping a message without a password (birthday attack) | accepted, no error | rejected | Password lock, on by default (Member 3, done) |
+| Guessing the password | unlimited before | on the website: 5 wrong tries per 15 minutes, 6+ characters; offline with a copy of the file: still unlimited (about 0.04 s per guess, scrypt) | Member 3, done (issue 3); a long password is the real protection |
+| A censor wiping last bits | PNG message destroyed | same; only the JPEG mode survives | A trade-off, not a bug |
+| Reading after the self-destruct date (password + team's code) | readable | same | The date is checked by the website only; documented |
 
 ## Birthday attack experiment
 
@@ -452,9 +630,9 @@ Checked and found correct: hiding and extracting with PNG, BMP and JPEG output (
 Issues found, with the folder whose code changed. **Issues 1 to 7 are fixed**; each entry keeps the original finding. **Issue 8 is open.**
 
 1. **Fixed.** `insert_position()` now looks past spaces on both sides of the hiding spot, falls back to the end or the start of the cover, and a cover with no safe spot gives a `TextStegoError`; the website also turns any unexpected error into a clear message instead of an error page. The test in `tests/test_text_algorithm.py` now passes normally. Original finding: *A rare cover makes the text carrier crash instead of giving an error* (`Member 2/text_stega.py`). If one of the cover's own zero-width characters sits right before the space where the hidden block goes (normally the first space), or at the end of a cover with no usable space, that character joins the hidden block, because `insert_position()` only checks the two characters touching the spot while a hidden run may contain spaces. Examples: `"Hello \u200d there"` (a zero-width joiner between two spaces) and `"abc\u200b"`. `hide()` then stops with a bare `AssertionError`. The website only catches `TextStegoError`, so the user gets a server error instead of a message. Covered by an expected-failure test in `tests/test_text_algorithm.py`. Fix: skip such spots in `insert_position()`, or raise `TextStegoError`.
-2. **Resolved by the website redesign.** *History tells an outsider who sent a message* (`Member 4/member4.py`). The website no longer sends messages between users (Hide returns the file to the user, Reveal reads an upload), so there are no message numbers or senders to leak, and the test was removed. Original finding: When someone who is neither the sender nor the recipient tries to reveal a message by its number, the website correctly answers "Not found", but the History recorder still saves a failed "reveal" row in the outsider's own History, with the real sender's e-mail address. Trying message numbers one by one would collect senders' addresses. Covered by an expected-failure test in `tests/test_integration.py`. Fix: record a reveal only when the user is the sender or the recipient.
+2. **Resolved by the website redesign.** *History tells an outsider who sent a message* (`Member 4/member4.py`). The website no longer sends messages between users (Hide returns the file to the user, Reveal reads an upload), so there are no message numbers or senders to leak, and the test was removed. Original finding: When someone who is neither the sender nor the recipient tries to reveal a message by its number, the website correctly answers "Not found", but the History recorder still saves a failed "reveal" row in the outsider's own History, with the real sender's e-mail address. Trying message numbers one by one would collect senders' addresses. Covered by an expected-failure test in `tests/test_integration.py`. Fix: record a reveal only when the user is the sender or the recipient. Note: Member 1's automatic recipient protection, added on 1 December, delivers messages to another registered account again; that mode was added after this evaluation and is not covered by these tests.
 3. **Fixed.** When the lock is on (the default), Hide needs a password of at least 6 characters, and after 5 wrong passwords in 15 minutes Reveal and Sign in ask the account to wait (20 per network address, so guesses cannot be spread over many accounts). Revealing a locked message with no password typed is not counted as a wrong try. `tests/test_integration.py` checks all of this. An attacker with a copy of the picture can still guess offline, so a long password is still the real protection. Original finding: *Lock passwords can be guessed without limit* (`Member 3`). Any non-empty lock password is accepted, even one character, and the reveal page allows unlimited tries. A stored stego picture or text can also be attacked offline. scrypt makes each guess cost about 0.04 seconds on one processor core, so a million guesses take about 10 hours on one core, or about 2 hours on a 10-core laptop using every core: that slows an attacker down but does not stop one. Fix: require a longer lock password and limit wrong tries.
-4. **Resolved by the website redesign.** The website now stores nothing that is hidden or revealed (no stego pictures or texts are kept), the password lock is on by default (it can be switched off, with a warning that anyone can then read the message), and the privacy text was rewritten; `test_nothing_hidden_is_stored_by_the_website` checks it. Original finding: *The website's privacy text promises more than it does* (`Member 3/templates/index.html`). It says: "Only the picture or text with the secret inside is stored. The secret itself is never saved and your lock password never leaves the moment it is used." The secret is not saved as plain text, but an unlocked message is stored inside its stego text or picture, so anyone who can read the website's data folder can reveal it: "never saved" holds in practice only for locked messages. The lock password is sent to the server with every send and reveal, where it is used and then forgotten.
+4. **Resolved by the website redesign.** The website now stores nothing that is hidden or revealed (no stego pictures or texts are kept), the password lock is on by default (it can be switched off, with a warning that anyone can then read the message), and the privacy text was rewritten; `test_nothing_hidden_is_stored_by_the_website` checks it. Original finding: *The website's privacy text promises more than it does* (`Member 3/templates/index.html`). It says: "Only the picture or text with the secret inside is stored. The secret itself is never saved and your lock password never leaves the moment it is used." The secret is not saved as plain text, but an unlocked message is stored inside its stego text or picture, so anyone who can read the website's data folder can reveal it: "never saved" holds in practice only for locked messages. The lock password is sent to the server with every send and reveal, where it is used and then forgotten. Note: in the automatic recipient-protection mode added on 1 December, the website keeps a fingerprint of the carrier and a wrapped key for each message (and the carrier itself if an inbox copy is chosen); `test_nothing_hidden_is_stored_by_the_website` covers the manual password mode only.
 5. **Fixed.** A picture whose red, green and blue values are equal everywhere is now hidden in and saved as a greyscale file (one value per pixel), so no colour appears; the reader makes the same check, and older files still open. Checked by `tests/test_image_algorithm.py` and the detection experiment. A grey picture now holds about a third as much. Original finding: *A black-and-white picture saved as PNG or BMP comes back as a colour picture with slightly different channels* (`Member 1/image_stego.py`). Any message, even 10 bytes, makes the red, green and blue values differ, which gives the message away (detection experiment). JPEG output keeps the three channels equal. Keeping greyscale pictures in grey mode would fix it.
 6. **Fixed.** `HistoryApi` now points the website at a temporary folder before importing it, and the test accounts it had left in the real database were removed. Original finding: *Member 4's website tests write into the real website database* (`Member 4/tests/test_member4.py`). `HistoryApi` imports the website without pointing `db.DATA` at a temporary folder, so every run adds test accounts and a message to `Member 3/data/stego.db`. Fix: set `db.DATA` and `db.DB` to a temporary folder before `import app`, as `tests/test_integration.py` does.
 7. **Fixed.** The documents below were updated. Original finding: *Some documents describe older versions.*
@@ -477,6 +655,6 @@ For the website and the report:
 
 - Without a password a hidden message is not protected against deliberate replacement (birthday experiment). The website now says so when the lock is switched off.
 - Gallery pictures are public, so a message hidden in one can be found by comparing with the original (detection experiment). The interface could recommend uploading your own photo.
-- A PNG or BMP stego picture must be shared as a file: saving it as JPEG, resizing it, or sending it through an app that recompresses pictures destroys the message. A JPEG stego picture survives being saved again as JPEG (down to quality 30 on every cover tested), but not resizing or conversion to PNG.
+- A PNG or BMP stego picture must be shared as a file: saving it as JPEG, resizing it, or sending it through an app that recompresses pictures destroys the message. A JPEG stego picture survives being saved again as JPEG (down to quality 20 on every cover tested) and conversion to PNG, but not resizing.
 - A long secret in a short cover sentence makes the text hundreds of times larger than it looks, and a simple scanner finds every hidden text message.
 - A secret hidden in Arabic or Persian text takes twice as many invisible characters as the same secret in English text.

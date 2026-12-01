@@ -84,8 +84,9 @@ def outcome(candidate: str, secret: str) -> str:
 
 
 def _edits(text: str, other: str) -> dict:
-    run = stego.find_hidden(text)
-    first = next(i for i, char in enumerate(text) if char in stego._HIDDEN)
+    # Where the hidden characters are: one block (older format) or spread over the spaces (current default).
+    positions = [i for i, char in enumerate(text) if char in stego._HIDDEN]
+    first, middle, last = positions[0], positions[len(positions) // 2], positions[-1]
     return {
         "no change (copied exactly)": text,
         "text added at the end (a reply)": text + " Thanks, see you then!",
@@ -101,8 +102,8 @@ def _edits(text: str, other: str) -> dict:
         "a reply that contains a joined emoji": text + " \U0001F468‍\U0001F469‍\U0001F467",
         "another stego text pasted after it": text + " " + other,
         "one hidden character deleted": text[:first] + text[first + 1:],
-        "cut in the middle of the hidden block": text[: first + len(run) // 2],
-        "cut after the hidden block": text[: first + len(run) + 3],
+        "cut in the middle of the hidden part": text[:middle],
+        "cut after the hidden part": text[: last + 1 + 3],
         "sent through an ASCII-only system": text.encode("ascii", "ignore").decode("ascii"),
         "non-printable characters removed": "".join(ch for ch in text if ch.isprintable()),
     }
