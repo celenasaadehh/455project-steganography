@@ -25,11 +25,11 @@ The database and `data/secret.key` are created automatically on first run. **Old
 1. Create `Member 3/data/` if missing.
 2. Copy `Member 3/mail.env.example` to `Member 3/data/mail.env`.
 3. Easiest: inside Member 3 run `python setup_email.py` (asks for the Gmail address and App Password, tests the login, writes `data/mail.env`). In GitHub Codespaces you may instead add `SMTP_USER` and `SMTP_PASS` as Codespaces secrets. Never use the Gmail account's normal login password.
-4. Restart the server (`python app.py`). E-mail codes are switched on automatically once sending is configured.
+4. Restart the server (`python app.py`). E-mail verification is mandatory: there is no switch to turn it off on a real server.
 
 5. Register with a real, previously unused email address and check that the 6-digit code arrives in that inbox. Codes are sent through Gmail SMTP; **hidden messages are not emailed**.
 
-No Gmail credentials are included in this ZIP. If SMTP is not configured, ordinary local-demo mode still runs, but email addresses **are not ownership-verified**. Do not advertise demo accounts as verified.
+No Gmail credentials are included in this ZIP, and the App Password must never be put in source code: it lives only in `Member 3/data/mail.env` (git-ignored, created by `python setup_email.py`). If the sender mailbox is not set up, the server prints a warning and **registration is refused**; no account can be used before its 6-digit code is typed in (codes last 10 minutes, 5 tries, 45 s between e-mails). `STEGO_VERIFY_EMAIL=0` exists only for the automated tests.
 
 ## Security and responsibility
 
@@ -37,7 +37,7 @@ No Gmail credentials are included in this ZIP. If SMTP is not configured, ordina
 - **Member 3:** Flask accounts, SMTP email verification, shared SQLite inbox, authorization, and automatic server-managed secrets. **The server can decrypt messages.** This is not end-to-end encryption.
 - **Member 1:** Image-steganography implementation. 
 - **Member 4:** Learn/History materials and integration.
-- **Member 5:** Testing and steganalysis; **no testing-source changes in this handoff**.
+- **Member 5:** Testing and steganalysis; the test suites were updated only where self-destruct tests had to be replaced, and the Testing, History, Learn pages were widened to full page width.
 
 The application uses localhost HTTP for demonstration. Before internet deployment, use HTTPS, secure session cookies, CSRF protection, sender-email setup, and a server/key-storage security review. **Do not publish local `data/`, any real `.env` or `.key`, or account databases.**
 

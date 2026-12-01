@@ -266,7 +266,7 @@
       <ul class="m4-limits">
         <li><b>The server is trusted.</b> It holds the keys, so it could unlock the secret. This is not end-to-end encryption.</li>
         <li><b>Both people must use the same Stego Studio server.</b></li>
-        <li><b>One picture or one text only.</b> For split, spread or self-destruct secrets, use a normal password.</li>
+        <li><b>One picture or one text only.</b> For split or spread secrets, use a normal password.</li>
         <li><b>The secret can still be detected.</b> Like the password lock, it protects what the secret says, not the fact that it exists.</li>
       </ul>
     </div>
@@ -283,14 +283,7 @@
     <div class="m4-parthead">
       <span class="m4-partnum">Part 5 of 10</span>
       <h2>Extra options when hiding</h2>
-      <p class="m4-tldr"><b>In short:</b> a secret can self-destruct after a date, be split into two pictures, be spread over several pictures, or be shared as a QR code. These options change only <em>what</em> is hidden; the hiding itself is the same.</p>
-    </div>
-
-    <div class="m4-card">
-      <h3>Self-destruct</h3>
-      <p>With the lock on, a secret can expire after 1 hour, 1 day, 7 days or 30 days. The expiry date is written in front of the secret <strong>before</strong> it is encrypted, so it travels inside the sealed part. After that date, Reveal refuses it.</p>
-      <p><b>Why it needs the lock:</b> without encryption, anyone could edit the date in the hidden bits and recompute the simple CRC, so the secret would never expire. Inside AES-GCM, changing even one bit of the date breaks the seal.</p>
-      <p class="m4-muted">The date is checked by the website, not by the maths: someone with the password and the raw hiding code could still read an expired secret.</p>
+      <p class="m4-tldr"><b>In short:</b> a secret can be split into two pictures, be spread over several pictures, or be shared as a QR code. These options change only <em>what</em> is hidden; the hiding itself is the same.</p>
     </div>
 
     <div class="m4-card">
@@ -491,7 +484,7 @@
 
     <div class="m4-card">
       <h3>Compared to existing apps</h3>
-      <p>Popular tools such as OpenStego, Steghide, StegOnline, StegCloak and SNOW hide messages well, but most are "black boxes": you press a button and get a file back, without seeing what changed or why. Stego Studio adds a built-in gallery, an X-ray view of the hidden bits, a history of what you did, and this Learn tab, which shows every step using the real code and lets you test yourself with a quiz.</p>
+      <p>Popular tools such as OpenStego, Steghide, StegOnline, StegCloak and SNOW hide messages well, but most are "black boxes": you press a button and get a file back, without seeing what changed or why. Stego Studio adds a built-in gallery, a history of what you did, and this Learn tab, which shows every step using the real code and lets you test yourself with a quiz.</p>
     </div>
 
     <div class="m4-card">

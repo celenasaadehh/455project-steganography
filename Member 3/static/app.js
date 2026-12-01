@@ -249,72 +249,6 @@
     requestAnimationFrame(frame);
   }
 
-  // ------------------------------------------------------------ X-ray lens
-  // Magnifies the lowest bit of every colour value, the layer where an image
-  // message lives. Busy areas look like static. One lens per picture stage.
-  function makeXray(key) {
-    const stage = $(`[data-stage="${key}"]`), img = $('img', stage), lens = $('.lens', stage);
-    const btn = $(`[data-xray="${key}"]`), note = $(`[data-note="${key}"]`);
-    let lsb = null, lsbFor = null;
-    function off() {
-      lens.hidden = true; btn.classList.remove('on'); stage.classList.remove('xray'); note.textContent = '';
-    }
-    function build() {
-      if (lsb && lsbFor === img.src) return lsb;
-      const w = img.naturalWidth, h = img.naturalHeight;
-      const c = document.createElement('canvas'); c.width = w; c.height = h;
-      const ctx = c.getContext('2d', { willReadFrequently: true });
-      ctx.drawImage(img, 0, 0);
-      const data = ctx.getImageData(0, 0, w, h), d = data.data;
-      for (let i = 0; i < d.length; i += 4) {
-        d[i] = (d[i] & 1) * 255; d[i + 1] = (d[i + 1] & 1) * 255; d[i + 2] = (d[i + 2] & 1) * 255; d[i + 3] = 255;
-      }
-      ctx.putImageData(data, 0, 0);
-      lsb = c; lsbFor = img.src;
-      return c;
-    }
-    function box() {   // where the picture is drawn inside the <img> (object-fit: contain)
-      const r = img.getBoundingClientRect(), nw = img.naturalWidth, nh = img.naturalHeight;
-      const k = Math.min(r.width / nw, r.height / nh);
-      return { r, k, x: r.left + (r.width - nw * k) / 2, y: r.top + (r.height - nh * k) / 2, w: nw * k, h: nh * k };
-    }
-    function draw(cx, cy) {
-      const b = box(), dpr = devicePixelRatio || 1, R = 74, zoom = 3;
-      const W = Math.round(b.r.width * dpr), H = Math.round(b.r.height * dpr);
-      if (lens.width !== W || lens.height !== H) { lens.width = W; lens.height = H; }
-      const ctx = lens.getContext('2d');
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, b.r.width, b.r.height);
-      if (cx < b.x || cy < b.y || cx > b.x + b.w || cy > b.y + b.h) return;
-      const lx = cx - b.r.left, ly = cy - b.r.top;
-      const nx = (cx - b.x) / b.k, ny = (cy - b.y) / b.k;   // the point under the cursor, in image pixels
-      const src = (2 * R) / zoom;
-      ctx.save();
-      ctx.beginPath(); ctx.arc(lx, ly, R, 0, Math.PI * 2); ctx.clip();
-      ctx.imageSmoothingEnabled = false;
-      ctx.fillStyle = '#000'; ctx.fillRect(lx - R, ly - R, 2 * R, 2 * R);
-      ctx.drawImage(lsb, nx - src / 2, ny - src / 2, src, src, lx - R, ly - R, 2 * R, 2 * R);
-      ctx.restore();
-      ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,.95)';
-      ctx.beginPath(); ctx.arc(lx, ly, R, 0, Math.PI * 2); ctx.stroke();
-      ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(0,0,0,.35)';
-      ctx.beginPath(); ctx.arc(lx, ly, R + 2, 0, Math.PI * 2); ctx.stroke();
-    }
-    btn.addEventListener('click', () => {
-      if (!lens.hidden) return off();
-      if (!img.complete || !img.naturalWidth) return toast('Image still loading');
-      try { build(); } catch { return toast('X-ray is not available for this image'); }
-      lens.hidden = false; btn.classList.add('on'); stage.classList.add('xray');
-      note.textContent = 'Move over the picture';
-      const b = box(); draw(b.x + b.w / 2, b.y + b.h / 2);
-    });
-    stage.addEventListener('pointermove', (e) => { if (!lens.hidden) draw(e.clientX, e.clientY); });
-    stage.addEventListener('pointerdown', (e) => { if (!lens.hidden) draw(e.clientX, e.clientY); });
-    stage.addEventListener('pointerleave', (e) => { if (!lens.hidden && e.pointerType === 'mouse') lens.getContext('2d').clearRect(0, 0, lens.width, lens.height); });
-    return { off };
-  }
-  const xrayOut = makeXray('out'), xrayIn = makeXray('in');
-
   // ------------------------------------------------------------ Show hidden
   // A text's invisible characters, drawn as a colour barcode.
   // Member 2's characters (U+200B, U+200C, U+2060, U+2063), plus U+200D from the website's first format
@@ -461,8 +395,9 @@
   function pickerStep(step) {
     $('[data-picker-options]').hidden = step !== 'options';
     pickerGrid.hidden = step !== 'gallery';
-    $('[data-picker-back]').hidden = step !== 'gallery';
-    $('[data-picker-title]').textContent = step === 'gallery' ? 'Gallery' : 'Choose a picture';
+    $('[data-gen]').hidden = step !== 'generate';
+    $('[data-picker-back]').hidden = step === 'options';
+    $('[data-picker-title]').textContent = step === 'gallery' ? 'Gallery' : step === 'generate' ? 'Generate a picture' : 'Choose a picture';
   }
   // The chooser fills either the main picture (1) or, when splitting, the second picture (2).
   let pickFor = 1;
@@ -487,6 +422,84 @@
   $('[data-cover-change]').addEventListener('click', () => openPicker(1));
   $('[data-pick="gallery"]').addEventListener('click', showPickerGallery);
   $('[data-pick="computer"]').addEventListener('click', () => { closePicker(); (pickFor === 'more' ? form.more_file : pickFor === 2 ? form.image2 : form.image).click(); });
+
+  // ---------- Generate with AI: describe it (or not), say how much to hide, pick a size
+  const gen = { opts: null, size: null };
+  const genForm = $('[data-gen]');
+  const IDEAS = ['a quiet harbour at dawn, soft watercolour', 'a foggy pine forest, moody photograph', 'a neon-lit street at night, cinematic',
+                 'a desert canyon at sunset, oil painting', 'a mountain lake in autumn, natural light', 'a cosy reading corner with warm light',
+                 'a snowy cabin under the northern lights', 'a field of wildflowers after rain, impressionist painting'];
+  const nice = (n) => n >= 10240 ? `${Math.round(n / 1024)} KB` : n >= 1024 ? `${(n / 1024).toFixed(1)} KB` : `${n} bytes`;
+  const capNeed = () => { const v = genForm.capacity.selectedOptions[0]?.dataset.bytes; return v ? Number(v) : null; };   // null = as much as possible
+  function genSizeButtons() {
+    const need = capNeed();
+    $('[data-gen-sizes]').replaceChildren(...gen.opts.sizes.map(sz => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'gen-size';
+      b.disabled = need != null && sz.png_capacity < need;
+      b.setAttribute('aria-pressed', String(gen.size === sz.id));
+      const [n, d, c] = [document.createElement('b'), document.createElement('small'), document.createElement('small')];
+      n.textContent = sz.name; d.textContent = `${sz.width} × ${sz.height}`; c.textContent = `holds up to ${nice(sz.png_capacity)}`;
+      b.append(n, d, c);
+      b.addEventListener('click', () => { gen.size = sz.id; genSizeButtons(); });
+      return b;
+    }));
+    const sz = gen.opts.sizes.find(x => x.id === gen.size);
+    $('[data-gen-sum]').replaceChildren(...(sz ? [
+      'Holds up to ', Object.assign(document.createElement('b'), { textContent: `${sz.png_capacity.toLocaleString()} bytes` }), ' as PNG, or ',
+      Object.assign(document.createElement('b'), { textContent: `${sz.jpeg_capacity.toLocaleString()} bytes` }), ' as WhatsApp-safe JPEG (with a password).',
+    ] : []));
+    $('[data-gen-btn]').disabled = !sz;
+  }
+  // choosing how much to hide picks the smallest size that fits it (or the biggest, for "as much as possible")
+  function genFit() {
+    const need = capNeed(), by = [...gen.opts.sizes].sort((a, b) => a.png_capacity - b.png_capacity);
+    const cur = gen.opts.sizes.find(x => x.id === gen.size);
+    if (need == null) gen.size = by[by.length - 1].id;
+    else if (!cur || cur.png_capacity < need) gen.size = (by.find(x => x.png_capacity >= need) || by[by.length - 1]).id;
+    genSizeButtons();
+  }
+  async function openGenerate() {
+    pickerStep('generate'); status(genForm, '');
+    if (gen.opts) return;
+    const res = await api('/api/image/generate/options');
+    if (!res.ok) { pickerStep('options'); return toast(res.error || 'Could not load the picture options'); }
+    gen.opts = res;
+    genForm.capacity.replaceChildren(...res.capacities.map(c => {
+      const o = new Option(c.bytes ? `${c.name} (up to ${nice(c.bytes)})` : c.name, c.id); o.dataset.bytes = c.bytes ?? ''; return o;
+    }));
+    genForm.capacity.value = 'paragraph';
+    gen.size = 'standard';
+    $('[data-gen-engine]').textContent = res.engine === 'local' ? 'Made on this server, no AI service set up' : `AI service: ${res.engine === 'openai' ? 'OpenAI' : 'Pollinations'}`;
+    $('[data-gen-privacy]').textContent = res.sends_prompt ? 'Your description is sent to the AI service. The picture is not kept on the server.' : 'Nothing leaves this server. The picture is not kept.';
+    genFit();
+  }
+  genForm.capacity.addEventListener('change', genFit);
+  $('[data-gen-idea]').addEventListener('click', () => { genForm.prompt.value = IDEAS[Math.floor(Math.random() * IDEAS.length)]; genForm.prompt.focus(); });
+  genForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!gen.size) return status(genForm, 'Choose a picture size.');
+    const btn = $('[data-gen-btn]'), fd = new FormData();
+    fd.append('prompt', genForm.prompt.value.trim()); fd.append('size', gen.size); fd.append('capacity', genForm.capacity.value);
+    status(genForm, '');
+    busy(btn, true, 'Making your picture…');
+    let res;
+    try { res = await fetch('/api/image/generate', { method: 'POST', body: fd }); }
+    catch { busy(btn, false); return status(genForm, 'Cannot reach the server.'); }
+    if (!res.ok) { const err = await readJson(res); busy(btn, false); return status(genForm, err.error); }
+    const blob = await res.blob();
+    busy(btn, false);
+    const note = decodeURIComponent(res.headers.get('X-Image-Note') || '');
+    const file = new File([blob], `picture-${Math.random().toString(16).slice(2, 6)}.png`, { type: 'image/png' });
+    closePicker();
+    (pickFor === 'more' ? addMore : pickFor === 2 ? selectCover2 : selectCover)({ file });
+    toast(note || 'Picture ready. Now write your secret.');
+  });
+  $('[data-pick="generate"]').addEventListener('click', openGenerate);
+
+  // Gallery pictures cannot be dragged out of the page or saved from the right-click menu.
+  const guardGallery = (e) => { const t = e.target; if (t instanceof HTMLImageElement && (t.getAttribute('src') || '').startsWith('/gallery/')) e.preventDefault(); };
+  document.addEventListener('contextmenu', guardGallery);
+  document.addEventListener('dragstart', guardGallery);
 
   // ---------- more pictures: when the message is too long for one picture
   const MAX_PICTURES = 10, PIECE_LABEL = 17;   // each picture also carries a 17-byte label (which piece, of how many)
@@ -596,8 +609,8 @@
     if (!hide.gallery && !hide.file) { text.textContent = 'Pick a picture'; span.style.width = '0'; return; }
     if (!hide.cap) { text.textContent = 'Checking…'; span.style.width = '0'; return; }
     if (hide.cap.error) { text.textContent = hide.cap.error; text.classList.add('over'); span.style.width = '0'; return; }
-    // a split half carries a 16-byte tag, a self-destruct date 23 bytes
-    const extra = (form.split.checked ? 16 : 0) + (!autoMode() && locked() && form.expires.value ? 23 : 0);
+    // a split half carries a 16-byte tag
+    const extra = form.split.checked ? 16 : 0;
     const max = Math.max(0, hide.cap.max_message_bytes - extra);
     const over = used > max || !hide.cap.can_embed;
     span.style.width = `${Math.min(100, max ? (used / max) * 100 : 100)}%`;
@@ -626,7 +639,7 @@
   const TEXT_MAX = 65535;
   function renderTextMeter() {
     const text = $('[data-tmeter-text]'), bar = $('[data-tmeter-bar]'), span = $('span', bar);
-    const max = TEXT_MAX - (!autoMode() && locked() && form.expires.value ? 23 : 0);
+    const max = TEXT_MAX;
     const used = bytes(form.message.value), over = used > max;
     span.style.width = `${Math.min(100, (used / max) * 100)}%`;
     text.classList.toggle('over', over); bar.classList.toggle('over', over);
@@ -660,7 +673,7 @@
     const isImg = r.carrier === 'image';
     $('[data-out-empty]').hidden = true; $('[data-out-result]').hidden = false;
     $('[data-stage="out"]').hidden = !isImg; $('[data-out-text]').hidden = isImg;
-    $('[data-xray="out"]').hidden = !isImg; $('[data-show-hidden="out"]').hidden = isImg;
+    $('[data-show-hidden="out"]').hidden = isImg;
     $('[data-show-hidden="out"]').classList.remove('on');
     $('[data-note="out"]').textContent = '';
     $('[data-out-download]').hidden = !isImg; $('[data-out-copy]').hidden = isImg; $('[data-out-txt]').hidden = isImg;
@@ -673,7 +686,7 @@
       renderProof(r);
       $('[data-out-text]').textContent = r.text;
       const url = URL.createObjectURL(new Blob([r.text], { type: 'text/plain;charset=utf-8' })); hide.urls.push(url);
-      const a = $('[data-out-txt]'); a.href = url; a.download = 'hidden-text.txt';
+      const a = $('[data-out-txt]'); a.href = url; a.download = 'text.txt';
     }
   }
 
@@ -702,7 +715,7 @@
     const r = hide.result;
     const zip = await makeZip(await Promise.all(r.parts.map(async p => ({ name: p.name, data: new Uint8Array(await p.blob.arrayBuffer()) }))));
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(zip); a.download = `${r.parts[0].name.replace(/(-\d+-of-\d+)?-stego\.\w+$/, '')}-all-parts.zip`;
+    a.href = URL.createObjectURL(zip); a.download = 'pictures.zip';
     hide.urls.push(a.href); a.click();
   });
 
@@ -730,11 +743,6 @@
     [[0, 0x06054b50, 4], [8, files.length, 2], [10, files.length, 2], [12, cenSize, 4], [16, offset, 4]]
       .forEach(([o, v, w]) => (w === 4 ? end.setUint32(o, v, true) : end.setUint16(o, v, true)));
     return new Blob([...chunks, ...central, end], { type: 'application/zip' });
-  }
-
-  // A self-destruct date in the reader's own time, e.g. "28 Nov, 14:05"
-  function when(iso) {
-    return new Date(iso).toLocaleString(document.documentElement.lang || undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   }
 
   // ---------- QR code of the text result
@@ -771,8 +779,7 @@
       if (psnr != null) items.push(proofItem(psnr === Infinity ? 'Identical' : `${psnr.toFixed(1)} dB`, 'picture quality (PSNR)'));
       if (changed != null) items.push(proofItem(pct(changed), r.format === 'JPEG' ? 'of colour values changed' : 'of colour values changed (each by 1)'));
       if (cap) items.push(proofItem(pct(used / cap), "of the picture's space used"));
-      if (psnr != null) verdict = psnr >= 40 ? 'Looks identical to the original. Above 40 dB the eye cannot see a difference.'
-                                             : 'Close to the original, but small changes may be visible up close.';
+      if (psnr != null && psnr >= 40) verdict = 'Looks identical to the original. Above 40 dB the eye cannot see a difference.';
     } else if (r.carrier === 'text') {
       items.push(proofItem('Unchanged', 'visible text'));
       items.push(proofItem(`+${(r.text.length - r.cover.length).toLocaleString()}`, 'invisible characters added'));
@@ -780,26 +787,20 @@
     }
     if (r.mode === 'split') items.push(proofItem('2 halves', 'each one alone is random noise'));
     if (r.mode === 'spread') items.push(proofItem(`${r.parts.length} pictures`, 'the message is spread across them'));
-    if (r.expires) items.push(proofItem(when(r.expires), 'self-destructs'));
     box.replaceChildren(...items);
     if (verdict) { const v = document.createElement('p'); v.className = 'proof-verdict'; v.textContent = `✓ ${verdict}`; box.append(v); }
     box.hidden = items.length === 0;
   }
 
-  // ---------- Compare (slider) and Changes (map) views of the result picture; one view at a time with X-ray
+  // ---------- Compare (slider) and Changes (map) views of the result picture; one view at a time
   const cmp = $('[data-cmp]'), diffCanvas = $('[data-diff]'), outImg = $('[data-out-img]'), cmpOrig = $('[data-cmp-orig]');
   let diffFor = null;
   function outViewsOff() {
-    xrayOut.off();
     cmp.hidden = true; $('[data-compare]').classList.remove('on');
     diffCanvas.hidden = true; $('[data-diff-btn]').classList.remove('on');
     $('[data-note="out"]').textContent = '';
   }
   cmpOrig.addEventListener('error', () => { if (cmpOrig.getAttribute('src')) { $('[data-compare]').hidden = $('[data-diff-btn]').hidden = true; } });  // e.g. HEIC
-  $('[data-xray="out"]').addEventListener('click', () => {   // X-ray turns the other two views off
-    cmp.hidden = true; $('[data-compare]').classList.remove('on');
-    diffCanvas.hidden = true; $('[data-diff-btn]').classList.remove('on');
-  }, true);
   $('[data-compare]').addEventListener('click', (e) => {
     const btn = e.currentTarget, on = !btn.classList.contains('on');
     outViewsOff();
@@ -832,13 +833,31 @@
     diffFor = b.src;
     return n;
   }
-  $('[data-diff-btn]').addEventListener('click', (e) => {
+  // A built-in gallery picture is never sent to the browser at full size, so the server draws its Changes map.
+  async function serverDiff(part) {
+    const fd = new FormData();
+    fd.append('gallery', part.coverId); fd.append('result', part.blob, 'result');
+    fd.append('dot', String(Math.max(1, Math.ceil(outImg.naturalWidth / Math.max(1, outImg.getBoundingClientRect().width)))));
+    const res = await api('/api/image/changes', { method: 'POST', body: fd });
+    if (!res.ok) throw new Error(res.code === 'size' ? 'size' : res.error || 'failed');
+    const map = new Image();
+    await new Promise((ok, bad) => { map.onload = ok; map.onerror = bad; map.src = res.png; });
+    diffCanvas.width = map.naturalWidth; diffCanvas.height = map.naturalHeight;
+    diffCanvas.getContext('2d').drawImage(map, 0, 0);
+    diffFor = outImg.src;
+    return res.changed;
+  }
+  $('[data-diff-btn]').addEventListener('click', async (e) => {
     const btn = e.currentTarget, on = !btn.classList.contains('on');
     outViewsOff();
     if (!on) return;
+    const part = hide.result.parts[hide.result.at];
     let n;
-    try { n = diffFor === outImg.src ? hide.result.diffCount : (hide.result.diffCount = buildDiff()); }
-    catch (err) { return toast(err.message === 'size' ? 'Cannot compare pixel by pixel: the picture was resized (WhatsApp-safe mode) or turned' : 'Picture still loading'); }
+    try {
+      if (diffFor === outImg.src) n = hide.result.diffCount;
+      else n = hide.result.diffCount = part.coverId ? await serverDiff(part) : buildDiff();
+    }
+    catch (err) { return toast(err.message === 'size' ? 'Cannot compare pixel by pixel: the picture was resized (WhatsApp-safe mode) or turned' : err.message === 'loading' ? 'Picture still loading' : err.message); }
     btn.classList.add('on'); diffCanvas.hidden = false;
     const total = outImg.naturalWidth * outImg.naturalHeight;
     $('[data-note="out"]').textContent = `${n.toLocaleString()} of ${total.toLocaleString()} pixels changed (${pct(n / total)})`;
@@ -877,8 +896,6 @@
     $('[data-auto-fields]').hidden = !autoMode();
     $('[data-pw-field]').hidden = autoMode() || !form.lock.checked;
     $('[data-lock-warn]').hidden = autoMode() || form.lock.checked;
-    if (autoMode()) form.expires.value = "";
-    form.expires.disabled = autoMode() || !form.lock.checked;
   }
   form.lock.addEventListener('change', () => { applyLock(); refreshCapacity(); });
   form.automatic.addEventListener('change', () => { applyLock(); refreshCapacity(); });
@@ -886,7 +903,6 @@
     $('[data-cover2]').hidden = !form.split.checked;
   }
   form.split.addEventListener('change', () => { applySplit(); refreshCapacity(); });
-  form.expires.addEventListener('change', renderMeter);
 
   function resetHide() {
     form.reset(); concealPasswords(form); pwStrength(); applyLock();
@@ -907,11 +923,11 @@
     if (autoMode() && hide.carrier === 'image' && (form.split.checked || hide.more.length)) return status(form, 'Automatic sending supports one image at a time. Turn off Split / extra images.');
     if (!autoMode() && locked() && !form.password.value) { form.password.focus(); return status(form, 'Enter a password.'); }
     if (!autoMode() && locked() && form.password.value.length < 6) { form.password.focus(); return status(form, 'Use a password of at least 6 characters.'); }
-    if (hide.carrier === 'text' && bytes(form.message.value) > TEXT_MAX - (!autoMode() && locked() && form.expires.value ? 23 : 0)) { form.message.focus(); return status(form, 'The secret message is too long for text mode.'); }
+    if (hide.carrier === 'text' && bytes(form.message.value) > TEXT_MAX) { form.message.focus(); return status(form, 'The secret message is too long for text mode.'); }
 
     if (hide.carrier === 'image') {
       if (!hide.cap || hide.cap.error) return status(form, 'Wait for a valid capacity estimate.');
-      const max = Math.max(0, hide.cap.max_message_bytes - (form.split.checked ? 16 : 0) - (!autoMode() && locked() && form.expires.value ? 23 : 0));
+      const max = Math.max(0, hide.cap.max_message_bytes - (form.split.checked ? 16 : 0));
       if (bytes(form.message.value) > max || !hide.cap.can_embed) return status(form, 'Secret exceeds the available capacity.');
     }
     const fd = new FormData();
@@ -920,7 +936,6 @@
     fd.append('lock', locked() ? '1' : '0');
     if (autoMode()) { fd.append('automatic', '1'); fd.append('recipient', form.recipient.value.trim()); if (!form.inbox_copy.checked) fd.append('external_only', '1'); }
     else if (locked()) fd.append('password', form.password.value);
-    if (!autoMode() && locked() && form.expires.value) fd.append('expires', form.expires.value);
     if (hide.carrier === 'image') {
       fd.append('format', form.format.value);
       if (!form.split.checked && hide.more.length) {
@@ -942,6 +957,7 @@
     // the original, kept for Compare / Changes (a gallery picture by its address, an upload as a local copy)
     const coverUrl = hide.carrier !== 'image' ? null
       : hide.file ? URL.createObjectURL(hide.file) : (state.gallery || []).find(g => g.id === hide.gallery)?.url || null;
+    const builtin = (id) => (id && /^\d+$/.test(id) ? id : null);   // built-in pictures are only ever shown as a small preview
     let res;
     try { res = await fetch('/api/hide', { method: 'POST', body: fd }); }
     catch { busy(btn, false); stopScramble(); return status(form, 'Cannot reach the server.'); }
@@ -949,12 +965,12 @@
     if (isFile) {
       const blob = await res.blob();
       busy(btn, false); stopScramble();
-      const name = (res.headers.get('Content-Disposition') || '').match(/filename="?([^";]+)"?/)?.[1] || 'stego.png';
+      const name = (res.headers.get('Content-Disposition') || '').match(/filename="?([^";]+)"?/)?.[1] || 'picture.png';
       const h = (k) => res.headers.get(k);
       const [used, cap] = (h('X-Stego-Used') || '').split('/').map(Number);
       const stats = { psnr: h('X-Stego-Psnr') == null ? null : h('X-Stego-Psnr') === 'inf' ? Infinity : Number(h('X-Stego-Psnr')),
                       changed: h('X-Stego-Changed') == null ? null : Number(h('X-Stego-Changed')), used, cap };
-      showResult({ carrier: 'image', parts: [{ blob, name, stats, coverUrl }], format: fd.get('format'), expires: h('X-Stego-Expires') });
+      showResult({ carrier: 'image', parts: [{ blob, name, stats, coverUrl, coverId: hide.file ? null : builtin(hide.gallery) }], format: fd.get('format') });
       if (h('X-Stego-Auto-Id')) autoSent(h('X-Stego-Recipient'), fd.get('external_only') !== '1');
       return toast('Done');
     }
@@ -965,14 +981,16 @@
       // the picture each part was made from, for Compare / Changes
       const covers = [coverUrl, ...(data.split ? [hide.file2 ? URL.createObjectURL(hide.file2) : galleryUrl(hide.gallery2)]
                                                : hide.more.map(m => (m.file ? URL.createObjectURL(m.file) : galleryUrl(m.gallery))))];
+      const coverIds = [hide.file ? null : builtin(hide.gallery),
+                        ...(data.split ? [hide.file2 ? null : builtin(hide.gallery2)] : hide.more.map(m => (m.file ? null : builtin(m.gallery))))];
       const parts = await Promise.all(data.parts.map(async p => ({
-        name: p.name, blob: await (await fetch(p.data)).blob(), coverUrl: covers[p.cover] || null,
+        name: p.name, blob: await (await fetch(p.data)).blob(), coverUrl: covers[p.cover] || null, coverId: coverIds[p.cover] || null,
         stats: { psnr: p.psnr, changed: p.changed, used: p.used, cap: p.capacity },
       })));
-      showResult({ carrier: 'image', parts, mode: data.split ? 'split' : 'spread', format: fd.get('format'), expires: data.expires });
+      showResult({ carrier: 'image', parts, mode: data.split ? 'split' : 'spread', format: fd.get('format') });
       return toast('Done');
     }
-    showResult({ carrier: 'text', text: data.text, cover: fd.get('cover'), expires: data.expires });
+    showResult({ carrier: 'text', text: data.text, cover: fd.get('cover') });
     if (data.auto_message_id) autoSent(data.auto_recipient, fd.get('external_only') !== '1');
     toast('Done');
   });
@@ -1071,7 +1089,7 @@
     manualRevealInput();
     if (rev.url) URL.revokeObjectURL(rev.url);
     rev.file = file; rev.url = file ? URL.createObjectURL(file) : null;
-    xrayIn.off(); clearSecret();
+    clearSecret();
     $('[data-drop]').hidden = !!file; $('[data-r-box]').hidden = !file;
     const im = $('[data-r-img]');
     if (file) im.src = rev.url; else im.removeAttribute('src');
@@ -1159,9 +1177,6 @@
     const sec = $('[data-secret]');
     sec.hidden = false;
     decrypt(sec, res.message);
-    const note = $('[data-secret-note]');
-    note.hidden = !res.expires;
-    if (res.expires) note.textContent = `Self-destructs ${when(res.expires)}`;
     if (rev.carrier === 'image' && !reduceMotion) {
       const st = $('[data-stage="in"]');
       st.classList.remove('scanning'); void st.offsetWidth; st.classList.add('scanning');

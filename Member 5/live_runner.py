@@ -14,8 +14,6 @@ reported with that error, so nothing is left waiting.
 Run from the "Member 5" folder:
     python live_runner.py                      # every test file
     python live_runner.py test_birthday_attack # one test file
-The files run in alphabetical order, or in the order given by the STEGO_TEST_ORDER environment
-variable (comma-separated file names, set by the website so the Testing tab's levels run in turn).
 """
 from __future__ import annotations
 
@@ -65,15 +63,6 @@ def flatten(suite):
             yield from flatten(item)
         else:
             yield item
-
-
-def in_order(suite: unittest.TestSuite, order: list[str]) -> unittest.TestSuite:
-    """The same tests, with the test files in the given order (files not named keep their place at the end)."""
-    def rank(item) -> int:
-        first = next(flatten([item]), None)
-        file = describe(first)["file"] if first is not None else ""
-        return order.index(file) if file in order else len(order)
-    return unittest.TestSuite(sorted(suite, key=rank))
 
 
 class LiveResult(unittest.TestResult):
@@ -154,9 +143,6 @@ def main(argv: list[str]) -> int:
     sys.stdout = sys.stderr
     pattern = f"{argv[0]}.py" if argv else "test*.py"
     suite = unittest.defaultTestLoader.discover(str(TESTS), pattern=pattern, top_level_dir=str(TESTS))
-    order = [name for name in os.environ.get("STEGO_TEST_ORDER", "").split(",") if name]
-    if order:
-        suite = in_order(suite, order)
     plan = [describe(test) for test in flatten(suite)]
     emit(type="plan", tests=plan)
     result = LiveResult(plan)

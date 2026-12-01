@@ -1,11 +1,7 @@
 """Website extras built on top of Member 1's and Member 2's carriers.
 
-1. Self-destruct date. The date is written in front of the message *before* it
-   is hidden, so it travels inside the hidden payload. With a password that
-   payload is encrypted and authenticated (AES-256-GCM), so the date cannot be
-   read or changed without breaking the message. The website refuses to reveal
-   after that date. (Someone with the password and the raw algorithm could
-   still read it: the check lives in the website, not in the maths.)
+1. (Removed) Self-destruct dates. Messages made while that option existed start with a small
+   "expiry" label; strip_legacy_expiry() removes it so those old pictures still read cleanly.
 
 2. Split secret (2-of-2 XOR secret sharing). A random pad R as long as the
    message is made; part 1 holds R and part 2 holds message XOR R. Each part on
@@ -21,31 +17,27 @@ from __future__ import annotations
 
 import base64
 import os
-from datetime import datetime, timezone
+from datetime import datetime
 
-# ------------------------------------------------------------ self-destruct
+# ------------------------------------------------------------ old self-destruct label
 _EXP = "\x1eexp="          # record-separator, then the date, then another separator
 _SEP = "\x1e"
 
 
-def wrap_expiry(message: str, expires: datetime | None) -> str:
-    if expires is None:
-        return message
-    return f"{_EXP}{expires.astimezone(timezone.utc).strftime('%Y-%m-%dT%H:%MZ')}{_SEP}{message}"
+def strip_legacy_expiry(message: str) -> str:
+    """Remove the date label that old pictures may carry. The date itself is ignored: the feature is gone.
 
-
-def unwrap_expiry(message: str) -> tuple[str, datetime | None]:
-    """Split a revealed message into (text, expiry). Messages without a date pass through."""
-    if not message.startswith(_EXP):
-        return message, None
-    end = message.find(_SEP, len(_EXP))
-    if end < 0:
-        return message, None
-    try:
-        when = datetime.strptime(message[len(_EXP):end], "%Y-%m-%dT%H:%MZ").replace(tzinfo=timezone.utc)
-    except ValueError:
-        return message, None
-    return message[end + 1:], when
+    Only a well-formed label is removed; anything else is returned untouched.
+    """
+    if message.startswith(_EXP):
+        end = message.find(_SEP, len(_EXP))
+        if end >= 0:
+            try:
+                datetime.strptime(message[len(_EXP):end], "%Y-%m-%dT%H:%MZ")
+            except ValueError:
+                return message
+            return message[end + 1:]
+    return message
 
 
 # ------------------------------------------------------------ split secret

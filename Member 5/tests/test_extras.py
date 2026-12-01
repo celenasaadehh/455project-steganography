@@ -1,7 +1,7 @@
 """Automated tests for the website's extras (Member 3's extras.py).
 
 extras.py adds four features on top of Member 1's and Member 2's carriers:
-  * self-destruct date: written in front of the message before it is hidden;
+  * the old self-destruct label (the option was removed): old messages still read cleanly;
   * split secret: 2-of-2 XOR sharing, part 1 = random pad R, part 2 = message XOR R;
   * spread over several pictures: the message cut into numbered pieces;
   * QR code of a stego text.
@@ -18,7 +18,6 @@ import os
 import sys
 import unittest
 from collections import Counter
-from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -166,44 +165,33 @@ class SpreadTests(unittest.TestCase):
             extras.combine([a[0], b[1]])
 
 
-class SelfDestructTests(unittest.TestCase):
-    """The date is written inside the message, so it travels with it through hiding."""
+class LegacyExpiryLabelTests(unittest.TestCase):
+    """Self-destruct was removed. Pictures and texts made while it existed start with a small date label; it is
+    stripped when they are revealed (and the date is ignored), so old messages still read cleanly."""
 
-    WHEN = datetime(2026, 12, 3, 18, 30, tzinfo=timezone.utc)
+    LABEL = "\x1eexp=2026-12-03T18:30Z\x1e"
 
-    def test_the_date_survives_hiding_and_revealing_in_text(self):
-        wrapped = extras.wrap_expiry("see you at the demo", self.WHEN)
+    def test_the_option_itself_is_gone(self):
+        self.assertFalse(hasattr(extras, "wrap_expiry"))
+        self.assertFalse(hasattr(extras, "unwrap_expiry"))
+
+    def test_the_label_is_stripped_from_old_text_and_old_pictures(self):
         for password in ("demo pass", None):
-            with self.subTest(password=password):
-                stego = text_stega.hide("Hello there, see you at lunch tomorrow.", wrapped, password)
-                self.assertNotIn("2026-12-03", stego)
-                self.assertEqual(extras.unwrap_expiry(text_stega.reveal(stego, password)),
-                                 ("see you at the demo", self.WHEN))
-
-    def test_the_date_survives_hiding_and_revealing_in_a_picture(self):
-        wrapped = extras.wrap_expiry("مرحبا 🔐 picture", self.WHEN)
-        picture = image_stego.embed(to_bytes(common.noise_image()), wrapped, password="demo pass").image
+            with self.subTest(carrier="text", password=password):
+                stego = text_stega.hide("Hello there, see you at lunch tomorrow.", self.LABEL + "see you at the demo", password)
+                self.assertEqual(extras.strip_legacy_expiry(text_stega.reveal(stego, password)), "see you at the demo")
+        picture = image_stego.embed(to_bytes(common.noise_image()), self.LABEL + "مرحبا 🔐 picture", password="demo pass").image
         revealed = image_stego.extract(picture, password="demo pass").decode("utf-8")
-        self.assertEqual(extras.unwrap_expiry(revealed), ("مرحبا 🔐 picture", self.WHEN))
+        self.assertEqual(extras.strip_legacy_expiry(revealed), "مرحبا 🔐 picture")
 
-    def test_the_date_is_kept_to_the_minute_in_utc(self):
-        beirut = datetime(2026, 12, 3, 20, 30, 45, tzinfo=timezone(timedelta(hours=2)))   # UTC+2, with seconds
-        text, when = extras.unwrap_expiry(extras.wrap_expiry("x", beirut))
-        self.assertEqual(text, "x")
-        self.assertEqual(when, beirut.astimezone(timezone.utc).replace(second=0, microsecond=0))
-        self.assertEqual(when.tzinfo, timezone.utc)
-
-    def test_messages_without_a_date_pass_through_unchanged(self):
+    def test_messages_without_a_proper_label_pass_through_unchanged(self):
         for message in ("plain", "", "\x1eexp=not a date\x1ehello", "\x1eexp=2026-12-03T18:30Z no end"):
             with self.subTest(message=message):
-                self.assertEqual(extras.unwrap_expiry(message), (message, None))
-        self.assertEqual(extras.wrap_expiry("plain", None), "plain")
+                self.assertEqual(extras.strip_legacy_expiry(message), message)
 
-    def test_split_halves_keep_the_date(self):
-        wrapped = extras.wrap_expiry("split and timed", self.WHEN).encode("utf-8")
-        first, second = extras.split_secret(wrapped)
-        self.assertEqual(extras.unwrap_expiry(extras.combine([second, first]).decode("utf-8")),
-                         ("split and timed", self.WHEN))
+    def test_split_halves_of_an_old_message_still_combine_and_strip(self):
+        first, second = extras.split_secret((self.LABEL + "split and timed").encode("utf-8"))
+        self.assertEqual(extras.strip_legacy_expiry(extras.combine([second, first]).decode("utf-8")), "split and timed")
 
 
 class QrCodeTests(unittest.TestCase):

@@ -1,6 +1,0 @@
-picture_side,scoring,pictures,photos,false_alarms,team_flips_caught,team_safe_caught,clean_mean_distance_from_half,team_mean_distance_from_half
-128,one tile,225,15,0.04,0.049,0.049,0.273,0.284
-256,median of 128 x 128 tiles,47,15,0.043,0.043,0.043,0.256,0.259
-256,whole crop,47,15,0.064,0.085,0.057,0.293,0.295
-512,median of 128 x 128 tiles,11,10,0.0,0.0,0.0,0.249,0.256
-512,whole crop,11,10,0.091,0.121,0.091,0.306,0.301

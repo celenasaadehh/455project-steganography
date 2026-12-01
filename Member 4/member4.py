@@ -17,7 +17,6 @@ It adds:
 from __future__ import annotations
 
 import csv
-from datetime import datetime
 import io
 from pathlib import Path
 
@@ -46,7 +45,7 @@ CREATE TABLE IF NOT EXISTS member4_history (
   other TEXT NOT NULL DEFAULT '',-- file name(s) of the picture(s) (or empty for text)
   success INTEGER NOT NULL,
   error TEXT NOT NULL DEFAULT '',
-  details TEXT NOT NULL DEFAULT ''-- e.g. "Split into 2 pictures · Self-destructs 01 Dec 2026, 10:00 UTC"
+  details TEXT NOT NULL DEFAULT ''-- e.g. "Split into 2 pictures"
 );
 CREATE INDEX IF NOT EXISTS idx_m4_hist ON member4_history(user_id, created);
 CREATE TABLE IF NOT EXISTS member4_welcome (
@@ -227,16 +226,6 @@ def log(uid: int, action: str, carrier: str, method: str, *, locked: bool, messa
            "(SELECT id FROM member4_history WHERE user_id=? ORDER BY id DESC LIMIT ?)", uid, uid, MAX_HISTORY)
 
 
-def _expiry_text(iso: str | None) -> str:
-    """'2026-12-01T10:00:00Z' -> 'Self-destructs 01 Dec 2026, 10:00 UTC'."""
-    if not iso:
-        return ""
-    try:
-        return "Self-destructs " + datetime.strptime(iso, "%Y-%m-%dT%H:%M:%SZ").strftime("%d %b %Y, %H:%M") + " UTC"
-    except ValueError:
-        return "Self-destructs " + iso
-
-
 def _hide_pictures(main) -> list[str]:
     """Names of every picture used by a Hide request: the first, the split's second, or the added ones."""
     suffixes = [""]
@@ -318,11 +307,6 @@ def _record(response):
             elif data.get("chain"):
                 details.append(f"Spread over {len(data.get('parts', []))} pictures")
                 names = [p.get("name", "") for p in data.get("parts", [])] or names
-            expires = data.get("expires") or response.headers.get("X-Stego-Expires")
-            if expires:
-                details.append(_expiry_text(expires))
-            elif request.form.get("expires") and not ok:
-                details.append("Self-destruct requested")
             log(uid, "hide", carrier, method, locked=locked, message_chars=len(request.form.get("message", "")),
                 other=", ".join(names), success=ok, error=error, details=" · ".join(details))
         else:
@@ -335,10 +319,6 @@ def _record(response):
                 details.append("Automatic recipient protection")
             if len(pictures) > 1:
                 details.append(f"{len(pictures)} pictures")
-            if data.get("expires"):
-                details.append(_expiry_text(data["expires"]))
-            if data.get("code") == "expired":
-                details.append("Self-destructed")
             locked = bool(data.get("automatic")) or (_was_locked(carrier, pictures) if (ok or data.get("code") in ("password", "expired")) else bool(request.form.get("password")))
             log(uid, "reveal", carrier, method, locked=locked,
                 message_chars=len(data["message"]) if ok else None,

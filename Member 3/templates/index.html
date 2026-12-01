@@ -182,15 +182,6 @@
               <small class="pw-label" data-pw-label></small>
               <button type="button" class="link pw-suggest" data-pw-suggest>Suggest a strong password</button>
             </div>
-            <label class="expiry"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg>Self-destruct
-              <select name="expires" class="mini">
-                <option value="">Never</option>
-                <option value="60">After 1 hour</option>
-                <option value="1440">After 1 day</option>
-                <option value="10080">After 7 days</option>
-                <option value="43200">After 30 days</option>
-              </select>
-            </label>
           </div>
 
           <div class="status"></div>
@@ -222,7 +213,6 @@
                 <button type="button" class="stage-nav prev" data-part-prev aria-label="Previous picture" hidden><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
                 <button type="button" class="stage-nav next" data-part-next aria-label="Next picture" hidden><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button>
                 <span class="stage-count" data-part-count hidden></span>
-                <canvas class="lens" hidden></canvas>
                 <canvas class="diff" data-diff hidden></canvas>
                 <div class="cmp" data-cmp hidden>
                   <img data-cmp-orig alt="Original picture">
@@ -235,7 +225,6 @@
               <div class="carrier-tools">
                 <button type="button" class="pill" data-compare hidden title="Slide between the original and the result"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16"/><path d="M8 10l-2 2 2 2M16 10l2 2-2 2"/></svg>Compare</button>
                 <button type="button" class="pill" data-diff-btn hidden title="Light up every value that changed"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v18"/><path d="M12 3a9 9 0 010 18" fill="currentColor"/></svg>Changes</button>
-                <button type="button" class="pill" data-xray="out" hidden title="See the hidden-bit layer"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/><path d="M8 11h6M11 8v6"/></svg>X-ray</button>
                 <button type="button" class="pill" data-show-hidden="out" hidden title="Show the invisible characters"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Show hidden</button>
                 <small class="carrier-note" data-note="out"></small>
               </div>
@@ -284,11 +273,9 @@
             <div class="carrier-box" data-r-box hidden>
               <div class="stage" data-stage="in">
                 <img data-r-img alt="">
-                <canvas class="lens" hidden></canvas>
                 <span class="scan"></span>
               </div>
               <div class="carrier-tools">
-                <button type="button" class="pill" data-xray="in" title="See the hidden-bit layer"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/><path d="M8 11h6M11 8v6"/></svg>X-ray</button>
                 <button type="button" class="pill" data-r-change><svg viewBox="0 0 24 24"><path d="M12 16V4m0 0l-4 4m4-4l4 4"/><path d="M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3"/></svg>Change</button>
                 <small class="carrier-note" data-note="in"></small>
               </div>
@@ -486,7 +473,7 @@
       <h2 id="picker-title" data-picker-title>Choose a picture</h2>
       <button type="button" class="icon-btn" data-picker-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
     </header>
-    <div class="pick-options" data-picker-options>
+    <div class="pick-options three" data-picker-options>
       <button type="button" class="pick-opt" data-pick="gallery">
         <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
         <strong>From gallery</strong>
@@ -497,8 +484,32 @@
         <strong>From this computer</strong>
         <small>PNG, JPEG, BMP or HEIC</small>
       </button>
+      <button type="button" class="pick-opt" data-pick="generate">
+        <svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>
+        <strong>Generate with AI</strong>
+        <small>A new random picture, or from your description</small>
+      </button>
     </div>
     <div class="pick-grid" data-picker-grid hidden></div>
+
+    <!-- Generate a picture: prompt, how much to hide, size -->
+    <form class="gen" data-gen hidden novalidate>
+      <label>Describe the picture <span class="gen-note">(optional: leave it empty for a random one)</span>
+        <textarea name="prompt" rows="2" maxlength="300" placeholder="e.g. a quiet harbour at dawn, soft watercolour"></textarea>
+      </label>
+      <div class="gen-row"><button type="button" class="pill" data-gen-idea>Random idea</button><small class="gen-note" data-gen-engine></small></div>
+      <label>How much do you want to hide?
+        <select name="capacity" data-gen-capacity></select>
+      </label>
+      <div>
+        <div class="gen-note" style="margin-bottom:6px;font-weight:600;color:var(--ink)">Picture size</div>
+        <div class="gen-sizes" data-gen-sizes></div>
+      </div>
+      <p class="gen-sum" data-gen-sum></p>
+      <p class="gen-note" data-gen-privacy></p>
+      <div class="status"></div>
+      <button type="submit" class="btn primary big" data-gen-btn>Generate picture</button>
+    </form>
   </div>
 </div>
 
@@ -511,7 +522,7 @@
     </header>
     <img class="qr-img" data-qr-img alt="QR code of the text with the hidden message">
     <p class="tip-line">Scan it, copy the text, and paste it into Reveal.</p>
-    <a class="btn primary" data-qr-dl download="hidden-text-qr.png"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v3h16v-3"/></svg>Download</a>
+    <a class="btn primary" data-qr-dl download="qr-code.png"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v3h16v-3"/></svg>Download</a>
   </div>
 </div>
 
