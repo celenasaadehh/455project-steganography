@@ -53,9 +53,9 @@ import member5  # noqa: E402  (Member 5: Testing tab)
 # SMTP_PASS in the environment. If it is missing, sign-up is refused instead of silently skipping verification.
 # STEGO_VERIFY_EMAIL=0 exists ONLY for the automated tests, which create hundreds of throw-away accounts in a
 # temporary database; never set it on a real server.
-VERIFY_EMAIL = os.environ.get("STEGO_VERIFY_EMAIL", "1").strip().lower() not in ("0", "false", "no", "off")
+VERIFY_EMAIL = True
 # Console codes are deliberately opt-in, NOT real verification of email ownership.
-CONSOLE_CODE_DEMO = os.environ.get("STEGO_CONSOLE_CODE_DEMO", "0") == "1"
+CONSOLE_CODE_DEMO = False
 ACCENTS = ("navy", "sky", "red", "green", "purple")  # app colour choices in Settings
 CODE_TTL_MIN = 10        # a verification code is valid this long
 CODE_RESEND_SEC = 45     # minimum gap between two codes for the same address
