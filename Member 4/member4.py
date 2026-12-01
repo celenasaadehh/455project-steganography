@@ -255,7 +255,7 @@ def _was_locked(carrier: str, pictures: list) -> bool:
     try:
         if carrier == "text":
             _, _, packet = txt.read_packet(request.form.get("text", ""))
-            return packet[:2] == txt.LOCKED_MAGIC
+            return packet[:2] in (txt.LOCKED_MAGIC, txt.SPREAD_LOCKED_MAGIC)
         if not pictures:
             return False
         stream = pictures[0].stream
@@ -288,9 +288,11 @@ def _record(response):
             fmt = (request.form.get("format") or "PNG").upper()
             method = TEXT_METHOD if carrier == "text" else IMAGE_METHODS.get(fmt, fmt)
             # lock=0 means Hide ignored any password that was typed.
-            locked = request.form.get("lock", "1") != "0" and bool(request.form.get("password"))
+            locked = request.form.get("automatic") == "1" or (request.form.get("lock", "1") != "0" and bool(request.form.get("password")))
             names = _hide_pictures(_main_app_module()) if carrier == "image" else []
             details = []
+            if request.form.get("automatic") == "1":
+                details.append("Automatic recipient protection" + (" (external only)" if request.form.get("external_only") == "1" else " (inbox copy)"))
             if data.get("split"):
                 details.append("Split into 2 pictures")
                 names = [p.get("name", "") for p in data.get("parts", [])] or names
@@ -310,13 +312,15 @@ def _record(response):
             method = TEXT_METHOD if carrier == "text" else IMAGE_METHODS.get(fmt, "Spatial matrix embedding")
             pictures = _reveal_pictures() if carrier == "image" else []
             details = []
+            if data.get("automatic"):
+                details.append("Automatic recipient protection")
             if len(pictures) > 1:
                 details.append(f"{len(pictures)} pictures")
             if data.get("expires"):
                 details.append(_expiry_text(data["expires"]))
             if data.get("code") == "expired":
                 details.append("Self-destructed")
-            locked = _was_locked(carrier, pictures) if (ok or data.get("code") in ("password", "expired")) else bool(request.form.get("password"))
+            locked = bool(data.get("automatic")) or (_was_locked(carrier, pictures) if (ok or data.get("code") in ("password", "expired")) else bool(request.form.get("password")))
             log(uid, "reveal", carrier, method, locked=locked,
                 message_chars=len(data["message"]) if ok else None,
                 other=", ".join(f.filename for f in pictures), success=ok, error=error, details=" · ".join(details))

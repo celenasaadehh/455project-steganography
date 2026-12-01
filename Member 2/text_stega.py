@@ -1,6 +1,7 @@
 
-#For English carriers, each symbol holds 2 bits. For carriers containing Arabic
-#letters, joining-safe symbols hold 1 bit each..
+# English carriers use 2 bits per symbol; Arabic carriers use 1 bit per symbol.
+# Distributes hidden characters after spaces instead of one large block, while
+# still decoding older messages. A short carrier may still contain large groups.
 #
 #An optional password locks the secret with AES-256-GCM (key from scrypt, the same
 #settings as Member 1's image module). This module is the text carrier of the
@@ -28,6 +29,8 @@ ARABIC_SYMBOL_TO_BIT = {symbol: value for value, symbol in enumerate(ARABIC_BIT_
 
 MAGIC = b"TS"          # unlocked packet: TS + length + secret + CRC32
 LOCKED_MAGIC = b"TL"   # locked packet:   TL + salt + nonce + AES-GCM(secret) + tag
+SPREAD_MAGIC = b"DS"   # distributed packet: visible words unchanged
+SPREAD_LOCKED_MAGIC = b"DL"  # distributed + AES-GCM
 HEADER_BYTES = 4       # 2 magic bytes + 2-byte message length
 CHECKSUM_BYTES = 4     # CRC32 for detecting accidental corruption
 OVERHEAD_BYTES = HEADER_BYTES + CHECKSUM_BYTES
@@ -35,8 +38,9 @@ SALT_BYTES, NONCE_BYTES, TAG_BYTES = 16, 12, 16
 LOCKED_OVERHEAD_BYTES = 2 + SALT_BYTES + NONCE_BYTES + TAG_BYTES
 MAX_SECRET_BYTES = 65535
 
-# A hidden message is always ONE long run of invisible characters. Persian words use
-# U+200C and emoji use U+200D one at a time, so short runs belong to the carrier.
+# Old messages used one long run of invisible characters. Keep that reader so
+# previously sent website messages remain readable. New messages normally spread
+# symbols after whitespace boundaries instead of using one block.
 MIN_RUN = 8
 # The website's first text format ("ZW", 4 symbols incl. U+200D) is still readable,
 # so messages sent before the website switched to this module keep opening.
@@ -61,8 +65,8 @@ def _arabic_letter(character: str) -> bool:
 
 def _choose_mode(carrier: str) -> str:
     if any(_arabic_letter(character) for character in carrier):
-        return "Arabic (after first space)"
-    return "English (after first word)"
+        return "Arabic (1 bit per symbol)"
+    return "English (2 bits per symbol)"
 
 
 def _runs(text: str) -> list[tuple[int, int]]:
@@ -89,7 +93,16 @@ def _runs(text: str) -> list[tuple[int, int]]:
 
 
 def find_hidden(text: str) -> str:
-    """The invisible characters of the hidden message ("" if there is none)."""
+    """The invisible symbols of a distributed or older one-block message."""
+    # Ignore native emoji joiners (U+200D), which the new format never uses.
+    symbols = "".join(ch for ch in (text or "") if ch in SYMBOL_TO_VALUE)
+    if symbols:
+        try:
+            _, _, packet = _symbols_to_packet(symbols)
+            if packet[:2] in (SPREAD_MAGIC, SPREAD_LOCKED_MAGIC):
+                return symbols
+        except TextStegoError:
+            pass
     runs = _runs(text or "")
     if len(runs) > 1:
         raise TextStegoError("This text holds more than one hidden message. Paste only the message you received.")
@@ -151,18 +164,44 @@ def capacity_info(carrier: str) -> dict:
     }
 
 
-def _packet(secret_bytes: bytes, password: str | None) -> bytes:
+def _packet(secret_bytes: bytes, password: str | None, *, spread: bool = False) -> bytes:
     if password is None:
-        header = MAGIC + len(secret_bytes).to_bytes(2, "big")
+        magic = SPREAD_MAGIC if spread else MAGIC
+        header = magic + len(secret_bytes).to_bytes(2, "big")
         checksum = zlib.crc32(header + secret_bytes).to_bytes(4, "big")
         return header + secret_bytes + checksum
     salt, nonce = os.urandom(SALT_BYTES), os.urandom(NONCE_BYTES)
-    header = LOCKED_MAGIC + salt + nonce
+    magic = SPREAD_LOCKED_MAGIC if spread else LOCKED_MAGIC
+    header = magic + salt + nonce
     return header + AESGCM(_key(password, salt)).encrypt(nonce, secret_bytes, header)
 
 
-def encode_text(carrier: str, secret: str, password: str | None = None) -> str:
-    """Hide a UTF-8 secret inside a carrier without changing visible text."""
+def _spread_after_spaces(carrier: str, hidden: str) -> str:
+    """Distribute *all* symbols, in order, among ordinary word boundaries.
+
+    This preserves the visible text. Short carriers still work, but symbols
+    cluster more heavily and will be easy to detect by a Unicode scanner.
+    """
+    spots = [i + 1 for i, ch in enumerate(carrier)
+             if ch == " " and (i + 1 == len(carrier) or carrier[i + 1] != " ")]
+    if not spots:
+        return carrier + hidden
+    q, r = divmod(len(hidden), len(spots))
+    lengths = [q + (i < r) for i in range(len(spots))]
+    result, last, offset = [], 0, 0
+    for spot, length in zip(spots, lengths):
+        result.append(carrier[last:spot])
+        result.append(hidden[offset:offset + length])
+        last, offset = spot, offset + length
+    result.append(carrier[last:])
+    return "".join(result)
+
+
+def encode_text(carrier: str, secret: str, password: str | None = None, *,
+                placement: str = "spread") -> str:
+    """Hide a UTF-8 secret. 'spread' distributes; 'block' is backward-compatible."""
+    if placement not in ("spread", "block"):
+        raise TextStegoError("Placement must be 'spread' or 'block'.")
     _check_carrier(carrier)
     if not isinstance(secret, str) or not secret:
         raise TextStegoError("Enter a nonempty secret message.")
@@ -172,7 +211,12 @@ def encode_text(carrier: str, secret: str, password: str | None = None) -> str:
     if len(secret_bytes) > MAX_SECRET_BYTES:
         raise TextStegoError("Secret must be 65535 UTF-8 bytes or fewer.")
 
-    bits = "".join(f"{byte:08b}" for byte in _packet(secret_bytes, password))
+    # Natural text can contain U+200C (e.g. Persian) or U+200D (joined emoji).
+    # Preserve those carriers using the original one-block format. For clean
+    # carriers, use the distributed format whose decoder reads all symbols.
+    spread = placement == "spread" and not any(ch in _HIDDEN for ch in carrier)
+    packet = _packet(secret_bytes, password, spread=spread)
+    bits = "".join(f"{byte:08b}" for byte in packet)
 
     if _choose_mode(carrier).startswith("Arabic"):
         hidden = "".join(ARABIC_BIT_SYMBOLS[int(bit)] for bit in bits)
@@ -182,25 +226,22 @@ def encode_text(carrier: str, secret: str, password: str | None = None) -> str:
             for index in range(0, len(bits), 2)
         )
 
-    # Member 3's short-carrier approach: put the hidden run in one location.
-    # A normal space boundary reduces interference with joined Arabic letters.
-    position = insert_position(carrier)
-    stego = carrier[:position] + hidden + carrier[position:]
-    if remove_hidden_symbols(stego) != carrier or find_hidden(stego) != hidden:  # check our own work
+    if spread:
+        stego = _spread_after_spaces(carrier, hidden)
+    else:
+        # Compatibility with carriers containing their own invisible joiners.
+        position = insert_position(carrier)
+        stego = carrier[:position] + hidden + carrier[position:]
+    if remove_hidden_symbols(stego) != carrier or read_packet(stego)[2] != packet:
+        # The integrity check below avoids silently returning an undecodable text.
         raise TextStegoError("This text cannot carry a message safely. Please use a different sentence.")
     return stego
 
 
-def read_packet(stego: str) -> tuple[str, str, bytes]:
-    """Find the hidden run and turn it back into bytes: (mode, run, packet)."""
-    if not isinstance(stego, str) or not stego:
-        raise TextStegoError("Paste or load a stego paragraph first.")
-    run = find_hidden(stego)
-    if not run:
-        raise TextStegoError("No hidden message found in this text.")
-
-    # The English header always contains U+200C; the Arabic mapping never does.
-    # Only the website's first format used U+200D.
+def _symbols_to_packet(run: str) -> tuple[str, str, bytes]:
+    """Read a sequence of zero-width symbols in its original order."""
+    # The English packet headers contain U+200C; Arabic uses only U+200B/U+2060.
+    # Only the website's first, older format used U+200D.
     if "‍" in run:
         mode, values, per = "Legacy", [_LEGACY_SYMBOLS.index(ch) if ch in _LEGACY_SYMBOLS else -1 for ch in run], 4
     elif "‌" in run or "⁣" in run:
@@ -215,6 +256,30 @@ def read_packet(stego: str) -> tuple[str, str, bytes]:
     return mode, run, packet
 
 
+def read_packet(stego: str) -> tuple[str, str, bytes]:
+    """Recover a distributed packet or one-block legacy packet."""
+    if not isinstance(stego, str) or not stego:
+        raise TextStegoError("Paste or load a stego paragraph first.")
+    # The new alphabet excludes U+200D, used by legitimate joined emoji.
+    all_symbols = "".join(ch for ch in stego if ch in SYMBOL_TO_VALUE)
+    if not all_symbols:
+        raise TextStegoError("No hidden message found in this text.")
+    # New format: read symbols after *all* spaces, not just the first block.
+    try:
+        candidate = _symbols_to_packet(all_symbols)
+        if candidate[2][:2] in (SPREAD_MAGIC, SPREAD_LOCKED_MAGIC):
+            return candidate
+    except TextStegoError:
+        pass
+
+    # Old messages were a single run; the original carrier may contain its
+    # own joiners and we must not treat those as part of the hidden packet.
+    run = find_hidden(stego)
+    if not run:
+        raise TextStegoError("No complete hidden message found in this text.")
+    return _symbols_to_packet(run)
+
+
 def decode_text(stego: str, password: str | None = None) -> str:
     """Recover and validate a secret using only the stego paragraph."""
     if password is not None and not isinstance(password, str):
@@ -223,7 +288,7 @@ def decode_text(stego: str, password: str | None = None) -> str:
 
     if mode == "Legacy":
         payload = _legacy_payload(packet, password)
-    elif packet[:2] == LOCKED_MAGIC:
+    elif packet[:2] in (LOCKED_MAGIC, SPREAD_LOCKED_MAGIC):
         if not password:
             raise TextPasswordError("This message is protected. Enter the password to reveal it.")
         if len(packet) < LOCKED_OVERHEAD_BYTES:
@@ -235,7 +300,7 @@ def decode_text(stego: str, password: str | None = None) -> str:
         except InvalidTag:
             raise TextPasswordError("Wrong password, or the text was changed after the message was hidden.") from None
     else:
-        if len(packet) < OVERHEAD_BYTES or packet[:2] != MAGIC:
+        if len(packet) < OVERHEAD_BYTES or packet[:2] not in (MAGIC, SPREAD_MAGIC):
             raise TextStegoError("This text does not contain a valid TS stego message.")
         message_length = int.from_bytes(packet[2:4], "big")
         if len(packet) != OVERHEAD_BYTES + message_length:
@@ -271,19 +336,27 @@ def _legacy_payload(packet: bytes, password: str | None) -> bytes:
 
 
 def remove_hidden_symbols(stego: str) -> str:
-    """Return the original carrier: the hidden run goes, the carrier's own joiners stay."""
+    """Recover the visible carrier from both current and earlier formats."""
+    try:
+        _, _, packet = read_packet(stego)
+        if packet[:2] in (SPREAD_MAGIC, SPREAD_LOCKED_MAGIC):
+            return "".join(ch for ch in stego if ch not in SYMBOL_TO_VALUE)
+    except (TextStegoError, TypeError):
+        pass
+    # Old one-block packets, which may coexist with natural joiners.
     out, last = [], 0
     for start, end in _runs(stego):
         out.append(stego[last:start])
-        out.append("".join(ch for ch in stego[start:end] if ch not in _HIDDEN))  # keep wrapped line breaks
+        out.append("".join(ch for ch in stego[start:end] if ch not in _HIDDEN))
         last = end
     out.append(stego[last:])
     return "".join(out)
 
 
 # The names the Stego Studio website (Member 3) and the Learn tab (Member 4) call.
-def hide(cover: str, message: str, password: str | None = None) -> str:
-    return encode_text(cover, message, password)
+def hide(cover: str, message: str, password: str | None = None, *,
+         placement: str = "spread") -> str:
+    return encode_text(cover, message, password, placement=placement)
 
 
 def reveal(text: str, password: str | None = None) -> str:
@@ -315,7 +388,7 @@ def main() -> None:
             print("\n--- ENCODER ---")
             print("Hiding method:", info["mode"])
             print("Locked with a password:", password is not None)
-            print("Minimum carrier length: none (except nonempty text)")
+            print("Short carriers work, but longer ones distribute symbols more naturally.")
             print("Maximum secret size:", info["max_secret_bytes"], "UTF-8 bytes")
             print("Secret bytes:", len(secret.encode("utf-8")))
             print("Original text preserved exactly:", remove_hidden_symbols(stego) == carrier)
@@ -340,7 +413,7 @@ def main() -> None:
             carrier = input("Enter your carrier paragraph: ")
             info = capacity_info(carrier)
             print("\nHiding method:", info["mode"])
-            print("No minimum carrier length: hidden data is placed after the first word.")
+            print("Short carriers work, but more spaces mean smaller invisible groups.")
             print("Invisible characters per packet byte:", info["symbols_per_byte"])
             print("Protocol overhead:", info["overhead_bits"], "bits")
             print("Overhead with a password:", info["locked_overhead_bits"], "bits")

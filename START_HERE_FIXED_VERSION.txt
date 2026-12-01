@@ -1,0 +1,5 @@
+Stego Studio — cleaned team handoff.
+
+Read GITHUB_HANDOFF_README.md for Windows setup, email verification and GitHub sharing.
+
+This shared copy intentionally excludes Member 3/data/, including Gmail App Passwords and local account records.

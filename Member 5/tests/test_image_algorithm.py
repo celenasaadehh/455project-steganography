@@ -340,10 +340,11 @@ class InvalidInputTests(ImageTestCase):
             self.assertTrue(issubclass(error, stego.StegoError))
         self.assertTrue(issubclass(stego.StegoError, ValueError))
 
-    def test_jpeg_without_the_helper_reports_a_missing_dependency(self):
+    def test_jpeg_needs_no_native_helper(self):
+        # JPEG mode is pure Python/NumPy now, so a missing or broken helper program can no longer stop it.
         with patch.dict(os.environ, {"STEGO_JPEG_TOOL": "missing/jpegtool"}):
-            with self.assertRaises(stego.DependencyError):
-                stego.embed(self.cover, b"x", output_format="JPEG")
+            result = stego.embed(self.cover, b"x", output_format="JPEG")
+        self.assertEqual(stego.extract(result.image), b"x")
 
 
 class TamperingTests(ImageTestCase):

@@ -90,7 +90,7 @@ FILE_SUMMARY = {
     "test_ml_steganalysis": "The machine-learning detector's features and classifier are correct, and it learns to catch hidden data.",
     "test_pooled_steganalysis": "Averaging a detector over many pictures and estimating the message size work on known answers.",
     "test_jpeg_steganalysis": "The calibration attack on the team's JPEG mode measures what it should, without unfair covers.",
-    "test_fusion_steganalysis": "The learned combination of the 7 detectors learns the right weights and never mixes photos between learning and testing.",
+    "test_fusion_steganalysis": "The learned combination of the 7 classic detectors learns the right weights and never mixes photos between learning and testing.",
     "test_birthday_attack": "The birthday-attack formulas and the collision search are correct.",
     "test_testing_tab": "This tab itself: live runs, the demos, the numbers and sign-in.",
 }
@@ -299,7 +299,7 @@ def damage_demo(carrier: str, secret: str, password: str | None) -> dict:
     if carrier == "text":
         txt = _txt()
         cover = "Hello there, see you at lunch tomorrow."
-        stego = txt.hide(cover, secret, password)
+        stego = txt.hide(cover, secret, password, placement="block")
         run = txt.find_hidden(stego)
         first = stego.index(run[0])
         # A position inside the message itself (after the format marker, the length or salt and nonce),
@@ -439,7 +439,7 @@ def birthday_demo(seed: int = 455) -> dict:
                   "detail": f"\"{harmless}\"\n\"{harmful}\"\nBoth have CRC-32 {_crc(harmless):08x}."})
 
     cover = "Hello there, see you at lunch tomorrow."
-    stego = txt.hide(cover, harmless)
+    stego = txt.hide(cover, harmless, placement="block")
     forged = _text_swap(txt, stego, harmless, harmful)
     outcome, detail = _check(lambda: txt.reveal(forged), harmful)
     steps.append({"kind": "attack", "title": "Text, no password: hide the harmless one, swap in the harmful one",
@@ -455,7 +455,7 @@ def birthday_demo(seed: int = 455) -> dict:
                   "outcome": "accepted" if outcome == "same" else "rejected",
                   "detail": "extract() returns the harmful message, with no error." if outcome == "same" else detail})
 
-    locked = txt.hide(cover, harmless, "course password")
+    locked = txt.hide(cover, harmless, "course password", placement="block")
     hidden = [i for i, ch in enumerate(locked) if ch in txt.SYMBOLS]
     position = hidden[4 * 30]          # first character of the encrypted part (after TL, salt and nonce)
     other = next(ch for ch in txt.SYMBOLS if ch != locked[position])
@@ -557,8 +557,8 @@ CHARTS = [       # (file, caption, short name for the choice bar)
     ("ml_detection.png", "Machine-learning steganalysis against the classic WS detector", "Machine learning"),
     ("pooled_detection.png", "Many pictures from one sender: detection grows with the number of pictures", "Many pictures"),
     ("size_estimate.png", "How big is the message? What RS, SPA and WS estimate against the true size", "Message size"),
-    ("jpeg_vs_png.png", "Attacking the team's JPEG mode: calibration catches it far more easily than the PNG mode", "JPEG attack"),
-    ("fusion_detection.png", "All 7 detectors (4 classic, 3 made for ±1) combined by a learned classifier, against the best single one", "Fusion"),
+    ("jpeg_detection.png", "Attacking the team's JPEG mode with calibration", "JPEG attack"),
+    ("fusion_detection.png", "All 7 classic detectors combined by a learned classifier, against the best single one", "Fusion"),
     ("text_overhead.png", "Invisible characters added to a sentence", "Text size"),
     ("birthday_tries_vs_bits.png", "Birthday attack: tries needed against check-value size", "Birthday attack"),
     ("birthday_crc32_probability.png", "Chance of a CRC-32 collision against the number of messages", "CRC-32 collisions"),
@@ -611,13 +611,6 @@ def results() -> dict:
         safe = max(v for (m, _), v in hardening.items() if m == "Safe ±1")
         numbers.append({"value": f"{flips:.2f} → {safe:.2f}", "label": "best detection AUC with ±1 changes (nearly full)",
                         "note": "0.5 = guessing; Member 1's reader stays the same"})
-    small = {r["hiding_mode"]: float(r["caught_at_5_percent_false_alarms"]) for r in _rows("jpeg_png_comparison")
-             if r["message"] == "10 bytes"}
-    jpeg = next((v for k, v in small.items() if k.startswith("JPEG")), None)
-    png = next((v for k, v in small.items() if "flips" in k), None)
-    if jpeg is not None and png is not None:
-        numbers.append({"value": f"{jpeg:.0%} vs {png:.0%}", "label": "caught with a 10-byte message: JPEG mode vs PNG mode",
-                        "note": "JPEG: calibration attack; PNG: best of 7 detectors; the price of surviving re-compression"})
     digest = next((r for r in _rows("birthday_digest_sizes") if r["check_value_bits"] == "32"), None)
     attack = next(iter(_rows("birthday_attack_on_project")), None)
     if digest:

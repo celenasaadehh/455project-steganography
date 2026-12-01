@@ -5,3 +5,20 @@ __pycache__/
 .vscode/
 # Stego Studio runtime data: accounts database, uploaded files, session key
 Member 3/data/
+
+# Never commit personal configuration or local application secrets.
+mail.env
+.env
+.env.*
+!*.env.example
+secret.key
+*.pem
+*.p12
+*.pfx
+# Local data and development artifacts
+*.sqlite
+*.sqlite3
+*.db
+.pytest_cache/
+.DS_Store
+Thumbs.db

@@ -394,7 +394,7 @@
       if (s.kind === 'known') { const [cls, text] = KNOWN[s.outcome] || KNOWN.none; badge = `<span class="m5-badge ${cls}">${text}</span>`; }
       if (s.kind === 'visual') badge = '<span class="m5-badge info">Picture</span>';
       if (s.kind === 'estimate') badge = `<span class="m5-badge info">${esc(s.value || 'No estimate')}</span>`;
-      const alt = s.alt || (s.kind === 'visual' ? 'The last bit of every value' : 'Map of the changed values, in red');
+      const alt = s.kind === 'visual' ? 'The last bit of every value' : 'Map of the changed values, in red';
       const li = document.createElement('li');
       li.className = `m5-check ${s.kind}`;
       li.innerHTML = `<button type="button" aria-expanded="false"><span class="m5-check-title">${esc(s.title)}</span>${badge}</button>` +

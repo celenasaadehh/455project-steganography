@@ -4,11 +4,13 @@ Run from this folder:  python app.py   then open http://127.0.0.1:5000
 Image steganography comes from Member 1 (../Member 1/image_stego.py), text from
 Member 2 (../Member 2/text_stega.py). Nothing is sent to anyone: Hide returns the
 finished picture or text straight to the browser and Reveal reads an uploaded one.
-Neither the stego files nor the hidden messages are stored on the server.
+Manual Hide/Reveal does not store message contents or passwords. Automatic mode stores
+recipient-bound AES-GCM-wrapped secrets and carrier identifiers; inbox copies are optional.
 """
 from __future__ import annotations
 
 import io
+import hashlib
 import json
 import os
 import re
@@ -18,11 +20,13 @@ import threading
 import time
 import uuid
 from datetime import datetime, timedelta, timezone
-from functools import wraps
+from functools import wraps, lru_cache
 from pathlib import Path
 
 from flask import Flask, abort, jsonify, render_template, request, send_file, session
 from PIL import Image, ImageOps, UnidentifiedImageError
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+from cryptography.exceptions import InvalidTag
 from werkzeug.security import check_password_hash, generate_password_hash
 
 ROOT = Path(__file__).resolve().parent
@@ -35,11 +39,17 @@ import image_stego as img  # noqa: E402  (Member 1's module)
 import text_stega as txt  # noqa: E402  (Member 2's text carrier)
 import db  # noqa: E402
 import mailer  # noqa: E402
+from handles import normalize_handle  # noqa: E402  (shared with manage_users.py)
 import member4  # noqa: E402  (Member 4: Learn tab + History tab)
 import extras  # noqa: E402  (self-destruct date, split secret, QR code)
 import member5  # noqa: E402  (Member 5: Testing tab)
 
-VERIFY_EMAIL = os.environ.get("STEGO_VERIFY_EMAIL", "0") == "1"  # off for now: accounts work without the e-mailed code
+# E-mail codes: "auto" (default) = on as soon as a sender mailbox is set up (python setup_email.py, or SMTP_USER and
+# SMTP_PASS in the environment / Codespaces secrets); STEGO_VERIFY_EMAIL=1 forces it on, =0 forces it off.
+_verify_setting = os.environ.get("STEGO_VERIFY_EMAIL", "auto").strip().lower()
+VERIFY_EMAIL = mailer.configured() if _verify_setting in ("", "auto") else _verify_setting in ("1", "true", "yes", "on")
+# Console codes are deliberately opt-in, NOT real verification of email ownership.
+CONSOLE_CODE_DEMO = os.environ.get("STEGO_CONSOLE_CODE_DEMO", "0") == "1"
 ACCENTS = ("navy", "sky", "red", "green", "purple")  # app colour choices in Settings
 CODE_TTL_MIN = 10        # a verification code is valid this long
 CODE_RESEND_SEC = 45     # minimum gap between two codes for the same address
@@ -54,8 +64,13 @@ USER_GALLERY = db.DATA / "gallery"               # pictures users add to their o
 USER_GALLERY_MAX = 30
 AVATARS = db.DATA / "avatars"
 FORMATS = {"PNG": "png", "JPEG": "jpg", "BMP": "bmp"}
+
+
+def _side(fmt: str):
+    """JPEG is the "survives WhatsApp" mode: the picture is shrunk to a size chat apps do not resize."""
+    return img.MESSENGER_MAX_SIDE if fmt == "JPEG" else None
+
 MIMES = {"png": "image/png", "jpg": "image/jpeg", "bmp": "image/bmp"}
-EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
 def _secret_key() -> bytes:
@@ -93,14 +108,24 @@ def fail(message: str, code: str = "error", status: int = 400):
 def login_required(fn):
     @wraps(fn)
     def wrapper(*a, **kw):
-        if not session.get("uid"):
+        uid = session.get("uid")
+        if not uid:
             return fail("Please sign in.", "auth", 401)
+        account = db.one("SELECT verified,email_confirmed FROM users WHERE id=?", uid)
+        if not account or not account["verified"] or (VERIFY_EMAIL and not account["email_confirmed"]):
+            session.clear()
+            return fail("Please verify your email and sign in.", "auth", 401)
         return fn(*a, **kw)
     return wrapper
 
 
 def current_user():
     return db.one("SELECT * FROM users WHERE id=?", session["uid"])
+
+
+def email_verified(user):
+    """Demo-verified is NOT the same as proven ownership of an email address."""
+    return bool(user and user["verified"] and (not VERIFY_EMAIL or user["email_confirmed"]))
 
 
 def public_user(u: dict | None, me: bool = False):
@@ -122,22 +147,6 @@ def public_user(u: dict | None, me: bool = False):
 
 def me_user():
     return public_user(current_user(), me=True)
-
-
-def normalize_handle(raw: str):
-    """Accounts are identified by e-mail address only; one account per address.
-
-    Lower-cased and trimmed. For Gmail, dots and "+tags" in the name part are ignored
-    (Gmail delivers them to the same inbox), so they cannot be used to make a second account.
-    """
-    h = (raw or "").strip().lower()
-    if not EMAIL_RE.match(h):
-        raise ValueError("Enter a valid e-mail address.")
-    local, domain = h.rsplit("@", 1)
-    if domain in ("gmail.com", "googlemail.com"):
-        local = local.split("+", 1)[0].replace(".", "")
-        h = f"{local}@gmail.com"
-    return h, True
 
 
 def _user_by_handle(raw) -> dict | None:
@@ -240,7 +249,8 @@ def too_large(_):
 def not_found(_):
     if request.path.startswith(("/api/", "/avatars/", "/gallery/")):
         return fail("Not found.", "not_found", 404)
-    return render_template("index.html"), 404
+    return render_template("index.html", email_verification=VERIFY_EMAIL,
+                           mail_delivery=mailer.configured(), console_code_demo=CONSOLE_CODE_DEMO), 404
 
 
 @app.errorhandler(500)
@@ -251,8 +261,9 @@ def server_error(_):
 
 
 @app.errorhandler(img.DependencyError)
-def missing_dependency(_):
-    return fail("JPEG is not available on this server yet. Please choose PNG.", "server", 500)
+def missing_dependency(exc):
+    # Only HEIC can raise this now (JPEG no longer needs a native helper).
+    return fail(f"{exc} On the server, run: pip install -r requirements.txt", "server", 500)
 
 
 @app.errorhandler(img.PasswordError)
@@ -271,7 +282,8 @@ def stego_error(exc):
 
 @app.get("/")
 def index():
-    return render_template("index.html")
+    return render_template("index.html", email_verification=VERIFY_EMAIL,
+                           mail_delivery=mailer.configured(), console_code_demo=CONSOLE_CODE_DEMO)
 
 
 # ---------------------------------------------------------------- auth
@@ -284,8 +296,8 @@ def _send_code(u: dict):
     """Create a fresh 6-digit code for an unverified account and e-mail it.
 
     Returns a JSON response: ok with verify=True, or a failure. The code itself is
-    never returned to the browser. Without mail settings it is printed to the server
-    console so the flow can be tried locally.
+    never returned to the browser. Console output is allowed ONLY with the explicit
+    STEGO_CONSOLE_CODE_DEMO=1 setting (unsafe except on a local development machine).
     """
     if u["code_sent"]:
         age = (_now() - datetime.fromisoformat(u["code_sent"])).total_seconds()
@@ -302,8 +314,10 @@ def _send_code(u: dict):
         except mailer.MailError as exc:
             return fail(str(exc), "mail", 502)
         return jsonify(ok=True, verify=True, email=u["handle"], mail_sent=True)
-    print(f"\n*** E-mail is not configured (see mail.env.example). Verification code for {u['handle']}: {code} ***\n", flush=True)
-    return jsonify(ok=True, verify=True, email=u["handle"], mail_sent=False)
+    if CONSOLE_CODE_DEMO:
+        print(f"\n*** LOCAL DEMO ONLY — verification code for {u['handle']}: {code} ***\n", flush=True)
+        return jsonify(ok=True, verify=True, email=u["handle"], mail_sent=False, console_demo=True)
+    return fail("Email delivery is not configured. Ask the website owner to set up SMTP before registering.", "mail", 503)
 
 
 @app.post("/api/auth/register")
@@ -313,6 +327,8 @@ def register():
         handle, is_email = normalize_handle(d.get("handle", ""))
     except ValueError as exc:
         return fail(str(exc))
+    if VERIFY_EMAIL and not mailer.configured() and not CONSOLE_CODE_DEMO:
+        return fail("Email verification is enabled, but no email-sending account is configured. Ask the website owner to set up SMTP.", "mail", 503)
     first, last = (d.get("first_name") or "").strip()[:40], (d.get("last_name") or "").strip()[:40]
     pw = d.get("password") or ""
     if not first:
@@ -342,7 +358,7 @@ def verify():
     u = _user_by_handle(d.get("handle"))
     if not u:
         return fail("Start by creating an account.", "no_user")
-    if u["verified"]:
+    if email_verified(u):
         return fail("This e-mail is already verified. Sign in.", "verified")
     if len(code) != 6:
         return fail("Enter the 6-digit code from the e-mail.")
@@ -354,7 +370,7 @@ def verify():
         db.run("UPDATE users SET code_attempts=code_attempts+1 WHERE id=?", u["id"])
         left = CODE_MAX_TRIES - u["code_attempts"] - 1
         return fail("Wrong code." + (f" {left} tries left." if left else " Request a new code."), "wrong")
-    db.run("UPDATE users SET verified=1, code_hash=NULL, code_expires=NULL, code_attempts=0 WHERE id=?", u["id"])
+    db.run("UPDATE users SET verified=1, email_confirmed=1, code_hash=NULL, code_expires=NULL, code_attempts=0 WHERE id=?", u["id"])
     session["uid"] = u["id"]
     return jsonify(ok=True, user=me_user())
 
@@ -365,7 +381,7 @@ def resend():
     u = _user_by_handle(d.get("handle"))
     if not u:
         return fail("Start by creating an account.", "no_user")
-    if u["verified"]:
+    if email_verified(u):
         return fail("This e-mail is already verified. Sign in.", "verified")
     return _send_code(u)
 
@@ -387,7 +403,7 @@ def login():
     attempts.clear(f"login:{handle}")
     if not u["verified"] and not VERIFY_EMAIL:
         db.run("UPDATE users SET verified=1 WHERE id=?", u["id"])
-    elif not u["verified"]:
+    elif not email_verified(u):
         res = _send_code(u)
         data = (res[0] if isinstance(res, tuple) else res).get_json() or {}
         sent = bool(data.get("ok") and data.get("mail_sent"))
@@ -408,7 +424,7 @@ def me():
     if not session.get("uid"):
         return jsonify(ok=True, user=None)
     u = current_user()
-    if not u or not u["verified"]:
+    if not email_verified(u):
         session.clear()
         return jsonify(ok=True, user=None)
     pictures = db.one("SELECT COUNT(*) n FROM user_gallery WHERE user_id=?", u["id"])["n"]
@@ -500,7 +516,7 @@ def delete_me():
     db.run("DELETE FROM user_gallery WHERE user_id=?", uid)
     if u["avatar"]:
         _unlink_quiet(AVATARS / u["avatar"])
-    db.run("DELETE FROM users WHERE id=?", uid)
+    db.run("DELETE FROM users WHERE id=?", uid)  # automatic inbox records cascade via SQLite foreign keys
     session.clear()
     return jsonify(ok=True)
 
@@ -523,12 +539,36 @@ def _own_gallery_row(gid: str, uid: int) -> dict | None:
     return db.one("SELECT * FROM user_gallery WHERE id=? AND user_id=?", int(gid[1:]), uid)
 
 
+@lru_cache(maxsize=128)
+def _gallery_capacity(path, modified_ns, size):
+    data = Path(path).read_bytes()
+    return {"locked": img.capacity(data, "PNG", encrypted=True).max_message_bytes,
+            "unlocked": img.capacity(data, "PNG", encrypted=False).max_message_bytes,
+            "jpeg_locked": img.capacity(data, "JPEG", encrypted=True, max_side=img.MESSENGER_MAX_SIDE).max_message_bytes}
+
+
+def _with_gallery_capacity(item, path):
+    try:
+        stat = path.stat()
+        item["png_capacity"] = _gallery_capacity(str(path), stat.st_mtime_ns, stat.st_size)
+    except (OSError, img.StegoError):
+        item["png_capacity"] = None
+    return item
+
+
 def _gallery_items(uid: int) -> list[dict]:
     items = [{"id": str(g["id"]), "name": g["name"], "width": g["width"], "height": g["height"], "own": False,
               "url": f"/static/gallery/{g['file']}", "thumb_url": f"/static/gallery/{g['thumb']}"} for g in gallery_index()]
     for r in db.all_("SELECT * FROM user_gallery WHERE user_id=? ORDER BY created, id", uid):
         items.append({"id": f"u{r['id']}", "name": r["name"], "width": r["width"], "height": r["height"], "own": True,
                       "url": f"/gallery/u{r['id']}", "thumb_url": f"/gallery/u{r['id']}/thumb"})
+    for item in items:
+        if item["own"]:
+            row = _own_gallery_row(item["id"], uid)
+            path = USER_GALLERY / f"{row['file']}.png"
+        else:
+            path = GALLERY_DIR / gallery_item(item["id"])["file"]
+        _with_gallery_capacity(item, path)
     return items
 
 
@@ -657,6 +697,37 @@ def _cover_stem(n: str = "") -> str:
     return re.sub(r"[^\w\-]+", "-", stem).strip("-")[:40] or "picture"
 
 
+def _will_shrink(cover: bytes, fmt: str) -> bool:
+    """True when this output type shrinks the picture (WhatsApp-safe JPEG of a picture bigger than the chat-app size)."""
+    side = _side(fmt)
+    try:
+        with Image.open(io.BytesIO(cover)) as im:
+            return bool(side and max(im.size) > side)
+    except (UnidentifiedImageError, OSError):
+        return False
+
+
+@app.post("/api/image/preview")
+@login_required
+def image_preview():
+    """A browser-friendly copy of a picture the browser cannot show itself (iPhone HEIC, MPO, 16-bit PNG...)."""
+    cover, _ = _cover_bytes()
+    if cover is None:
+        return fail("Choose a picture first.")
+    im, _, _ = img._load(cover)
+    im.thumbnail((1400, 1400))
+    buf = io.BytesIO()
+    if im.mode == "RGBA":
+        im.save(buf, "PNG")
+        mime = "image/png"
+    else:
+        im.save(buf, "JPEG", quality=88)
+        mime = "image/jpeg"
+    resp = send_file(io.BytesIO(buf.getvalue()), mimetype=mime)
+    resp.headers["Cache-Control"] = "no-store"
+    return resp
+
+
 @app.post("/api/image/capacity")
 @login_required
 def image_capacity():
@@ -666,9 +737,133 @@ def image_capacity():
     fmt = request.form.get("format", "PNG").upper()
     if fmt not in FORMATS:
         return fail("Unknown image type.")
-    cap = img.capacity(cover, fmt, encrypted=request.form.get("encrypted") == "1")
+    cap = img.capacity(cover, fmt, encrypted=request.form.get("encrypted") == "1", max_side=_side(fmt))
     return jsonify(ok=True, max_message_bytes=cap.max_message_bytes, can_embed=cap.can_embed,
-                   width=cap.width, height=cap.height)
+                   width=cap.width, height=cap.height, resized=_will_shrink(cover, fmt))
+
+
+# ---------------------------------------------------------------- optional automatic symmetric-key delivery
+# A small KDC-inspired demo, NOT full Kerberos. The server is trusted with keys.
+# The existing algorithms still derive their AES key (and image placement route)
+# from a password via scrypt. Here that "password" is a fresh random 256-bit
+# shared secret, generated by the server and never displayed to users.
+# Neither the sender nor receiver sees that secret; both operations run server-side.
+AUTO_MAX_MESSAGES = 100       # per recipient; prevents unbounded inbox growth
+AUTO_MAX_IMAGE = 12 * 1024 * 1024  # avoid filling a demo SQLite database
+
+
+def _vault_key():
+    # Domain-separated from Flask session signing, stored under data/secret.key.
+    # Keep secret.key private and BACK IT UP: losing it makes old messages unreadable.
+    return hashlib.sha256(b"Stego Studio auto-vault v1\x00" + app.secret_key).digest()
+
+
+def _auto_aad(mid, sender_id, recipient_id, carrier):
+    return f"auto-v1:{mid}:{sender_id}:{recipient_id}:{carrier}".encode("ascii")
+
+
+def _carrier_digest(carrier, payload):
+    # The fingerprint is a lookup identifier, never a password. For text, hash
+    # the actual hidden packet so visible whitespace changes need not matter.
+    # For images, use the public validated header, not metadata or file bytes.
+    if carrier == "text":
+        payload = txt.read_packet(payload.decode("utf-8"))[2]
+    else:
+        payload = img.automatic_key_identifier(payload)
+    return hashlib.sha256(carrier.encode("ascii") + b"\x00" + payload).digest()
+
+
+def _find_automatic(carrier, payload):
+    try:
+        digest = _carrier_digest(carrier, payload)
+    except (txt.TextStegoError, img.StegoError, UnicodeError):
+        return None
+    uid = session["uid"]
+    row = db.one("SELECT * FROM automatic_messages WHERE recipient_id=? AND carrier=? AND carrier_digest=?", uid, carrier, digest)
+    if row:
+        return row
+    # Older inbox entries have no fingerprint. Search only the current user's
+    # legacy rows, then cache their fingerprint without changing the carrier.
+    for old in db.all_("SELECT * FROM automatic_messages WHERE recipient_id=? AND carrier=? AND carrier_digest IS NULL", uid, carrier):
+        try:
+            old_digest = _carrier_digest(carrier, old["stego_payload"])
+        except (txt.TextStegoError, img.StegoError, UnicodeError):
+            continue
+        db.run("UPDATE automatic_messages SET carrier_digest=? WHERE id=? AND recipient_id=?", old_digest, old["id"], uid)
+        if secrets.compare_digest(old_digest, digest):
+            return old
+    return None
+
+
+def _save_automatic(recipient, carrier, password, payload, filename, mime, external_only=False):
+    # External registrations do not consume the inbox quota.
+    if external_only and db.one("SELECT COUNT(*) AS n FROM automatic_messages WHERE sender_id=? AND external_only=1", session["uid"])["n"] >= 10000:
+        return None, "Automatic external key limit reached. Use manual password mode."
+    if not external_only and db.one("SELECT COUNT(*) AS n FROM automatic_messages WHERE recipient_id=? AND external_only=0", recipient["id"])["n"] >= AUTO_MAX_MESSAGES:
+        return None, "Receiver inbox is full. Ask them to delete old messages."
+    if not external_only and carrier == "image" and len(payload) > AUTO_MAX_IMAGE:
+        return None, "Image is too large for automatic delivery (12 MB). Use password mode or a smaller image."
+    mid = uuid.uuid4().hex
+    nonce = secrets.token_bytes(12)
+    aad = _auto_aad(mid, session["uid"], recipient["id"], carrier)
+    key_box = nonce + AESGCM(_vault_key()).encrypt(nonce, password.encode("ascii"), aad)
+    digest = _carrier_digest(carrier, payload)
+    db.run("INSERT INTO automatic_messages(id,sender_id,recipient_id,carrier,key_box,stego_payload,file_name,mime,carrier_digest,external_only) VALUES (?,?,?,?,?,?,?,?,?,?)",
+           mid, session["uid"], recipient["id"], carrier, key_box, b"" if external_only else payload, filename, mime, digest, int(external_only))
+    return mid, None
+
+
+def _auto_password(row):
+    aad = _auto_aad(row["id"], row["sender_id"], row["recipient_id"], row["carrier"])
+    try:
+        return AESGCM(_vault_key()).decrypt(row["key_box"][:12], row["key_box"][12:], aad).decode("ascii")
+    except (InvalidTag, UnicodeError, ValueError):
+        raise RuntimeError("Stored automatic key cannot be unlocked. Check server key backup.") from None
+
+
+def _own_auto(mid):
+    if not isinstance(mid, str) or not re.fullmatch(r"[a-f0-9]{32}", mid):
+        return None
+    return db.one("SELECT * FROM automatic_messages WHERE id=? AND recipient_id=? AND external_only=0", mid, session["uid"])
+
+
+@app.get("/api/auto/inbox")
+@login_required
+def auto_inbox():
+    rows = db.all_("""SELECT m.id,m.carrier,m.file_name,m.created,
+                          u.first_name,u.last_name,u.handle
+                   FROM automatic_messages m JOIN users u ON u.id=m.sender_id
+                   WHERE m.recipient_id=? AND m.external_only=0 ORDER BY m.created DESC,m.rowid DESC LIMIT 100""", session["uid"])
+    return jsonify(ok=True, messages=[{
+        "id": r["id"], "carrier": r["carrier"], "file_name": r["file_name"],
+        "created": r["created"], "sender": (r["first_name"] + " " + r["last_name"]).strip(),
+        "sender_email": r["handle"]
+    } for r in rows])
+
+
+@app.get("/api/auto/<mid>")
+@login_required
+def auto_open(mid):
+    row = _own_auto(mid)
+    if not row:
+        return fail("Message not found or you are not the receiver.", "forbidden", 403)
+    if row["carrier"] == "text":
+        response = jsonify(ok=True, id=mid, carrier="text", text=row["stego_payload"].decode("utf-8"))
+    else:
+        response = send_file(io.BytesIO(row["stego_payload"]), mimetype=row["mime"],
+                             download_name=row["file_name"])
+    response.headers["Cache-Control"] = "no-store"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    return response
+
+
+@app.delete("/api/auto/<mid>")
+@login_required
+def auto_delete(mid):
+    if not _own_auto(mid):
+        return fail("Message not found or you are not the receiver.", "forbidden", 403)
+    db.run("DELETE FROM automatic_messages WHERE id=? AND recipient_id=?", mid, session["uid"])
+    return jsonify(ok=True)
 
 
 # ---------------------------------------------------------------- hide / reveal
@@ -679,7 +874,7 @@ EXPIRY_CHOICES = {60, 24 * 60, 7 * 24 * 60, 30 * 24 * 60}   # minutes: 1 hour, 1
 @app.post("/api/hide")
 @login_required
 def hide_secret():
-    """Hide a message and hand the result straight back. Nothing is saved.
+    """Hide a message and return its result. Automatic delivery also saves it to the receiver's inbox.
 
     Image: returns the stego picture as a download. Text: returns {ok, text}.
     Split (image only, split=1): returns {ok, split, parts:[{name, data}], ...}: two pictures that each hold half.
@@ -688,10 +883,27 @@ def hide_secret():
     message = request.form.get("message", "")
     if not message.strip():
         return fail("Write the secret message.")
-    # lock=0 means "no password": the message is hidden but not encrypted.
-    # Anything else (or no field, as older clients send) keeps the password required.
+    if request.form.get("carrier") not in ("image", "text"):
+        return fail("Choose text or image.")
+    # Manual mode is unchanged. Automatic mode issues a fresh high-entropy
+    # per-message secret and encrypts/delivers the stego payload to one inbox.
+    automatic = request.form.get("automatic") == "1"
+    external_only = automatic and request.form.get("external_only") == "1"
+    recipient = None
     password = None
-    if request.form.get("lock", "1") != "0":
+    if automatic:
+        if request.form.get("lock", "1") == "0" or _password():
+            return fail("Automatic delivery cannot be combined with manual password settings.")
+        if request.form.get("split") == "1" or request.form.get("more_count", "0") not in ("0", ""):
+            return fail("Automatic delivery currently supports one image or text, not split/spread images.")
+        if request.form.get("expires"):
+            return fail("Self-destruct is not available with automatic delivery yet.")
+        recipient = _user_by_handle(request.form.get("recipient"))
+        if not email_verified(recipient):
+            return fail("Choose an existing verified receiver email. They must finish registration first.")
+        # This random token is NOT the account password and is never shown.
+        password = secrets.token_urlsafe(32)
+    elif request.form.get("lock", "1") != "0":
         password = _password()
         if password is None:
             return fail("Enter a password.")
@@ -715,7 +927,15 @@ def hide_secret():
         cover = request.form.get("cover", "")
         if not cover.strip():
             return fail("Write the visible text.")
-        return jsonify(ok=True, text=txt.hide(cover, message, password), expires=expires_iso)
+        stego_text = txt.hide(cover, message, password)
+        mid = None
+        if automatic:
+            mid, error = _save_automatic(recipient, "text", password, stego_text.encode("utf-8"),
+                                         "hidden-text.txt", "text/plain; charset=utf-8", external_only)
+            if error:
+                return fail(error)
+        return jsonify(ok=True, text=stego_text, expires=expires_iso,
+                       auto_message_id=mid, auto_recipient=recipient["handle"] if automatic else None)
 
     fmt = request.form.get("format", "PNG").upper()
     if fmt not in FORMATS:
@@ -735,7 +955,7 @@ def hide_secret():
         if stem2 == stem:
             stem, stem2 = f"{stem}-part1", f"{stem2}-part2"
         shares = extras.split_secret(message.encode("utf-8"))
-        results = [img.embed(c, share, password=password, output_format=fmt) for c, share in zip((cover, cover2), shares)]
+        results = [img.embed(c, share, password=password, output_format=fmt, max_side=_side(fmt)) for c, share in zip((cover, cover2), shares)]
         return jsonify(ok=True, split=True, expires=expires_iso,
                        parts=[_part(f"{name}-stego.{ext}", c, r, ext, i)
                               for i, (name, c, r) in enumerate(zip((stem, stem2), (cover, cover2), results))])
@@ -746,18 +966,24 @@ def hide_secret():
     if more:
         data = message.encode("utf-8")
         covers = [(cover, stem)] + more
-        room = [img.capacity(c, fmt, encrypted=password is not None).max_message_bytes for c, _ in covers]
+        room = [img.capacity(c, fmt, encrypted=password is not None, max_side=_side(fmt)).max_message_bytes for c, _ in covers]
         if len(data) > room[0]:          # one picture is not enough: cut the message into pieces
             pieces = extras.chain_pieces(data, room)
             if pieces is None:
                 return fail("Still too long. Add another picture.")
             total = len(pieces)
-            made = [(covers[i], img.embed(covers[i][0], piece, password=password, output_format=fmt)) for i, piece in pieces]
+            made = [(covers[i], img.embed(covers[i][0], piece, password=password, output_format=fmt, max_side=_side(fmt))) for i, piece in pieces]
             return jsonify(ok=True, chain=True, expires=expires_iso,
                            parts=[_part(f"{covers[i][1]}-{k}-of-{total}-stego.{ext}", covers[i][0], r, ext, i)
                                   for k, ((i, _), (_, r)) in enumerate(zip(pieces, made), 1)])
 
-    result = img.embed(cover, message, password=password, output_format=fmt)
+    result = img.embed(cover, message, password=password, output_format=fmt, max_side=_side(fmt))
+    mid = None
+    if automatic:
+        mid, error = _save_automatic(recipient, "image", password, result.image,
+                                     f"{stem}-stego.{ext}", MIMES[ext], external_only)
+        if error:
+            return fail(error)
     resp = send_file(io.BytesIO(result.image), mimetype=MIMES[ext], as_attachment=True,
                      download_name=f"{stem}-stego.{ext}")
     # "Did it change?" proof for the result panel: how different the picture is from the original.
@@ -768,6 +994,9 @@ def hide_secret():
     except img.StegoError:
         pass   # e.g. the picture was turned by its camera tag, so sizes differ: the result is still fine
     resp.headers["X-Stego-Used"] = f"{result.message_bytes}/{result.capacity_bytes}"
+    if mid:
+        resp.headers["X-Stego-Auto-Id"] = mid
+        resp.headers["X-Stego-Recipient"] = recipient["handle"]
     if expires_iso:
         resp.headers["X-Stego-Expires"] = expires_iso
     return resp
@@ -781,6 +1010,18 @@ def _image_format(data: bytes) -> str | None:
     return "JPEG" if fmt in ("JPEG", "MPO") else fmt
 
 
+def _no_message_help(data: bytes) -> str:
+    """Why a picture holds no message, in words the receiver can act on."""
+    start = "No hidden message was found in this picture."
+    if _image_format(data) == "JPEG":
+        return (start + " If it reached you through WhatsApp, Instagram or a similar app as a normal photo, that app turned it into a "
+                "JPEG, which erases messages hidden as PNG or BMP. Ask the sender to hide it again with the "
+                "\u201cJPEG \u00b7 WhatsApp-safe\u201d option, or to send the PNG as a file (in WhatsApp: attach it as a Document). "
+                "Also check that it is the right picture and was not cropped, resized or screenshotted.")
+    return (start + " Check that it is the right picture and that it was not cropped, resized, filtered or re-saved by another app. "
+            "A picture hidden as PNG or BMP must be sent as a file, not as a photo.")
+
+
 @app.post("/api/reveal")
 @login_required
 def reveal_secret():
@@ -791,7 +1032,40 @@ def reveal_secret():
     Wrong passwords are counted: after TRY_LIMIT in TRY_WINDOW the account is asked to wait.
     A message past its self-destruct date is refused.
     """
+    auto_id = request.form.get("auto_message_id")
+    auto_row = None
     password = _password()
+    carrier = request.form.get("carrier")
+    if carrier not in ("text", "image"):
+        return fail("Choose text or image.")
+    supplied = request.form.get("text", "") if carrier == "text" else _upload("image")
+    others = [] if carrier == "text" else [b for b in [_upload("image2")] + [f.read() for f in request.files.getlist("more") if f.filename] if b]
+    if len(others) >= extras.MAX_PICTURES:
+        return fail("Too many pictures.")
+    if not auto_id and password is None and supplied and not others:
+        payload = supplied.encode("utf-8") if carrier == "text" else supplied
+        auto_row = _find_automatic(carrier, payload)
+        if auto_row:
+            password = _auto_password(auto_row)
+    if auto_id:
+        auto_row = _own_auto(auto_id)
+        if not auto_row:
+            return fail("Message not found or you are not the receiver.", "forbidden", 403)
+        if request.form.get("carrier") != auto_row["carrier"]:
+            return fail("Selected inbox message has a different carrier type.")
+        if password:
+            return fail("Do not enter a password for an automatic inbox message.")
+        if others:
+            return fail("An inbox message contains only one carrier.")
+        if supplied:
+            payload = supplied.encode("utf-8") if carrier == "text" else supplied
+            try:
+                matches = secrets.compare_digest(_carrier_digest(carrier, payload), _carrier_digest(carrier, auto_row["stego_payload"]))
+            except (txt.TextStegoError, img.StegoError):
+                matches = False
+            if not matches:
+                return fail("The selected inbox message does not match the supplied carrier.")
+        password = _auto_password(auto_row)
     mine = f"reveal:{session['uid']}"
     keys = {mine: TRY_LIMIT, f"reveal-ip:{_ip()}": TRY_LIMIT_IP}
     if (blocked := _too_many(keys)):
@@ -799,12 +1073,12 @@ def reveal_secret():
     fmt = None
     try:
         if request.form.get("carrier") == "text":
-            text = request.form.get("text", "")
+            text = supplied or (auto_row["stego_payload"].decode("utf-8") if auto_id else "")
             if not text.strip():
                 return fail("Paste the text first.")
             secret = txt.reveal(text, password)
         else:
-            data = _upload("image")
+            data = supplied if supplied is not None else (auto_row["stego_payload"] if auto_id else None)
             if data is None:
                 return fail("Choose a picture first.")
             fmt = _image_format(data)
@@ -812,8 +1086,6 @@ def reveal_secret():
                 return fail("That file is not an image we can read.")
             # Every picture is read; which is a half or which piece comes first is worked out
             # from what is inside them, so the pictures can be given in any order.
-            others = [b for b in [_upload("image2")] + [f.read() for f in request.files.getlist("more") if f.filename] if b]
-            others = others[:extras.MAX_PICTURES - 1]
             if any(_image_format(o) is None for o in others):
                 return fail("One of the added files is not an image we can read.")
             raws = []
@@ -822,6 +1094,10 @@ def reveal_secret():
                     raws.append(img.extract(picture, password=password))
                 except img.PasswordError:
                     raise
+                except img.NoPayloadError:
+                    if not others:
+                        return fail(_no_message_help(picture), "no_message")
+                    return fail(f"Picture {n} has no hidden message from this site.", "need_part")
                 except img.StegoError:
                     if not others:
                         raise
@@ -840,9 +1116,15 @@ def reveal_secret():
     if expires and _now().replace(tzinfo=timezone.utc) >= expires:
         return fail(f"This message self-destructed on {expires.strftime('%d %b %Y, %H:%M')} UTC.", "expired", 410)
     out = dict(ok=True, message=secret, expires=expires.strftime("%Y-%m-%dT%H:%M:%SZ") if expires else None)
+    if auto_row:
+        out["automatic"] = True
+        if auto_id:
+            out["auto_message_id"] = auto_id
     if fmt:
         out["format"] = fmt
-    return jsonify(out)
+    response = jsonify(out)
+    response.headers["Cache-Control"] = "no-store"
+    return response
 
 
 @app.post("/api/qr")

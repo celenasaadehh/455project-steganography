@@ -9,8 +9,6 @@ import math
 import os
 from pathlib import Path
 import struct
-import subprocess
-from tempfile import TemporaryDirectory
 import warnings
 import zlib
 
@@ -27,9 +25,13 @@ MAGIC = b'ILAB'
 VERSION = 1
 _HEADER = struct.Struct('>4sBBBI16s12s')
 HEADER_BYTES = _HEADER.size + 4
-STEP = 48
+STEP = 48                 # JPEG mode: spacing of the quantisation-index-modulation grid (in DCT units)
 HDR_REPEATS = 3
 BODY_REPEATS = 2
+JPEG_QUALITY = 98         # quality of the JPEG file the website hands out (the message sits far above its rounding noise)
+MESSENGER_MAX_SIDE = 1024 # chat apps (WhatsApp ~1600 px, Telegram 1280 px, Instagram 1080 px) shrink bigger photos, which
+                          # would destroy any hidden message; a picture this small is only re-compressed, never resized
+_JPEG_FREQS = (10, 17, 11, 25)   # the four mid/low-frequency AC positions of every 8x8 luminance block that carry data
 _ROOT = Path(__file__).resolve().parent
 _HEIF_BRANDS = {b'heic',b'heix',b'hevc',b'hevx',b'heim',b'heis',b'hevm',b'hevs',b'mif1',b'msf1'}
 try:
@@ -44,6 +46,7 @@ class StegoError(ValueError): pass
 class ImageError(StegoError): pass
 class CapacityError(StegoError): pass
 class PayloadError(StegoError): pass
+class NoPayloadError(PayloadError): pass   # the picture simply holds no message of ours (clean, edited, resized or re-compressed)
 class PasswordError(StegoError): pass
 class DependencyError(StegoError): pass
 
@@ -76,6 +79,15 @@ class Quality:
     changed_rgb_fraction: float
     width: int
     height: int
+    resized_cover: bool = False
+
+
+def _to_8bit(im):
+    a = np.asarray(im, dtype=np.float64)
+    top = float(a.max()) if a.size else 0.0
+    if top > 65535: a = a / top * 255
+    elif top > 255: a = a / 257
+    return Image.fromarray(np.clip(np.rint(a), 0, 255).astype(np.uint8), 'L')
 
 
 def _validate_blob(data):
@@ -95,14 +107,18 @@ def _load(data: bytes):
             warnings.simplefilter('error', Image.DecompressionBombWarning)
             with Image.open(BytesIO(data)) as im:
                 fmt = im.format
+                if fmt == 'MPO':          # many phones save JPEG with extra preview frames; the first frame is the photo
+                    fmt = 'JPEG'
                 if fmt not in FORMATS:
                     raise ImageError(f'Unsupported image type: {fmt}. Use PNG, BMP, JPEG or HEIC/HEIF.')
                 if im.width*im.height > MAX_PIXELS or max(im.size)>12000:
                     raise ImageError('Image exceeds 25 megapixels or 12,000 pixels on one side.')
-                if fmt != 'HEIF' and getattr(im, 'n_frames', 1) != 1:
+                if fmt not in ('HEIF', 'JPEG') and getattr(im, 'n_frames', 1) != 1:
                     raise ImageError('Only still images are supported.')
                 orientation = im.getexif().get(274, 1)
                 norm = ImageOps.exif_transpose(im)
+                if norm.mode in ('I;16','I;16L','I;16B','I;16N','I','F'):   # 16-bit greyscale: scale, do not clip to white
+                    norm = _to_8bit(norm)
                 alpha = 'A' in norm.getbands() or 'transparency' in norm.info
                 return norm.convert('RGBA' if alpha else 'RGB'), fmt, orientation
     except StegoError:
@@ -128,6 +144,12 @@ def _icc(im):
     return {'icc_profile':profile} if isinstance(profile,bytes) and profile[16:20] == b'RGB ' else {}
 
 
+def _is_grey(rgb):
+    """True for a black-and-white picture stored as RGB (red = green = blue everywhere)."""
+    a = np.asarray(rgb)
+    return bool((a[:,:,0]==a[:,:,1]).all() and (a[:,:,1]==a[:,:,2]).all())
+
+
 def _save(im, fmt, **kwargs):
     buf = BytesIO()
     im.save(buf, fmt, **kwargs)
@@ -135,44 +157,98 @@ def _save(im, fmt, **kwargs):
     return buf.getvalue()
 
 
-def _helper():
-    name = 'jpegtool.exe' if os.name=='nt' else 'jpegtool'
-    configured = os.environ.get('STEGO_JPEG_TOOL')
-    paths = [Path(configured).expanduser()] if configured else [_ROOT/'build'/name,_ROOT/'build'/'Release'/name]
-    for path in paths:
-        if path.is_file() and os.access(path,os.X_OK): return str(path.resolve())
-    raise DependencyError('Build jpegtool with CMake (README) or set STEGO_JPEG_TOOL.')
+# ---------------------------------------------------------------- JPEG mode (pure Python, no native helper)
+# The old version needed a compiled C program (libjpeg) to read and write the JPEG's stored DCT coefficients.
+# That program was missing on most computers, so every JPEG failed with "JPEG is not available on this server".
+# Here the same idea is done with NumPy only: the picture's luminance is cut into 8x8 blocks, the same four
+# DCT coefficients per block are computed directly (an orthonormal 2-D DCT-II, exactly what JPEG uses), moved
+# onto a quantisation-index-modulation grid, turned back into pixels, and saved with Pillow. The reader decodes
+# whatever file it receives (even after WhatsApp re-compressed it) and measures the same coefficients again.
+def _make_kernels():
+    n = np.arange(8)
+    c = np.where(n == 0, math.sqrt(1/8), math.sqrt(2/8))[:, None] * np.cos((2*n[None, :] + 1) * n[:, None] * math.pi / 16)
+    # [frequency][row][column]: row = vertical frequency, column = horizontal frequency (JPEG natural order k = 8*row + col)
+    return np.stack([np.outer(c[k // 8], c[k % 8]) for k in _JPEG_FREQS]).astype(np.float32).reshape(4, 64)
+
+_KERNELS = _make_kernels()
 
 
-def _run(*args):
+def _block_coefficients(plane):
+    """The four data coefficients of every full 8x8 block of a 2-D array, as one flat array (block by block)."""
+    h, w = plane.shape
+    hb, wb = h // 8, w // 8
+    out = np.empty((hb, wb, 4), np.float32)
+    rows_per_chunk = max(1, 1_500_000 // max(1, wb * 64))
+    for r in range(0, hb, rows_per_chunk):
+        n = min(rows_per_chunk, hb - r)
+        part = plane[r*8:(r+n)*8, :wb*8].reshape(n, 8, wb, 8).transpose(0, 2, 1, 3).reshape(n*wb, 64)
+        out[r:r+n] = (part @ _KERNELS.T).reshape(n, wb, 4)
+    return out.reshape(-1)
+
+
+def _add_block_deltas(plane, delta):
+    """plane += the pixels that a change of `delta` in the four data coefficients of each block produces (inverse DCT)."""
+    h, w = plane.shape
+    hb, wb = h // 8, w // 8
+    d = delta.reshape(hb, wb, 4)
+    rows_per_chunk = max(1, 1_500_000 // max(1, wb * 64))
+    for r in range(0, hb, rows_per_chunk):
+        n = min(rows_per_chunk, hb - r)
+        add = (d[r:r+n].reshape(n*wb, 4) @ _KERNELS).reshape(n, wb, 8, 8).transpose(0, 2, 1, 3).reshape(n*8, wb*8)
+        plane[r*8:(r+n)*8, :wb*8] += add
+
+
+def _luma_of_file(data):
+    """Brightness (Y) of every pixel of a received picture file, exactly as the file stores it.
+
+    For a JPEG the decoder is asked for the luminance plane itself (no colour conversion, no rounding of
+    colours), so a message survives however the colours were re-compressed. Other formats use the standard
+    luma formula, which is the same one JPEG uses.
+    """
     try:
-        proc = subprocess.run([_helper(), *map(str,args)], check=False, capture_output=True, timeout=35)
-    except (OSError, subprocess.TimeoutExpired) as exc:
-        raise DependencyError('JPEG coefficient helper could not run.') from exc
-    if proc.returncode:
-        raise ImageError('JPEG coefficient helper rejected the image or encoding.')
+        with Image.open(BytesIO(data)) as im:
+            if im.width * im.height > MAX_PIXELS or max(im.size) > 12000:
+                raise ImageError('Image exceeds 25 megapixels or 12,000 pixels on one side.')
+            if im.format in ('JPEG', 'MPO'):
+                im.draft('L', im.size)
+            return np.asarray(im.convert('L'), dtype=np.float32)
+    except StegoError:
+        raise
+    except (OSError, ValueError, OverflowError, UnidentifiedImageError, Image.DecompressionBombError) as exc:
+        raise ImageError(f'Cannot decode image: {exc}') from exc
+
 
 class _Jpeg:
     ident = 2
     name = 'jpeg-dct-qim-ecc'
-    # Helper function that reads the stored DCT coefficients (patterns in JPEG blocks)
-    def __init__(self, data):
-        self.data = data
-        with TemporaryDirectory() as d:
-            src, out = Path(d)/'in.jpg', Path(d)/'coeff.bin'
-            src.write_bytes(data)
-            _run('read',src,out)
-            raw = out.read_bytes()
-        if len(raw)<24: raise ImageError('Truncated JPEG coefficient data.')
-        w,h,*q = struct.unpack_from('<6I',raw)
-        if len(raw) != 24 + 8*w*h or min(q)<1:
-            raise ImageError('Inconsistent JPEG coefficient data.')
-        self.q = np.array(q, dtype=np.int32)
-        self.co = np.frombuffer(raw,dtype='<i2',offset=24).copy()
-        self.blocks = (w,h)
+    # source = bytes of a picture file (reading) or a Pillow image (hiding). Both give the same data to work on:
+    # the brightness plane, cut into 8x8 blocks, and the four DCT values of every block (`co`, in a fixed order).
+    def __init__(self, source):
+        self.colour = None          # (Cb, Cr) of the cover when hiding in a colour picture; None for grey / reading
+        self.icc = {}
+        if isinstance(source, Image.Image):
+            rgb = source.convert('RGB')
+            if _is_grey(rgb):
+                luma = rgb.convert('L')
+            else:
+                ycc = rgb.convert('YCbCr')
+                luma, self.colour = ycc.getchannel(0), (ycc.getchannel(1), ycc.getchannel(2))
+            self.icc = _icc(source)
+            plane = np.asarray(luma, dtype=np.float32)
+        elif isinstance(source, (bytes, bytearray)):
+            _validate_blob(bytes(source))
+            plane = _luma_of_file(bytes(source))
+        else:
+            raise ImageError('Expected image bytes or a Pillow image.')
+        h, w = plane.shape
+        self.size = (w, h)
+        self.plane = plane
+        self.blocks = (w // 8, h // 8)
+        self.co = _block_coefficients(plane)      # what is in the picture now
+        self.goal = self.co.copy()                # what write() wants it to be
         self.hn = HEADER_BYTES*16*HDR_REPEATS
         self.slots = len(self.co)
-        self.order = _rank(b'jpeg-public-header-v1'+struct.pack('>II',w,h),self.slots)
+        self.order = _rank(b'jpeg-public-header-v1'+struct.pack('>II',*self.blocks),self.slots)
 
     def fit(self, n):
         return self.slots >= self.hn + n*16*BODY_REPEATS
@@ -187,36 +263,57 @@ class _Jpeg:
         else:
             rest = self.order[self.hn:]
             idx = rest[_rank(seed+b'/jpeg/route',len(rest),n*16*repeats)]
-        dither = (_rng(seed+b'/jpeg/dither').random_raw(len(idx)) % STEP).astype(np.int32)
+        dither = (_rng(seed+b'/jpeg/dither').random_raw(len(idx)) % STEP).astype(np.float32)
         return idx, dither, repeats
 
+    # Moves each chosen coefficient to the nearest point of the grid that stands for its bit: bit 0 sits at
+    # dither + 2*STEP*k, bit 1 at dither + STEP + 2*STEP*k. A coefficient is only ever moved, never rebuilt.
     def write(self,data,seed,header=False):
         idx,dither,repeats = self._route(len(data),seed,header)
-        bits = np.tile(_ecc_encode(data),repeats).astype(np.int32)
-        q = self.q[idx%4]
-        x = self.co[idx].astype(np.int32)*q
+        bits = np.tile(_ecc_encode(data),repeats).astype(np.float32)
+        x = self.co[idx]
         offset = dither + bits*STEP
-        target = offset + 2*STEP * ((x-offset+STEP)//(2*STEP))
-        quantized = (2*target+q)//(2*q)
-        if np.any(np.abs(quantized)>1023):
-            raise ImageError('JPEG contains a coefficient outside the supported embedding range.')
-        self.co[idx] = quantized
+        target = offset + 2*STEP*np.floor((x-offset+STEP)/(2*STEP))
+        too_big = np.abs(target) > 1000                   # keep inside what a JPEG can store
+        target[too_big] -= 2*STEP*np.sign(target[too_big])
+        self.goal[idx] = target
 
+    # Soft reading: how close each coefficient is to the "1" grid (+) or the "0" grid (-), added up over the repeats.
     def read(self,n,seed,header=False):
         idx,dither,repeats = self._route(n,seed,header)
         if not len(idx): return b''
-        x = self.co[idx].astype(np.int32)*self.q[idx%4] - dither
-        score = 2*np.abs((x+STEP)%(2*STEP)-STEP)-STEP
+        x = self.co[idx] - dither
+        score = 2*np.abs(np.mod(x+STEP,2*STEP)-STEP)-STEP
         return _ecc_decode(score.reshape(repeats,-1).sum(axis=0))
 
+    def _file(self, plane):
+        y = Image.fromarray(plane.astype(np.uint8))
+        im = y if self.colour is None else Image.merge('YCbCr', (y, *self.colour))
+        buf = BytesIO()
+        im.save(buf, 'JPEG', quality=JPEG_QUALITY, subsampling=0, **self.icc)
+        return buf.getvalue()
+
+    # Pixels are whole numbers between 0 and 255, and the JPEG file rounds again, so the coefficients that come
+    # back are slightly off the grid points. Each round compares what the saved file really contains with what
+    # was wanted and pushes the difference back in, so rounding and clipping errors do not pile up.
     def render(self,fmt):
-        with TemporaryDirectory() as d:
-            src, co, dst = (Path(d)/n for n in ('source.jpg','coef.bin','out.jpg'))
-            src.write_bytes(self.data)
-            co.write_bytes(self.co.astype('<i2',copy=False).tobytes())
-            _run('write',src,co,dst)
-            if dst.stat().st_size>MAX_FILE: raise ImageError('JPEG result exceeds file limit.')
-            return dst.read_bytes()
+        touched = np.flatnonzero(self.goal != self.co)
+        push = self.goal.copy()
+        best = None
+        for _ in range(5):
+            plane = self.plane.copy()
+            delta = np.zeros_like(push)
+            delta[touched] = push[touched] - self.co[touched]
+            _add_block_deltas(plane, delta)
+            data = self._file(np.clip(np.rint(plane), 0, 255))
+            if not len(touched): return data
+            err = self.goal[touched] - _block_coefficients(_luma_of_file(data))[touched]
+            worst = float(np.abs(err).max())
+            if best is None or worst < best[0]: best = (worst, data)
+            if worst <= 2.0: break
+            push[touched] += err
+        if len(best[1]) > MAX_FILE: raise ImageError('JPEG result exceeds file limit.')
+        return best[1]
 
 
 def _rng(seed):
@@ -322,24 +419,27 @@ class _Spatial:
         if self.alpha is not None and fmt=='PNG': rgb.putalpha(Image.fromarray(self.alpha))
         return _save(rgb,fmt,**(_icc(self.im) if fmt == 'PNG' else {}))
 
-# Picks the algorithm based on the output 
-def _prepare(cover, output_format):
+def _fit(im, max_side):
+    """Shrink a picture (keeping its shape) so its longer side is at most max_side; smaller pictures are left alone."""
+    if not max_side or max(im.size) <= max_side: return im
+    k = max_side / max(im.size)
+    size = (max(1, round(im.width*k)), max(1, round(im.height*k)))
+    return im.resize(size, Image.LANCZOS)
+
+# Picks the algorithm based on the output
+# max_side (optional) shrinks the picture first; "WhatsApp-safe" hiding uses MESSENGER_MAX_SIDE so that chat apps
+# have nothing to resize and only re-compress, which the JPEG mode survives.
+def _prepare(cover, output_format, max_side=None):
     fmt = _output(output_format)
+    if max_side is not None and (not isinstance(max_side,int) or isinstance(max_side,bool) or not 64 <= max_side <= 12000):
+        raise ImageError('max_side must be a whole number of pixels between 64 and 12000.')
     im,original,orientation = _load(cover)
     if fmt != 'PNG' and im.mode=='RGBA' and im.getchannel('A').getextrema() != (255,255):
         raise ImageError('This image has transparency. Choose PNG to preserve it.')
-    if fmt != 'JPEG': return _Spatial(im),fmt,original,im.size,False
-    if original=='JPEG' and orientation==1:
-        try:
-            codec = _Jpeg(cover)
-        except ImageError:
-            codec = None
-        if codec is not None and int(codec.q.max()) <= STEP//3:
-            return codec,fmt,original,im.size,False
-    rgb = im.convert('RGB')
-    base = _save(rgb,'JPEG',quality=95,subsampling=0,**_icc(im))
-    return _Jpeg(base),fmt,original,im.size,True
-
+    resized = max_side is not None and max(im.size) > max_side
+    im = _fit(im, max_side)
+    if fmt != 'JPEG': return _Spatial(im),fmt,original,im.size,resized
+    return _Jpeg(im),fmt,original,im.size,True
 
 def _password(password):
     if password is None: return None
@@ -362,9 +462,11 @@ _HSEED = b'ILAB/public/bootstrap/v1'
 
 # how many message bytes fit after accounting for overhead.measure()
 # compares original and modified RGB values and reports distortion 
-def capacity(cover: bytes, output_format: str = 'PNG', *, encrypted: bool = True) -> Capacity:
-    """Report usable user bytes after header, integrity and error-correction overhead."""
-    codec,fmt,original,(w,h),normalized = _prepare(cover,output_format)
+def capacity(cover: bytes, output_format: str = 'PNG', *, encrypted: bool = True, max_side: int | None = None) -> Capacity:
+    """Report usable user bytes after header, integrity and error-correction overhead.
+
+    With max_side the picture is shrunk first (width/height in the result are the final size)."""
+    codec,fmt,original,(w,h),normalized = _prepare(cover,output_format,max_side)
     overhead = 16 if encrypted else 4
     return Capacity(original,fmt,codec.name,w,h,min(MAX_MSG,max(0,codec.max_body()-overhead)),
                     encrypted,codec.fit(overhead),normalized)
@@ -373,7 +475,7 @@ def capacity(cover: bytes, output_format: str = 'PNG', *, encrypted: bool = True
 # Converting text to UTF-8 bytes, checks that it fits, and builds a header
 # Header includes message length and whether encrypted or not  
 def embed(cover: bytes, message: bytes | str, *, password: str | None = None,
-          output_format: str = 'PNG') -> EmbedResult:
+          output_format: str = 'PNG', max_side: int | None = None) -> EmbedResult:
     """Embed a binary or UTF-8 message and verify extraction from the exact output."""
     secret = _password(password)
     if isinstance(message,str):
@@ -381,7 +483,7 @@ def embed(cover: bytes, message: bytes | str, *, password: str | None = None,
         except UnicodeError as exc: raise PayloadError('Message is not valid UTF-8.') from exc
     if not isinstance(message,bytes): raise PayloadError('Use bytes or a UTF-8 string.')
     if len(message)>MAX_MSG: raise CapacityError('Payload exceeds the 2 MiB safety limit.')
-    codec,fmt,_,_,normalized = _prepare(cover,output_format)
+    codec,fmt,_,_,normalized = _prepare(cover,output_format,max_side)
     encrypted = secret is not None
     overhead = 16 if encrypted else 4
     allowed = min(MAX_MSG,max(0,codec.max_body()-overhead))
@@ -409,21 +511,52 @@ def embed(cover: bytes, message: bytes | str, *, password: str | None = None,
 # reads the header, before needing the password
 # checks that header belongs to our app, and learns how much to read 
 # w/ same password and salt -> recreates route and encryption key 
-def _extract(stego, secret, prederived=None):
-    im,fmt,_ = _load(stego)
-    if fmt not in ('PNG','BMP','JPEG'):
-        raise ImageError('Extract from the generated PNG, BMP or JPEG, not the source HEIC.')
-    codec = _Jpeg(stego) if fmt=='JPEG' else _Spatial(im)
-    if not codec.fit(0): raise PayloadError('Image is too small to contain a compatible message.')
+# The reader does not trust the file extension: a JPEG is tried with the JPEG method first and a PNG/BMP with the
+# spatial one first, but the other method is tried too, so a message still opens after e.g. a screenshot (PNG) of a
+# JPEG-mode picture. Only a header with the right tag AND a matching CRC-32 is accepted.
+def _parse_header(codec):
+    if not codec.fit(0): raise NoPayloadError('Image is too small to contain a compatible message.')
     header = codec.read(HEADER_BYTES,_HSEED,header=True)
     raw, check = header[:-4], header[-4:]
     magic,version,ident,flag,length,salt,nonce = _HEADER.unpack(raw)
     if magic!=MAGIC or _crc(raw)!=check:
-        raise PayloadError('No readable Image Stego Lab payload; the file may be unsupported or altered.')
+        raise NoPayloadError('No readable Image Stego Lab payload; the file may be unsupported or altered.')
     if version!=VERSION or ident!=codec.ident or flag not in (0,1):
         raise PayloadError('Unsupported payload version or mode.')
     body_n = length+(16 if flag else 4)
     if length>MAX_MSG or not codec.fit(body_n): raise PayloadError('Inconsistent payload length.')
+    return codec, header, flag, body_n, salt, nonce
+
+
+def _read_header(stego):
+    im,fmt,_ = _load(stego)
+    if fmt not in ('PNG','BMP','JPEG'):
+        raise ImageError('Extract from the generated PNG, BMP or JPEG, not the source HEIC.')
+    methods = (lambda: _Jpeg(stego), lambda: _Spatial(im))
+    if fmt != 'JPEG': methods = methods[::-1]
+    first = None
+    for make in methods:
+        try:
+            return _parse_header(make())
+        except PayloadError as exc:
+            first = first or exc
+    raise first
+
+
+def automatic_key_identifier(stego: bytes) -> bytes:
+    """Public, validated locked header; stable across supported re-saves.
+
+    Not a secret or proof of authenticity. AES-GCM still authenticates the
+    payload after the account-authorized key lookup.
+    """
+    _, header, flag, _, _, _ = _read_header(stego)
+    if not flag:
+        raise PayloadError('Image is not password protected.')
+    return header
+
+
+def _extract(stego, secret, prederived=None):
+    codec, header, flag, body_n, salt, nonce = _read_header(stego)
     if flag and secret is None: raise PasswordError('This message needs its password.')
     secret = secret if flag else None
     if prederived is not None and prederived[0]==salt:
@@ -444,10 +577,16 @@ def extract(stego: bytes, *, password: str | None = None) -> bytes:
 
 
 def measure(cover: bytes, stego: bytes) -> Quality:
-    """Compare decoded RGB values; this does not measure detectability."""
+    """Compare decoded RGB values; this does not measure detectability.
+
+    If the result was shrunk on purpose (WhatsApp-safe mode) the cover is shrunk the same way first."""
     a,_,_ = _load(cover)
     b,_,_ = _load(stego)
-    if a.size!=b.size: raise ImageError('Quality measurement requires matching dimensions.')
+    resized = a.size!=b.size
+    if resized:
+        if abs(a.width/a.height - b.width/b.height) > 0.02 or b.width > a.width:
+            raise ImageError('Quality measurement requires matching dimensions.')
+        a = a.resize(b.size, Image.LANCZOS)
     h,w = a.height,a.width
     x,y = np.asarray(a)[:,:,:3],np.asarray(b)[:,:,:3]
     sse,changed = 0,0
@@ -457,7 +596,7 @@ def measure(cover: bytes, stego: bytes) -> Quality:
         changed+=int(count)
         sse+=int(np.square(diff,dtype=np.int32).sum(dtype=np.int64))
     mse=sse/(h*w*3)
-    return Quality(mse,None if mse==0 else 10*math.log10(255**2/mse),changed/(h*w*3),w,h)
+    return Quality(mse,None if mse==0 else 10*math.log10(255**2/mse),changed/(h*w*3),w,h,resized)
 
 
 def _bounded_file(path, limit):
@@ -475,10 +614,12 @@ def main(argv=None):
     src=cmd.add_mutually_exclusive_group(required=True)
     src.add_argument('--text'); src.add_argument('--file')
     cmd.add_argument('--demo',action='store_true',help='No password; no confidentiality.')
+    cmd.add_argument('--max-side',type=int,default=None,help='Shrink the picture so its longer side is at most this many pixels. '
+                     f'Use {MESSENGER_MAX_SIDE} with a .jpg output for pictures that will be sent as WhatsApp photos.')
     cmd=sub.add_parser('extract',help='Recover message bytes; prompts if needed.')
     cmd.add_argument('stego'); cmd.add_argument('output')
     cmd=sub.add_parser('capacity'); cmd.add_argument('cover'); cmd.add_argument('--format',default='PNG')
-    cmd.add_argument('--demo',action='store_true')
+    cmd.add_argument('--demo',action='store_true'); cmd.add_argument('--max-side',type=int,default=None)
     cmd=sub.add_parser('quality'); cmd.add_argument('cover'); cmd.add_argument('stego')
     args=parser.parse_args(argv)
     try:
@@ -487,7 +628,7 @@ def main(argv=None):
             if fmt is None: raise ImageError('Output filename must end in .png, .bmp, .jpg or .jpeg.')
             message=args.text if args.file is None else _bounded_file(args.file,MAX_MSG)
             password=None if args.demo else getpass('New password: ')
-            result=embed(_bounded_file(args.cover,MAX_FILE),message,password=password,output_format=fmt)
+            result=embed(_bounded_file(args.cover,MAX_FILE),message,password=password,output_format=fmt,max_side=args.max_side)
             # Saving the new photo
             with Path(args.output).expanduser().open('xb') as f: f.write(result.image)
             print(f'{result.message_bytes} bytes embedded and verified; mode: {result.mode}.')
@@ -499,7 +640,7 @@ def main(argv=None):
             with Path(args.output).expanduser().open('xb') as f: f.write(message) # xb = create new binary file, don't overwrite
             print(f'{len(message)} bytes recovered.')
         elif args.command=='capacity':
-            print(json.dumps(asdict(capacity(_bounded_file(args.cover,MAX_FILE),args.format,encrypted=not args.demo)),indent=2))
+            print(json.dumps(asdict(capacity(_bounded_file(args.cover,MAX_FILE),args.format,encrypted=not args.demo,max_side=args.max_side)),indent=2))
         else:
             print(json.dumps(asdict(measure(_bounded_file(args.cover,MAX_FILE),_bounded_file(args.stego,MAX_FILE))),indent=2))
     except (StegoError,OSError,EOFError) as exc:

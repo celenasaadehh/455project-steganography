@@ -73,11 +73,12 @@ class InvisibilityTests(unittest.TestCase):
         for ch in stego.SYMBOLS:
             self.assertEqual(unicodedata.category(ch), "Cf")
 
-    def test_hidden_characters_form_one_block_after_the_first_word(self):
+    def test_hidden_characters_are_spread_across_spaces(self):
         text = stego.encode_text(CARRIER, "abc")
         positions = [i for i, ch in enumerate(text) if ch in HIDDEN]
         self.assertEqual(positions[0], CARRIER.index(" ") + 1)
-        self.assertEqual(positions, list(range(positions[0], positions[0] + len(positions))))
+        self.assertTrue(any(b - a > 1 for a, b in zip(positions, positions[1:])))
+        self.assertEqual(stego.remove_hidden_symbols(text), CARRIER)
 
     def test_size_of_the_hidden_part(self):
         # 4 invisible characters per byte, 8 bytes of overhead (2 tag, 2 length, 4 CRC-32).
@@ -210,7 +211,7 @@ class TamperingTests(unittest.TestCase):
                 stego.decode_text(self.text[:keep])
 
     def test_cut_after_the_hidden_block_keeps_the_message(self):
-        for keep in (self.positions[-1] + 1, len(self.text) // 2):
+        for keep in (self.positions[-1] + 1, len(self.text)):
             with self.subTest(keep=keep):
                 self.assertEqual(stego.decode_text(self.text[:keep]), "do not change me")
 

@@ -14,6 +14,6 @@ cat "$HOME/Desktop/recovered-test.txt"
 
 Use new output names if those files already exist. Extract from the **generated** image, not your original photo. `--demo` does not encrypt; omit it to set a password. Included test fixtures are only for repeatable tests; they are not required for your own photos.
 
-**Output choices:** PNG is the lossless default. BMP uses the same embedding method without alpha support. JPEG uses the separate DCT method and needs a one-time native build. HEIC is supported as input, not output. Recompression tolerance is limited to tested conditions, not a guarantee.
+**Output choices:** PNG is the lossless default. BMP uses the same embedding method without alpha support. JPEG uses the separate DCT method (pure Python/NumPy, no native build; WhatsApp-safe mode keeps the picture at 1024 px or less). HEIC is supported as input, not output. Recompression tolerance is limited to tested conditions, not a guarantee.
 
 **Next:** For the JPEG build or Member 3’s integration calls (`capacity`, `embed`, `extract`, `measure`), see the [technical guide](support/TECHNICAL_GUIDE.md). It also contains the algorithm rationale, test instructions, and references. Keep the entire folder together when you copy it to your team repo.

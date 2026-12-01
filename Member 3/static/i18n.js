@@ -33,6 +33,8 @@
     'Image': 'صورة', 'Text': 'نص', 'Choose a picture': 'اختر صورة', 'Pick a picture': 'اختر صورة', 'Pick a picture.': 'اختر صورة.',
     'from the gallery or this computer, or drop one here': 'من المعرض أو من هذا الجهاز، أو أفلتها هنا',
     'Change': 'تغيير', 'Change picture': 'تغيير الصورة', 'Image type': 'نوع الصورة',
+    'JPEG · WhatsApp-safe photo': 'JPEG · صورة آمنة لواتساب', 'PNG · send as a file': 'PNG · أرسلها كملف', 'BMP · send as a file': 'BMP · أرسلها كملف',
+    'How will you send it?': 'كيف ستُرسلها؟', 'PNG, JPEG, BMP or HEIC (iPhone photos)': 'PNG أو JPEG أو BMP أو HEIC (صور آيفون)',
     'Visible text everyone will see': 'النص الظاهر الذي يراه الجميع', 'Secret message': 'الرسالة السرية',
     'Lock with a password': 'قفل بكلمة مرور', 'No password: anyone can read the message.': 'بدون كلمة مرور: يستطيع أي شخص قراءة الرسالة.',
     'Password (at least 6 characters)': 'كلمة المرور (6 أحرف على الأقل)', 'Suggest a strong password': 'اقترح كلمة مرور قوية',

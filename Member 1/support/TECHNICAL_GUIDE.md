@@ -8,7 +8,7 @@ A Python backend and command-line tool for a **cryptography and digital-forensic
 |---|---|---|
 | PNG, BMP, JPEG, HEIC/HEIF | **PNG** (recommended default) | Texture-adaptive spatial matrix embedding. Preserves 8-bit alpha; unchanged RGB values survive lossless PNG re-saving. |
 | Same inputs, opaque only | **BMP** | Same spatial algorithm in a lossless bitmap; larger files, useful for comparison. |
-| Same inputs, opaque only | **JPEG** | Edits real luminance DCT coefficients through libjpeg. Quantization index modulation (QIM), dithering and error correction give small messages a degree of recompression tolerance. |
+| Same inputs, opaque only | **JPEG** | Edits real luminance DCT coefficients (pure Python/NumPy, no native helper). Quantization index modulation (QIM), dithering and error correction give small messages a degree of recompression tolerance. |
 
 HEIC/HEIF is **input only**: the primary still image is decoded to 8-bit RGB(A) and embedded in the selected output format. No depth data, HDR preservation or HEIC-native payload is promised. BMP/JPEG cannot preserve transparency in this implementation. Use PNG for transparent images. Any preprocessing for JPEG is performed **before** embedding. An ordinary suitable JPEG is edited directly; non-JPEG input, EXIF-rotated JPEG, and JPEG with unsuitable quantization or colorspace are normalized first. The API reports this. The new files do not copy EXIF/GPS; compatible ICC profiles can be retained in PNG/JPEG. Full color management is not part of the lab.
 
@@ -22,16 +22,7 @@ python -m pip install -r requirements.txt
 
 PNG/BMP require no C build. HEIC needs `pillow-heif`, or on Linux a system `libheif` with an HEVC decoder plugin. If the optional plugin has no wheel for your platform, install the first three dependencies in `requirements.txt` without `pillow-heif` and install your system's HEIF decoder, or ask the Linux backend to decode the file. The HEIC test in the delivered test run used `libheif` and its libde265 plugin with a genuine HEVC fixture.
 
-**JPEG only:** Install CMake, a C compiler and libjpeg development files; then run:
-
-```sh
-cmake -S support -B build
-cmake --build build --config Release
-```
-
-- Debian/Ubuntu: install `build-essential cmake libjpeg-dev`. For system HEIC, use the distribution’s `libheif` and HEVC (libde265) plugin packages.
-- macOS/Homebrew: `brew install cmake jpeg-turbo`; if needed configure with `cmake -S support -B build -DCMAKE_PREFIX_PATH="$(brew --prefix jpeg-turbo)"`.
-- Windows/Visual Studio Build Tools + vcpkg: install `libjpeg-turbo:x64-windows-static` using vcpkg; configure with `cmake -S support -B build -A x64 -DCMAKE_TOOLCHAIN_FILE=C:/path/to/vcpkg/scripts/buildsystems/vcpkg.cmake -DVCPKG_TARGET_TRIPLET=x64-windows-static`, then use the build command above. The adapter is located automatically under `build` or `build/Release`, or set `STEGO_JPEG_TOOL` to the absolute executable path. Platform setup other than Linux was not executed here.
+**JPEG** needs nothing extra: the DCT engine is pure Python (Pillow + NumPy). The files `support/native/jpegtool.c` and `support/CMakeLists.txt` are the old C helper, kept only for reference; nothing uses them. On Debian/Ubuntu, system HEIC needs `libheif` and the HEVC (libde265) plugin packages.
 
 Try the included HEIC fixture, or use a real photo of your own:
 
@@ -70,7 +61,7 @@ For a shared web deployment, cap HTTP request size **before** buffering, run med
 
 **Spatial method.** Rank 8×8 tiles using local differences on RGB values with the lowest bit ignored. Use the more textured half, excluding fully transparent pixels. Since embedding does not change the upper seven bits, decoding reconstructs the same tile map without the cover. In each group of seven channel values, a Hamming-style syndrome represents three payload bits; at most one channel changes by one. This is matrix embedding, not sequential LSB replacement; it still uses parity and is not a defense against a determined steganalyst. PVD is also adaptive, but this design has a simple per-group change bound and predictable decoding. The cost is lower capacity than one-bit-per-channel replacement and no compatibility with lossy pixel changes.
 
-**JPEG method.** libjpeg reads/writes quantized luminance coefficients directly, without an RGB re-encode after embedding. For each bit, place one of four selected AC coefficients per full 8×8 block near one of two interleaved, dithered grids (QIM). Use the current quantization table to put coefficients on a comparable scale after a re-save. Space between grid points gives errors room to move. Repeated interleaved extended Hamming codewords and soft decoding handle some remaining errors. Compared with plain coefficient parity, QIM deliberately trades higher distortion and lower capacity for tolerance to coefficient movement. This project is **not** an implementation of F5, J-UNIWARD, or the compressor-specific robust lattice method of Butora et al.; those are meaningful research comparators, not methods this prototype outperforms. Do not interpret high PSNR or SSIM as low detectability.
+**JPEG method.** The picture is converted to luma/chroma and the luma 8×8 blocks are changed in the DCT domain (orthonormal DCT-II in NumPy); the result is rendered to pixels and saved as a q98, 4:4:4 JPEG. Because rounding and clipping during that save can disturb the coefficients, an iterative loop re-measures and corrects them (up to 5 rounds) until every embedded bit reads back. In WhatsApp-safe mode the picture is first shrunk to at most 1024 px on the long side so a chat app does not resize it again. For each bit, place one of four selected AC coefficients per full 8×8 block near one of two interleaved, dithered grids (QIM). Use the current quantization table to put coefficients on a comparable scale after a re-save. Space between grid points gives errors room to move. Repeated interleaved extended Hamming codewords and soft decoding handle some remaining errors. Compared with plain coefficient parity, QIM deliberately trades higher distortion and lower capacity for tolerance to coefficient movement. This project is **not** an implementation of F5, J-UNIWARD, or the compressor-specific robust lattice method of Butora et al.; those are meaningful research comparators, not methods this prototype outperforms. Do not interpret high PSNR or SSIM as low detectability.
 
 **Shared payload.** The versioned header lets the extractor find the mode, length, salt and nonce. Password mode derives independent encryption and routing inputs with scrypt (N=32768, r=8, p=1) and uses AES-256-GCM to protect the message and authenticate its header. Demo mode uses CRC for corruption detection only. The public bootstrap can reveal this tool’s format; PCG64 only supplies reproducible placement/dither, not a cryptographic security guarantee. A strong password protects the contents, not the fact that data is hidden. A weak password can be guessed offline. Files from the prior prototype are not compatible with this v1 format.
 

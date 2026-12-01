@@ -74,7 +74,7 @@ class TextTrace(unittest.TestCase):
         t = L.trace_text("See you tomorrow!", "gate B")
         self.assertTrue(t["ok"])
         self.assertEqual(t["stats"]["hidden_chars"], (4 + len("gate B") + 4) * 4)  # header + message + CRC, 4 chars per byte
-        self.assertEqual(t["payload_rows"][0]["field"], "Tag 'TS'")
+        self.assertEqual(t["payload_rows"][0]["field"], "Tag 'DS'")
 
     def test_visible_text_unchanged(self):
         import text_stega as txt

@@ -233,6 +233,7 @@ input.code { text-align: center; font-size: 26px; font-weight: 600; letter-spaci
 .gtile { position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; padding: 0; cursor: pointer; text-align: left; transition: transform .15s, box-shadow .15s; }
 .gtile:hover, .gtile:focus-visible { transform: translateY(-2px); box-shadow: var(--shadow); outline: none; }
 .gtile img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.gcapacity { display: block; padding: 0 12px 10px; font-size: 11px; color: var(--muted); }
 .gname { display: block; padding: 10px 12px; font-size: 13.5px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .gdel {
   position: absolute; top: 8px; right: 8px; width: 30px; height: 30px; border: 0; border-radius: 50%; background: rgba(15,27,51,.6); color: #fff;
@@ -676,3 +677,34 @@ input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:foc
 input:-webkit-autofill:focus { -webkit-box-shadow: 0 0 0 1000px var(--panel) inset, 0 0 0 4px rgba(var(--blue-rgb), .14); }
 input:-webkit-autofill::first-line { font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 15px; }
 :root[lang="ar"] input:-webkit-autofill::first-line { font-family: "IBM Plex Sans Arabic", Inter, system-ui, sans-serif; }
+
+/* Local demo: automatic symmetric-key delivery / inbox. */
+.auto-delivery, .auto-inbox { border:1px solid var(--line); border-radius:12px; background:var(--panel); padding:14px; margin:10px 0; }
+.auto-delivery [data-auto-fields] { margin:10px 0 0; }
+.auto-delivery label:not(.switch) { display:block; }
+.auto-delivery input[type=email] { width:100%; margin:7px 0; padding:12px; border:1px solid var(--line); border-radius:9px; background:var(--panel); color:var(--ink); }
+.auto-delivery small, .auto-inbox p, .auto-inbox small, .auto-notice { display:block; color:var(--muted); font-size:12px; line-height:1.6; }
+.auto-inbox strong { display:block; font-size:14px; margin-bottom:6px; }
+.auto-inbox-row { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+.auto-inbox-row select { flex:1 1 250px; min-width:0; max-width:100%; padding:9px; border:1px solid var(--line); border-radius:8px; color:var(--ink); background:var(--panel); }
+.auto-inbox-row .btn { padding:9px 12px; }
+.auto-notice { margin-top:10px; font-weight:600; }
+
+/* Clear manual-vs-automatic encryption controls; avoids switch label CSS overlap. */
+.auto-delivery { padding: 16px; }
+.auto-delivery .switch.auto-switch { display:flex; align-items:center; gap:14px; width:100%; cursor:pointer; text-align:left; }
+.auto-delivery .auto-switch .track { display:block; width:40px; height:22px; flex:0 0 40px; }
+.auto-switch-copy { display:flex; flex-direction:column; gap:4px; min-width:0; flex:1; }
+.auto-switch-copy strong { font-size:14px; font-weight:650; color:var(--ink); }
+.auto-switch-copy small { margin:0; color:var(--muted); font-size:12px; line-height:1.45; }
+.auto-delivery [data-auto-fields] { padding:12px 0 0 54px; }
+.auto-delivery [data-auto-fields][hidden] { display:none !important; }
+.auto-delivery .auto-hint { color:var(--muted); font-size:12px; line-height:1.55; margin:7px 0; }
+.auto-delivery .auto-hint.warn { color:var(--warn, #ae6b1f); }
+.registration-note { font-size:13px; line-height:1.5; color:var(--muted); margin:5px 0 9px; }
+.registration-note.warn { color:var(--warn, #ad6a26); }
+@media(max-width: 600px){ .auto-delivery [data-auto-fields] { padding-left:0; } }
+
+.format-hint { margin: 6px 0 0; font-size: 12.5px; line-height: 1.45; color: var(--muted); }
+.format-hint.warn { color: var(--warn, #ad6a26); }
+.drop-types { display: block; margin-top: 2px; }

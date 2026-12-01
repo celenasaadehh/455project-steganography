@@ -1,7 +1,7 @@
 """Overhead, robustness and visibility of the team's text carrier.
 
-The website (Member 3) uses Member 2's text_stega.py. It puts the hidden
-characters in one block after the first word: 2 bits per invisible character for
+The website (Member 3) uses Member 2's text_stega.py. It distributes the
+hidden characters after ordinary spaces (older formats remain readable): 2 bits per invisible character for
 English text, 1 bit per character when the cover contains Arabic letters, with an
 optional password (AES-256-GCM).
 
@@ -85,7 +85,7 @@ def outcome(candidate: str, secret: str) -> str:
 
 def _edits(text: str, other: str) -> dict:
     run = stego.find_hidden(text)
-    first = text.index(run)
+    first = next(i for i, char in enumerate(text) if char in stego._HIDDEN)
     return {
         "no change (copied exactly)": text,
         "text added at the end (a reply)": text + " Thanks, see you then!",

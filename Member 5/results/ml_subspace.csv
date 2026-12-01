@@ -1,6 +1,0 @@
-features_per_learner,inner_cv_auc,out_of_bag_error,chosen_in_the_5_folds,chosen_for_the_final_detector
-100,0.545,0.385,1,True
-200,0.537,0.37,2,False
-300,0.54,0.383,0,False
-400,0.542,0.39,1,False
-500,0.544,0.382,1,False

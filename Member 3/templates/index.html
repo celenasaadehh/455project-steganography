@@ -26,6 +26,7 @@
       <div class="status"></div>
       <button class="btn primary big" type="submit">Sign in</button>
       <p class="switch-auth">New here? <button type="button" class="link" data-auth="register">Create an account</button></p>
+      <p class="registration-note">Accounts live on the computer (or Codespace) that runs this website. An account made on someone else's copy does not exist here, so create it here once.</p>
     </form>
 
     <form id="register-form" class="auth-form" hidden novalidate>
@@ -36,6 +37,15 @@
       </div>
       <label>Email<input name="handle" type="email" autocomplete="email" placeholder="you@gmail.com" required></label>
       <label>Password<input name="password" type="password" autocomplete="new-password" minlength="6" required></label>
+      {% if not email_verification %}
+      <p class="registration-note warn" role="status">No email codes on this server: it has no sender mailbox set up, so you will NOT receive a code and email ownership is not verified. To turn codes on, the owner runs <code>python setup_email.py</code> (see Member 3 README), then restarts the website.</p>
+      {% elif not mail_delivery and console_code_demo %}
+      <p class="registration-note warn" role="status">Local testing only: verification codes appear in the server terminal, NOT in email.</p>
+      {% elif not mail_delivery %}
+      <p class="registration-note warn" role="status">Account verification requires SMTP setup by the website owner before registration works.</p>
+      {% else %}
+      <p class="registration-note" role="status">We'll email a 6-digit verification code to confirm you own this address.</p>
+      {% endif %}
       <div class="status"></div>
       <button class="btn primary big" type="submit">Create account</button>
       <p class="switch-auth">Already have one? <button type="button" class="link" data-auth="login">Sign in</button></p>
@@ -43,7 +53,7 @@
 
     <form id="verify-form" class="auth-form" hidden novalidate>
       <h1>Check your email</h1>
-      <p class="auth-note">We sent a 6-digit code to <b data-verify-email></b>.</p>
+      <p class="auth-note" data-verify-intro>Enter the 6-digit code for <b data-verify-email></b>.</p>
       <input type="hidden" name="handle">
       <label>Code<input name="code" class="code" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" placeholder="······" required></label>
       <div class="status"></div>
@@ -95,6 +105,7 @@
               <svg viewBox="0 0 24 24"><path d="M12 16V4m0 0l-4 4m4-4l4 4"/><path d="M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3"/></svg>
               <span>Choose a picture</span>
               <small>from the gallery or this computer, or drop one here</small>
+              <small class="drop-types">PNG, JPEG, BMP or HEIC (iPhone photos)</small>
             </div>
             <div class="carrier-box" data-cover-box hidden>
               <div class="cover-preview"><img data-cover-img alt=""></div>
@@ -105,13 +116,14 @@
             </div>
             <div class="row-between">
               <small class="meter-text" data-meter-text>Pick a picture</small>
-              <select name="format" class="mini" title="Image type">
-                <option value="PNG">PNG</option>
-                <option value="JPEG">JPEG</option>
-                <option value="BMP">BMP</option>
+              <select name="format" class="mini" title="How will you send it?" data-format>
+                <option value="JPEG" selected>JPEG · WhatsApp-safe photo</option>
+                <option value="PNG">PNG · send as a file</option>
+                <option value="BMP">BMP · send as a file</option>
               </select>
             </div>
             <div class="meter-bar" data-meter-bar><span></span></div>
+            <p class="format-hint" data-format-hint></p>
             <div class="more" data-more hidden>
               <input type="file" name="more_file" accept="image/png,image/jpeg,image/bmp,image/heic,image/heif,.heic,.heif" multiple hidden>
               <div class="more-list" data-more-list></div>
@@ -137,15 +149,30 @@
 
           <div data-carrier-pane="text" hidden>
             <textarea name="cover" rows="2" placeholder="Visible text everyone will see"></textarea>
+            <small class="auto-hint">Text limit: 65,535 UTF-8 bytes. Invisible characters add length to the output; use short secrets for messaging apps.</small>
           </div>
 
-          <textarea name="message" rows="4" placeholder="Secret message" required></textarea>
+          <textarea name="message" rows="4" placeholder="Select a carrier first" required disabled></textarea>
           <div class="tmeter" data-tmeter hidden>
             <div class="meter-bar" data-tmeter-bar><span></span></div>
             <small class="meter-text" data-tmeter-text></small>
           </div>
 
-          <label class="switch"><input type="checkbox" name="lock" checked data-lock><span class="track"></span>Lock with a password</label>
+          <div class="auto-delivery">
+            <label class="switch auto-switch">
+              <input type="checkbox" name="automatic" data-auto>
+              <span class="track" aria-hidden="true"></span>
+              <span class="auto-switch-copy"><strong>Automatic recipient protection</strong><small>To another registered Stego Studio account — no shared password needed.</small></span>
+            </label>
+            <div data-auto-fields hidden>
+              <label for="automatic-recipient">Receiver's registered email
+                <input id="automatic-recipient" name="recipient" type="email" placeholder="friend@example.com" autocomplete="off">
+              </label>
+              <p class="auto-hint">Download or copy the result and send it normally. The receiver signs in, uploads or pastes it, and leaves the password blank. No key is shared with the carrier.<br>Both users must use the same Stego Studio server. Send "JPEG · WhatsApp-safe" pictures as normal photos; send PNG or BMP only as a file (in WhatsApp, attach it as a Document).
+              </p><label class="switch"><input type="checkbox" name="inbox_copy"><span class="track"></span>Also save a copy in the receiver's inbox</label><p class="auto-hint">Automatic mode supports one image or text; for split/spread or self-destruct use manual password mode.</p>
+            </div>
+          </div>
+          <label class="switch" data-manual-lock><input type="checkbox" name="lock" checked data-lock><span class="track"></span>Manual password protection</label>
           <p class="lock-warn" data-lock-warn hidden>No password: anyone can read the message.</p>
 
           <div class="pw-field" data-pw-field>
@@ -168,6 +195,7 @@
 
           <div class="status"></div>
           <button type="submit" class="btn primary big" data-hide-btn>Hide</button>
+          <small data-auto-delivered hidden class="auto-notice"></small>
         </form>
 
         <div class="card studio-out" data-out>
@@ -230,6 +258,17 @@
     <section class="view" data-view="reveal" hidden>
       <div class="studio single">
         <form class="card studio-form" data-reveal novalidate>
+          <div class="auto-inbox">
+            <strong>Inbox · Automatic encryption</strong>
+            <p>Messages sent to your account. Choose one, then click Load and Reveal; no message password needed.</p>
+            <div class="auto-inbox-row">
+              <select data-inbox-select aria-label="Incoming encrypted messages"><option value="">Loading inbox…</option></select>
+              <button type="button" class="btn secondary" data-inbox-refresh>Refresh</button>
+              <button type="button" class="btn secondary" data-inbox-load>Load</button>
+              <button type="button" class="btn ghost" data-inbox-delete title="Delete selected inbox message">Delete</button>
+            </div>
+            <small data-inbox-status></small>
+          </div>
           <div class="segmented small" data-carrier-pick>
             <button type="button" class="seg active" data-carrier="image">Image</button>
             <button type="button" class="seg" data-carrier="text">Text</button>
@@ -240,7 +279,7 @@
               <input type="file" name="image" accept="image/png,image/jpeg,image/bmp" multiple hidden>
               <svg viewBox="0 0 24 24"><path d="M12 16V4m0 0l-4 4m4-4l4 4"/><path d="M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3"/></svg>
               <span>Upload or drop the picture</span>
-              <small>For a split or spread message, choose all its pictures, in any order</small>
+              <small>The picture you received (PNG, JPEG or BMP; WhatsApp photos work if it was hidden as WhatsApp-safe). For a split or spread message, choose all its pictures, in any order</small>
             </label>
             <div class="carrier-box" data-r-box hidden>
               <div class="stage" data-stage="in">
@@ -275,8 +314,9 @@
             </div>
           </div>
 
+          <p class="auto-hint">For automatic recipient protection, paste the received text or upload the original image and leave the password blank.</p>
           <div class="unlock">
-            <input name="password" type="password" placeholder="Password (if it has one)" autocomplete="off">
+            <input name="password" type="password" placeholder="Manual password (leave blank for automatic)" autocomplete="off">
             <button class="btn primary" type="submit">Reveal</button>
           </div>
           <div class="status"></div>
@@ -302,7 +342,7 @@
       <div class="steps">
         <div class="tstep"><span class="n">1</span><div><h3>Hide</h3><p>Pick a picture, or choose <em>Text</em> to hide inside a sentence. Write the secret and, if you want, add a password.</p></div></div>
         <div class="tstep"><span class="n">2</span><div><h3>Download</h3><p>Save the picture, or copy the text. It looks completely ordinary.</p></div></div>
-        <div class="tstep"><span class="n">3</span><div><h3>Reveal</h3><p>Upload the picture or paste the text in <em>Reveal</em> and enter the password if it has one.</p></div></div>
+        <div class="tstep"><span class="n">3</span><div><h3>Reveal</h3><p>Upload the original picture or paste the text in <em>Reveal</em>. Leave the password blank for automatic recipient protection or enter the manual password.</p></div></div>
       </div>
       {% include "member4/learn.html" %}<!-- Member 4 -->
       <button class="btn primary" data-go="hide">Start hiding</button>
@@ -380,7 +420,7 @@
         <div data-subpanel="privacy" hidden>
           <div class="card about">
             <h3>Your data</h3>
-            <p>Pictures and text are made on the spot and handed straight to you. <b>Nothing you hide or reveal is saved</b>, and your password is used only for that moment.</p>
+            <p><b>Manual Hide/Reveal:</b> no message or password is saved. <b>Automatic delivery:</b> the server stores a carrier fingerprint and a protected per-message secret for the receiver; the carrier itself is stored only if an inbox copy is selected. External registrations persist until either account is deleted. Deleting an inbox copy also removes its key. This mode trusts the website server and is not end-to-end encryption.</p>
             <a class="btn secondary" href="/api/me/export" download>Download my data</a>
           </div>
         </div>
@@ -425,7 +465,7 @@
           <div class="card about">
             <h3>How it hides</h3>
             <p><b>PNG / BMP</b> · colour values change by ±1 in busy areas only; matrix embedding alters at most 1 value in 7.</p>
-            <p><b>JPEG</b> · quantization index modulation on the compressed DCT coefficients, with error correction.</p>
+            <p><b>JPEG · WhatsApp-safe</b> · quantization index modulation on the picture's DCT coefficients, with error correction. Survives chat apps that re-compress photos; the picture is reduced to at most 1024 px so they do not resize it.</p>
             <p><b>Text</b> · zero-width Unicode characters after the first word: 2 bits each, or 1 bit each in Arabic text.</p>
             <p><b>Lock</b> · AES-256-GCM; the key comes from your password through scrypt.</p>
           </div>
@@ -504,6 +544,7 @@
   <div class="gtile" role="button" tabindex="0">
     <img alt="">
     <span class="gname"></span>
+    <small class="gcapacity"></small>
     <button type="button" class="gdel" title="Remove from my gallery" aria-label="Remove" hidden><svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
   </div>
 </template>

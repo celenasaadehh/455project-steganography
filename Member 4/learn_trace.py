@@ -210,12 +210,12 @@ def trace_text(cover: str, message: str, password: str | None = None) -> dict:
     clean_cover = txt.strip_hidden(cover)
     pos = txt.insert_position(clean_cover)
     mode, symbols, payload = txt.read_packet(stego)
-    locked = payload[:2] == txt.LOCKED_MAGIC
+    locked = payload[:2] in (txt.LOCKED_MAGIC, txt.SPREAD_LOCKED_MAGIC)
     width = 2 if mode == "English" else 1          # bits per invisible character
     table = TEXT_SYMBOLS if width == 2 else ARABIC_SYMBOLS
 
     def label(i: int) -> str:
-        if i < 2: return "Tag 'TL'" if locked else "Tag 'TS'"
+        if i < 2: return f"Tag '{payload[:2].decode('ascii')}'"
         if locked:
             if i < 18: return "Salt"
             if i < 30: return "Nonce"
@@ -236,7 +236,8 @@ def trace_text(cover: str, message: str, password: str | None = None) -> dict:
         "message": message, "table": char_table(message),
         "message_bits": bits_of(message.encode())[:BITS_SHOWN],
         "cover": clean_cover, "stego": stego, "insert_at": pos,
-        "locked": locked,
+        "locked": locked, "tag": payload[:2].decode("ascii"),
+        "placement": "distributed" if payload[:2] in (txt.SPREAD_MAGIC, txt.SPREAD_LOCKED_MAGIC) else "block",
         "mode": mode, "bits_per_symbol": width,
         "payload_bytes": len(payload),
         "payload_rows": rows,

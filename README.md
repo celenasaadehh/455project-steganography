@@ -37,9 +37,10 @@ Stego Studio uses **both**: it hides the message and, when the user adds a passw
 
 | Feature | Description |
 |---|---|
-| **Accounts** | Sign up with e-mail and password. E-mail verification by 6-digit code is built in (off by default). |
+| **Accounts** | Sign up with e-mail and password. For local testing, account email ownership is **not verified**. Real verification by emailed code is opt-in with SMTP configuration. |
 | **Hide** | Upload a picture (PNG, JPEG, BMP or HEIC) or pick one from the gallery, **or** write a cover sentence; type the secret. A meter shows how much still fits. The result appears with **Download** (pictures) or **Copy** / `.txt` (text). |
-| **Password lock** | On by default: the message is encrypted with the password. It can be switched off; the message is then only hidden, and the page warns that anyone can read it. |
+| **Password lock** | In manual mode, users can encrypt with their own password. Without the lock, the message is only hidden and can be read by anyone who extracts it. |
+| **Automatic inbox (local prototype)** | Select another registered account, encrypt text or a picture with a fresh server-generated secret, and save the stego result in that recipient's website inbox. The server can decrypt; this is NOT end-to-end encryption. |
 | **Self-destruct** | With the lock on, the message can expire after 1 hour, 1 day, 7 days or 30 days. After that, Reveal refuses it. |
 | **Split into two pictures** | The message is split into two halves, each hidden in its own picture. Each half alone is random noise; only both together give the message. |
 | **Add another picture** | When the message is too long for one picture, more pictures can be added until it fits. Each picture holds the next numbered piece. Several results can be browsed with arrows and downloaded one by one or all at once as a `.zip`. |
@@ -48,7 +49,7 @@ Stego Studio uses **both**: it hides the message and, when the user adds a passw
 | **Gallery** | 10 built-in cover pictures plus the user's own saved pictures. |
 | **Learn** | Explains how the app hides messages, with an interactive **step-by-step walkthrough** on a real picture or sentence, plus a comparison with other methods and apps. |
 | **History** | A log of every hide and reveal (including failures such as a wrong password), with filters, delete and CSV export. The secret itself is never stored. |
-| **Testing** | Runs the team's automated tests live, one by one, with each test's code a click away; step-by-step demos of the damage test and the birthday attack; a "Can it be detected?" check that runs the detectors on one picture or text (with a blind heatmap, a comparison with the original and a "wipe it like a censor" button); and the measured results, one chart at a time. To run every test from this tab, start the website with Member 5's Python environment (see `Member 5/README.md`). |
+| **Testing** | Runs the team's automated tests live, one by one, with each test's code a click away; step-by-step demos of the damage test and the birthday attack; a "Can it be detected?" check that runs every detector on one picture or text; and the measured results, one chart at a time. To run every test from this tab, start the website with Member 5's Python environment (see `Member 5/README.md`). |
 | **Settings** | Name, password, profile picture, dark mode, accent colour, **language (English or Arabic, right-to-left)**, delete account. Learn, History and Testing stay in English. |
 
 ---
@@ -78,7 +79,7 @@ Unicode includes **invisible zero-width characters**. Member 2's `text_stega.py`
 | `10` | U+2060 Word Joiner |
 | `11` | U+2063 Invisible Separator |
 
-In Arabic text only U+200B (`0`) and U+2060 (`1`) are used, **1 bit** each, so the joined Arabic letters are never disturbed. The message plus a small packet header (tag `TS` with its length and a CRC-32 check, or tag `TL` with salt, nonce and the AES-GCM tag when locked) becomes one run of these characters, inserted at the first safe space of the cover sentence. The sentence looks exactly the same, but it becomes longer. Texts made by the website's first format (tag `ZW`, with U+200D) can still be revealed.
+In Arabic text only U+200B (`0`) and U+2060 (`1`) are used, **1 bit** each. New messages use packet tags `DS` (plain) or `DL` (AES-GCM) and **distribute invisible symbols across spaces** in the carrier; short sentences may still have large clusters. Older single-block packets (`TS`, `TL`) and the first website format (`ZW`) can still be decoded. Zero-width characters remain detectable by software, and some apps may strip them.
 
 ### 3.4 Password lock (pictures and text)
 - The password and salt go through **scrypt**, a deliberately slow function, to make a 256-bit key.
@@ -110,7 +111,7 @@ These live in `Member 3/extras.py`. They change only *what* is hidden; the hidin
 ├── Member 2/   Text steganography (zero-width algorithm used by the website, research)
 ├── Member 3/   The Stego Studio website (Flask)
 ├── Member 4/   Learn tab, step-by-step walkthrough, History tab, research
-└── Member 5/   Automated tests, capacity and distortion evaluation, steganalysis experiments (classic, fusion, machine learning, pooled, JPEG) and hardening, birthday attack experiment, Testing tab
+└── Member 5/   Automated tests, capacity and distortion evaluation, detection and hardening experiments, birthday attack experiment, Testing tab
 ```
 
 | Member | Responsibility | Main files |
@@ -119,7 +120,7 @@ These live in `Member 3/extras.py`. They change only *what* is hidden; the hidin
 | **2: Text steganography** | Zero-width text algorithm (English and Arabic, optional password) used by the website, and research | `Member 2/text_stega.py`, `Member 2/Research.md` |
 | **3: Main web application & integration** | Flask website: accounts, Hide and Reveal, gallery, database; self-destruct, split, multi-picture, QR and Arabic interface; connects Member 1 and Member 2 | `Member 3/app.py`, `Member 3/extras.py`, `Member 3/templates/`, `Member 3/static/` (incl. `i18n.js`) |
 | **4: Educational & convenience features** | Learn tab, step-by-step visualisation of the real algorithms, History tab, research on similar applications | `Member 4/` |
-| **5: Testing, evaluation & birthday attack** | Automated tests, distortion and capacity measurements, detection experiment (steganalysis), hardening experiment (±1 changes instead of flips), fusion, machine-learning, pooled and JPEG steganalysis, birthday attack experiment, Testing tab | `Member 5/tests/`, `Member 5/evaluate_images.py`, `Member 5/evaluate_text.py`, `Member 5/detect.py`, `Member 5/steganalysis.py`, `Member 5/hardening.py`, `Member 5/fusion_steganalysis.py`, `Member 5/ml_steganalysis.py`, `Member 5/pooled_steganalysis.py`, `Member 5/jpeg_steganalysis.py`, `Member 5/birthday_attack.py`, `Member 5/member5.py`, `Member 5/results/` |
+| **5: Testing, evaluation & birthday attack** | Automated tests, distortion and capacity measurements, detection experiment (steganalysis), hardening experiment (±1 changes instead of flips), fusion of all detectors, birthday attack experiment, Testing tab | `Member 5/tests/`, `Member 5/evaluate_images.py`, `Member 5/evaluate_text.py`, `Member 5/detect.py`, `Member 5/steganalysis.py`, `Member 5/hardening.py`, `Member 5/fusion_steganalysis.py`, `Member 5/birthday_attack.py`, `Member 5/member5.py`, `Member 5/results/` |
 
 Each member folder has its own README with more detail. Member 1's `support/TECHNICAL_GUIDE.md` documents the image algorithms in depth, and `Member 4/docs/research-similar-apps.md` compares Stego Studio with existing tools (OpenStego, Steghide, StegOnline, StegCloak, SNOW, Steganography Studio).
 
@@ -149,8 +150,10 @@ Then open **http://127.0.0.1:5000**, create an account, hide a message, and open
 
 **Notes**
 - **Already set up before?** Run the `pip install -r requirements.txt` line again: `segno` (QR codes) was added.
-- **JPEG** output needs Member 1's one-time native build (see `Member 1/support/TECHNICAL_GUIDE.md`). PNG, BMP and text work without it.
-- **E-mail verification** is off by default. See `Member 3/README.md` to turn it on.
+- **JPEG** output needs **no build or extra program** any more (pure Python). It is the default format because it is the one that survives WhatsApp, Telegram and Instagram **as a photo**; the picture is kept at 1024 px or less so the chat app only re-compresses it. PNG and BMP are larger-capacity, but a chat app destroys them when it converts them to a photo: send those as a **Document / File**.
+- **HEIC** (iPhone photos) is accepted as the cover picture on Hide (and on Reveal for HEIC files). Output is always JPEG, PNG or BMP.
+- **E-mail codes** switch on by themselves once sending is set up: in `Member 3` run `python setup_email.py` (Gmail address + App Password), or add `SMTP_USER` and `SMTP_PASS` as GitHub Codespaces secrets, then restart the server. See `Member 3/README.md`.
+- **Accounts are stored per computer** (`Member 3/data/stego.db`). An account made on a friend's copy does not exist on yours. Both people must use the **same running server**. `python manage_users.py list|reset-password|verify|delete` repairs accounts.
 - Runtime data (accounts database, own gallery pictures, profile pictures) is created in `Member 3/data/`, which is not committed.
 
 ---
@@ -158,11 +161,11 @@ Then open **http://127.0.0.1:5000**, create an account, hide a message, and open
 ## 6. Testing
 From the repository root:
 ```sh
-PYTHONPATH="Member 1" python -m unittest discover -s "Member 1/support/tests" -v   # image algorithms (JPEG/HEIC tests need the native build)
+PYTHONPATH="Member 1" python -m unittest discover -s "Member 1/support/tests" -v   # image algorithms (JPEG and HEIC included)
 python -m unittest discover -s "Member 4/tests" -v           # Learn traces + History
-python -m unittest discover -s "Member 5/tests" -v           # 368 tests: all algorithms, website and its extras, History, detection (classic, fusion, machine learning, pooled, JPEG), hardening, birthday maths, Testing tab
+python -m unittest discover -s "Member 5/tests" -v           # 268 tests: all algorithms, website and its extras, History, detection, hardening, fusion, birthday maths, Testing tab
 ```
-Member 4's tests also check that every group of 7 values changes at most one value by exactly 1, and that the secret message is never written to the history. Member 5's folder also measures capacity and image distortion, measures the text carrier's overhead and robustness, tests whether hidden messages can be detected (steganalysis: classic detectors alone and combined, machine learning, many pictures from one sender, the JPEG mode) and how the team's picture method can be made harder to detect, and runs the birthday attack experiment on the CRC-32 checksum; results and charts are in `Member 5/results/` and summarised in `Member 5/README.md`.
+Member 4's tests also check that every group of 7 values changes at most one value by exactly 1, and that the secret message is never written to the history. Member 5's folder also measures capacity and image distortion, measures the text carrier's overhead and robustness, tests whether hidden messages can be detected (steganalysis) and how the team's picture method can be made harder to detect, and runs the birthday attack experiment on the CRC-32 checksum; results and charts are in `Member 5/results/` and summarised in `Member 5/README.md`.
 
 ---
 
@@ -183,3 +186,12 @@ Member 4's tests also check that every group of 7 values changes at most one val
 - JPEG capacity is small, and its recompression tolerance was only verified under tested conditions.
 - **Split and spread messages need every picture.** Losing or editing one picture loses the whole message.
 - **QR codes** hold only short stego texts, because every invisible character takes 3 bytes.
+
+
+## Recipient protection update (November 30, 2026)
+
+Automatic mode now defaults to external sharing. Choose the registered receiver, copy the stego text or download the stego image, and send it normally. The receiver signs in on the same server, uploads or pastes the carrier in Reveal, leaves the password blank, and clicks Reveal. No account password or message key is embedded in the carrier. The server stores a SHA-256 identifier of the hidden packet (text) or validated stego header (image), the recipient ID, and the AES-GCM-wrapped random message secret. Only the recipient's authenticated lookup can retrieve the secret. An optional inbox copy retains the existing inbox functionality. Existing inbox entries are supported through an additive migration. External-only entries do not save the carrier itself and persist until either account is deleted (limit 10,000 per sender). Deleting an inbox copy removes the associated key.
+
+Manual password and unencrypted modes remain available; split, spread, QR and manual expiry remain supported. Automatic mode currently supports one image or one text, without expiry. Both users must use the same running server and database. Local demo email addresses are not verified; for actual email ownership enable SMTP verification. This is not end-to-end encryption, and detectable stego data may remain. Share PNG/BMP as original files and do not resize/crop; JPEG re-encoding is tolerated only when the original algorithm can recover the payload. Text platforms may strip invisible characters.
+
+Capacity is measured in UTF-8 bytes, not characters. The gallery displays the measured encrypted PNG baseline; the selected carrier meter recalculates for output format and lock state. Text has a 65,535-byte algorithm limit, not a visible-text-length limit.

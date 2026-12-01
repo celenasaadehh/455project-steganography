@@ -113,10 +113,10 @@ def gallery_covers() -> dict[str, bytes]:
 # ------------------------------------------------------------------ JPEG helper
 
 def jpeg_ready() -> bool:
-    """True when Member 1's JPEG helper program has been built on this machine.
+    """True when Member 1's JPEG mode works on this machine.
 
-    PNG and BMP need nothing extra. JPEG needs the small C program described in
-    Member 1's technical guide; without it the JPEG tests are skipped.
+    JPEG mode is pure Python (Pillow + NumPy) and needs no extra program, so this is normally True;
+    the check stays so the tests still skip cleanly if something is broken.
     """
     try:
         image_stego.capacity(to_bytes(gradient_image(64, 64)), "JPEG")

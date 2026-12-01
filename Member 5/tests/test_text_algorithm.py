@@ -90,11 +90,13 @@ class InvisibilityTests(unittest.TestCase):
         for ch in hidden_characters(text):
             self.assertEqual(unicodedata.category(ch), "Cf", "a hidden character is not an invisible format character")
 
-    def test_hidden_part_goes_after_the_first_word(self):
+    def test_hidden_characters_are_spread_after_spaces(self):
         text = stego.hide(COVER, "x")
         self.assertTrue(text.startswith("Hello "))
         self.assertIn(text[len("Hello ")], HIDDEN)
-        self.assertTrue(text.endswith(COVER[len("Hello "):]))
+        positions = [i for i, ch in enumerate(text) if ch in HIDDEN]
+        self.assertTrue(any(b - a > 1 for a, b in zip(positions, positions[1:])))
+        self.assertEqual(stego.strip_hidden(text), COVER)
 
     def test_one_word_cover(self):
         text = stego.hide("Hello", "x")
