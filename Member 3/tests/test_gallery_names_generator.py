@@ -310,6 +310,22 @@ class AiServiceTests(Base):
         from urllib.parse import unquote
         self.assertIn("could not be reached", unquote(res.headers["X-Image-Note"]))
 
+    def test_if_the_ai_service_says_wait_the_user_is_asked_to_wait_instead_of_getting_noise(self):
+        busy = mock.Mock(side_effect=imagegen.Busy(34))
+        with mock.patch.object(imagegen, "engine_order", return_value=["pollinations"]), mock.patch.object(imagegen, "_pollinations", busy):
+            res = self.generate()
+        self.assertEqual(res.status_code, 429)
+        self.assertEqual(res.get_json()["error"], "The AI is busy. Try again in about 34 seconds.")
+
+    def test_the_free_limit_answer_becomes_a_wait_with_its_seconds(self):
+        import urllib.error
+        body = io.BytesIO(b'{"error":{"code":"FREE_LIMIT","message":"Free limit reached: 1 image every 45 seconds per IP. Retry after 34s"}}')
+        limit = urllib.error.HTTPError("https://image.pollinations.ai/x", 402, "Payment Required", {}, body)
+        with mock.patch.object(imagegen.urllib.request, "urlopen", side_effect=limit):
+            with self.assertRaises(imagegen.Busy) as caught:
+                imagegen._pollinations("a harbour", 960, 720)
+        self.assertEqual(caught.exception.seconds, 34)
+
     def test_something_that_is_not_a_picture_is_never_passed_on(self):
         with mock.patch.object(imagegen, "engine_order", return_value=["pollinations"]), \
                 mock.patch.object(imagegen, "_pollinations", return_value=b"<html>not an image</html>"):

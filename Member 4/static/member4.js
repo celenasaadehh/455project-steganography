@@ -511,7 +511,7 @@
           ${t.payload_rows.map(r => `<tr><td>${r.index}</td><td>${esc(r.field)}</td><td class="m4-mono">${r.value}</td><td class="m4-mono">${r.bits}</td><td class="m4-mono">${r.pairs.join(' ')}</td></tr>`).join('')}
           </tbody></table></div>${t.payload_bytes > t.payload_rows.length ? `<p class="m4-muted">Showing the first ${t.payload_rows.length} of ${t.payload_bytes} bytes.</p>` : ''}
           ${t.locked ? '<div class="m4-note warn"><b>Locked:</b> the salt, nonce and encrypted bytes look random, and the 16-byte tag at the end detects a wrong password or any edit.</div>'
-                     : '<div class="m4-note">Not locked: after the 4-byte header (the <code>${esc(t.tag)}</code> tag and the message length) come your message bytes and a 4-byte CRC check.</div>'}`;
+                     : `<div class="m4-note">Not locked: after the 4-byte header (the <code>${esc(t.tag)}</code> tag and the message length) come your message bytes and a 4-byte CRC check.</div>`}`;
       } },
       { title: 'Bits → invisible characters', predict: predict(`The package is ${t.payload_bytes} bytes. How many invisible characters will it become?`,
           fmt(t.symbols), [fmt(t.payload_bytes), fmt(t.payload_bytes * 2), fmt(t.symbols * 2)],

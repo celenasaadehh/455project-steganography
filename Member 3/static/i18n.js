@@ -164,6 +164,70 @@
     'Pictures and text are made on the spot and handed straight to you.': 'تُصنع الصور والنصوص فورًا وتُسلَّم إليك مباشرة.',
     'Nothing you hide or reveal is saved': 'لا يُحفظ أي شيء تخفيه أو تكشفه',
     ', and your password is used only for that moment.': '، وتُستخدم كلمة مرورك في تلك اللحظة فقط.',
+
+    // ---- added 2026-12-01: sign-up notes, automatic recipient protection, AI pictures, server messages
+    'Testing': 'الاختبار', 'Language': 'اللغة',
+    'Accounts live on the computer (or Codespace) that runs this website. An account made on someone else\'s copy does not exist here, so create it here once.':
+      'تُحفظ الحسابات على الجهاز (أو Codespace) الذي يشغّل هذا الموقع. الحساب المُنشأ على نسخة شخص آخر غير موجود هنا، فأنشئه هنا مرة واحدة.',
+    'We\'ll email a 6-digit verification code to confirm you own this address.': 'سنرسل إلى بريدك رمز تحقق من 6 أرقام لنتأكد أنك صاحب هذا العنوان.',
+    'Account verification requires SMTP setup by the website owner before registration works.': 'يتطلب تأكيد الحسابات أن يُعدّ صاحب الموقع خدمة SMTP قبل أن يعمل التسجيل.',
+    'Local testing only: verification codes appear in the server terminal, NOT in email.': 'للاختبار المحلي فقط: تظهر رموز التحقق في نافذة الخادم، وليس في البريد.',
+    'Enter the 6-digit code for': 'أدخل الرمز المكوّن من 6 أرقام المرسل إلى',
+    'A verification code was sent to your email.': 'أُرسل رمز تحقق إلى بريدك.', 'New verification code emailed.': 'أُرسل رمز تحقق جديد إلى بريدك.',
+    'LOCAL TEST ONLY: code was printed in the server terminal, not emailed.': 'للاختبار المحلي فقط: طُبع الرمز في نافذة الخادم ولم يُرسل بالبريد.',
+    'LOCAL TEST ONLY: new code printed in the terminal.': 'للاختبار المحلي فقط: طُبع الرمز الجديد في نافذة الخادم.',
+    'Signing in…': 'جارٍ تسجيل الدخول…', 'Please verify your email and sign in.': 'يرجى تأكيد بريدك ثم تسجيل الدخول.',
+    'Too many codes were requested from this connection. Try again in a few minutes.': 'طُلبت رموز كثيرة من هذا الاتصال. حاول مجددًا بعد بضع دقائق.',
+    'Email delivery is not configured. Ask the website owner to set up SMTP before registering.': 'إرسال البريد غير مُعدّ. اطلب من صاحب الموقع إعداد SMTP قبل التسجيل.',
+    'Email verification is enabled, but no email-sending account is configured. Ask the website owner to set up SMTP.': 'تأكيد البريد مفعّل، لكن لا يوجد حساب مُعدّ لإرسال البريد. اطلب من صاحب الموقع إعداد SMTP.',
+    'Delete your account and everything in it? This cannot be undone.': 'حذف حسابك وكل ما فيه؟ لا يمكن التراجع عن ذلك.',
+
+    'Text limit: 65,535 UTF-8 bytes. Invisible characters add length to the output; use short secrets for messaging apps.':
+      'الحد الأقصى للنص 65,535 بايت UTF-8. الأحرف غير المرئية تزيد طول الناتج، فاستخدم رسائل سرية قصيرة لتطبيقات المراسلة.',
+    'Select a carrier first': 'اختر الحامل أولًا', 'Enter visible text first': 'اكتب النص الظاهر أولًا',
+    'Automatic recipient protection': 'حماية تلقائية للمستلم',
+    'To another registered Stego Studio account — no shared password needed.': 'إلى حساب آخر مسجَّل في ستيغو ستوديو، دون الحاجة إلى كلمة مرور مشتركة.',
+    'Receiver\'s registered email': 'البريد المسجَّل للمستلم',
+    'Works with one or several pictures (split or spread) and with text. Send the receiver all the pictures.': 'يعمل مع صورة واحدة أو عدة صور (مقسّمة أو موزّعة) ومع النص. أرسل إلى المستلم كل الصور.',
+    'Manual password protection': 'حماية بكلمة مرور يدوية',
+    'For automatic recipient protection, paste the received text or upload the original image and leave the password blank.':
+      'للحماية التلقائية للمستلم، الصق النص الذي وصلك أو ارفع الصورة الأصلية واترك كلمة المرور فارغة.',
+    'Manual password (leave blank for automatic)': 'كلمة مرور يدوية (اتركها فارغة للوضع التلقائي)',
+    'Paste a text, for example one copied from Hide': 'الصق نصًا، مثلًا نصًا نسخته من الإخفاء',
+    'Enter the receiver’s registered email.': 'أدخل البريد المسجَّل للمستلم.',
+    'Automatic sending supports one image at a time. Turn off Split / extra images.': 'الإرسال التلقائي يدعم صورة واحدة في كل مرة. أوقف التقسيم أو الصور الإضافية.',
+    'Wait for a valid capacity estimate.': 'انتظر حتى يُحسب تقدير صالح للسعة.', 'Secret exceeds the available capacity.': 'الرسالة السرية أكبر من السعة المتاحة.',
+    'Automatic delivery cannot be combined with manual password settings.': 'لا يمكن الجمع بين التسليم التلقائي وإعدادات كلمة المرور اليدوية.',
+    'Automatic delivery currently supports one image or text, not split/spread images.': 'التسليم التلقائي يدعم حاليًا صورة واحدة أو نصًا واحدًا، وليس الصور المقسّمة أو الموزّعة.',
+    'Choose an existing verified receiver email. They must finish registration first.': 'اختر بريد مستلم موجود ومؤكَّد. يجب أن يُكمل تسجيله أولًا.',
+    'Automatic external key limit reached. Use manual password mode.': 'بلغت الحد الأقصى للمفاتيح التلقائية. استخدم كلمة مرور يدوية.',
+    'Receiver inbox is full. Ask them to delete old messages.': 'صندوق المستلم ممتلئ. اطلب منه حذف رسائل قديمة.',
+    'Image is too large for automatic delivery (12 MB). Use password mode or a smaller image.': 'الصورة أكبر من حد التسليم التلقائي (12 ميغابايت). استخدم كلمة مرور أو صورة أصغر.',
+    'Stored automatic key cannot be unlocked. Check server key backup.': 'تعذّر فتح المفتاح التلقائي المحفوظ. تحقّق من النسخة الاحتياطية لمفتاح الخادم.',
+    'Message not found or you are not the receiver.': 'الرسالة غير موجودة أو لست المستلم.', 'Choose text or image.': 'اختر نصًا أو صورة.',
+    'Too many pictures.': 'صور كثيرة جدًا.', 'Choose a picture.': 'اختر صورة.',
+
+    'Capacity unavailable': 'السعة غير متاحة', 'JPEG · WhatsApp-safe': 'JPEG · آمن لواتساب', 'PNG / BMP': 'PNG / BMP',
+    'PNG holds the most. JPEG · WhatsApp-safe holds less but survives WhatsApp and other apps that re-compress photos.':
+      'تتسع PNG لأكبر قدر. أما JPEG · آمن لواتساب فتتسع لأقل، لكن الرسالة تنجو من واتساب والتطبيقات التي تعيد ضغط الصور.',
+    'Nothing to compare.': 'لا يوجد ما يُقارن.', 'Too many comparisons. Try again in a few minutes.': 'مقارنات كثيرة. حاول مجددًا بعد بضع دقائق.',
+    'Cannot compare pixel by pixel: the picture was resized (WhatsApp-safe mode) or turned': 'لا يمكن المقارنة بكسلًا ببكسل: تغيّر حجم الصورة (وضع «آمن لواتساب») أو دُوّرت',
+    'Cannot compare pixel by pixel: the picture was resized (WhatsApp-safe mode) or turned.': 'لا يمكن المقارنة بكسلًا ببكسل: تغيّر حجم الصورة (وضع «آمن لواتساب») أو دُوّرت.',
+    'That picture does not look like a result made from this gallery picture.': 'لا يبدو أن هذه الصورة ناتجة عن صورة المعرض هذه.',
+    'failed': 'فشل',
+
+    // AI pictures (sizes and amounts come from Member 3/imagegen.py)
+    'e.g. a quiet harbour at dawn, soft watercolour': 'مثلًا: ميناء هادئ عند الفجر، بألوان مائية ناعمة',
+    'Small': 'صغيرة', 'Standard': 'عادية', 'Large': 'كبيرة', 'Wide': 'عريضة', 'Square': 'مربعة',
+    'A short note': 'ملاحظة قصيرة', 'A few paragraphs': 'بضع فقرات', 'A long text': 'نص طويل', 'A big document': 'مستند كبير', 'As much as possible': 'أكبر قدر ممكن',
+    'Made on this server, no AI service set up': 'صُنعت على هذا الخادم، دون خدمة ذكاء اصطناعي',
+    'Choose how much you want to hide.': 'اختر مقدار ما تريد إخفاءه.',
+    'You made a lot of pictures in a short time. Try again in a few minutes.': 'أنشأت صورًا كثيرة في وقت قصير. حاول مجددًا بعد بضع دقائق.',
+    'Could not load the picture options': 'تعذّر تحميل خيارات الصورة',
+    'The image service sent something too large.': 'أرسلت خدمة الصور ملفًا كبيرًا جدًا.', 'The image service did not return a picture.': 'لم تُرجع خدمة الصور أي صورة.',
+    'The image service sent a picture that is too large.': 'أرسلت خدمة الصور صورة كبيرة جدًا.', 'The image service did not return a readable picture.': 'لم تُرجع خدمة الصور صورة قابلة للقراءة.',
+    'Holds up to': 'تتسع حتى', 'as PNG, or': 'بصيغة PNG، أو', 'as WhatsApp-safe JPEG (with a password).': 'بصيغة JPEG الآمنة لواتساب (مع كلمة مرور).',
+    'Safe to send as a normal WhatsApp photo or on other chat apps. Small messages only.': 'آمنة للإرسال كصورة عادية على واتساب أو تطبيقات الدردشة الأخرى. للرسائل الصغيرة فقط.',
   };
 
   const N = (s) => s;   // numbers stay as written
@@ -189,18 +253,63 @@
     [/^This message is spread over (\d+) pictures\. Add the others\.$/, (m) => `هذه الرسالة موزّعة على ${m[1]} صور. أضف البقية.`],
     [/^This message is spread over (\d+) pictures\. Add pictures? ([\d, ]+(?: and \d+)?) of (\d+)\.$/, (m) => `هذه الرسالة موزّعة على ${m[1]} صور. أضف ${/and|,/.test(m[2]) ? 'الصور' : 'الصورة'} ${m[2].replace(' and ', ' و')} من ${m[3]}.`],
     [/^✓ (.+)$/, (m) => `✓ ${AR[m[1]] || m[1]}`],
+    [/^(\d[\d,]*) invisible characters$/, (m) => `${m[1]} حرفًا غير مرئي`],
+    [/^Remove "(.+)" from your gallery\?$/, (m) => `إزالة "${m[1]}" من معرضك؟`],
+    [/^(\d[\d,.]*) (bytes|KB)$/, (m) => `${m[1]} ${m[2] === 'KB' ? 'كيلوبايت' : 'بايت'}`],
+    [/^holds up to (\d[\d,.]*) (bytes|KB)$/, (m) => `تتسع حتى ${m[1]} ${m[2] === 'KB' ? 'كيلوبايت' : 'بايت'}`],
+    [/^(.+) \(up to (\d[\d,.]*) (bytes|KB)\)$/, (m) => `${AR[m[1]] || m[1]} (حتى ${m[2]} ${m[3] === 'KB' ? 'كيلوبايت' : 'بايت'})`],
+    [/^PNG ([\d,]+) bytes( · WhatsApp-safe JPEG ([\d,]+) bytes)?$/, (m) => `PNG ${m[1]} بايت` + (m[2] ? ` · JPEG آمن لواتساب ${m[3]} بايت` : '')],
+    [/^(.+) · PNG ([\d,]+) bytes( · WhatsApp-safe JPEG ([\d,]+) bytes)?$/, (m) => `${m[1]} · PNG ${m[2]} بايت` + (m[3] ? ` · JPEG آمن لواتساب ${m[4]} بايت` : '')],
+    [/^AI service: (.+)$/, (m) => `خدمة الذكاء الاصطناعي: ${m[1]}`],
+    [/^The AI is busy\. Try again in about (\d+) seconds\.$/, (m) => `الذكاء الاصطناعي مشغول. حاول مجددًا بعد نحو ${m[1]} ثانية.`],
+    [/^Protected for (.+?)\.$/, (m) => `محمية للمستلم ${m[1]}.`],
+    [/^Protected for (.+?)\. Send the original result normally; they can reveal it while signed in, without a password\.$/,
+      (m) => `محمية للمستلم ${m[1]}. أرسل الناتج الأصلي كالمعتاد؛ يستطيع كشفها وهو مسجّل الدخول دون كلمة مرور.`],
+    [/^Safe to send as a normal WhatsApp photo or on other chat apps\. Small messages only; this picture will be reduced to (\d+)×(\d+) so chat apps do not resize it\.$/,
+      (m) => `آمنة للإرسال كصورة عادية على واتساب أو تطبيقات الدردشة الأخرى. للرسائل الصغيرة فقط؛ ستُصغَّر هذه الصورة إلى ${m[1]}×${m[2]} كي لا تغيّر تطبيقات الدردشة حجمها.`],
+    [/^(PNG|BMP) holds much more, but it must be sent as a file\. WhatsApp turns photos into JPEG and erases the message, so attach it as a Document\.$/,
+      (m) => `تتسع ${m[1]} لأكثر بكثير، لكن يجب إرسالها كملف. واتساب يحوّل الصور إلى JPEG فيمحو الرسالة، لذا أرفقها كمستند.`],
+    [/^A (.+) picture holds about ([\d,]+) bytes, less than “(.+)” needs\. Choose a bigger size\.$/,
+      (m) => `صورة بحجم «${AR[m[1][0].toUpperCase() + m[1].slice(1)] || m[1]}» تتسع لنحو ${m[2]} بايت، أقل مما يحتاجه «${AR[m[3][0].toUpperCase() + m[3].slice(1)] || m[3]}». اختر حجمًا أكبر.`],
+    [/^(.+) On the server, run: pip install -r requirements\.txt$/, (m) => `${m[1]} على الخادم، شغّل: pip install -r requirements.txt`],
   ];
 
   // Never translate what the user typed, a revealed secret, stego text, or names.
   const SKIP = '[data-secret],[data-out-text],[data-r-text],textarea,pre,script,style,[data-me-name],[data-cover-name],' +
-               '[data-part2-name],[data-verify-email],.avatar,[translate="no"],code,kbd,.m4';   // .m4: Member 4's Learn and History text stays English
+               '[data-part2-name],[data-verify-email],.avatar,[translate="no"],code,kbd';
   const ATTRS = ['placeholder', 'title', 'aria-label', 'alt'];
   const original = new WeakMap();          // text node -> English it replaced
+  // Whole paragraphs: normalised English text of an element -> Arabic HTML for its inside. Used for
+  // long text with <b>, <a> etc. inside, which reads wrongly if each piece is translated alone.
+  const BLOCKS = Object.create(null);
+  const M3_BLOCKS = {
+    'PNG, JPEG or BMP. WhatsApp photos work if they were hidden as WhatsApp-safe.Split or spread message? Choose all its pictures.':
+      'PNG أو JPEG أو BMP. تعمل صور واتساب إذا أُخفيت الرسالة بوضع «آمن لواتساب».<br>رسالة مقسّمة أو موزّعة؟ اختر كل صورها.',
+    'Download or copy the result and send it normally. The receiver signs in, uploads or pastes it, and leaves the password blank. No key is shared with the carrier.Both users must use the same Stego Studio server. Send "JPEG · WhatsApp-safe" pictures as normal photos; send PNG or BMP only as a file (in WhatsApp, attach it as a Document).':
+      'نزّل الناتج أو انسخه وأرسله كالمعتاد. يسجّل المستلم دخوله ويرفعه أو يلصقه ويترك كلمة المرور فارغة. لا يُرفق أي مفتاح مع الحامل.<br>يجب أن يستخدم الطرفان خادم ستيغو ستوديو نفسه. أرسل صور «JPEG · آمن لواتساب» كصور عادية، وأرسل PNG أو BMP كملف فقط (في واتساب أرفقها كمستند).',
+    'Upload the original picture or paste the text in Reveal. Leave the password blank for automatic recipient protection or enter the manual password.':
+      'ارفع الصورة الأصلية أو الصق النص في <em>كشف</em>. اترك كلمة المرور فارغة للحماية التلقائية للمستلم، أو أدخل كلمة المرور اليدوية.',
+    'Manual Hide/Reveal: no message or password is saved. Automatic delivery: the server stores a carrier fingerprint and a protected per-message secret for the receiver; the picture or text itself is never stored. These records last until either account is deleted. This mode trusts the website server and is not end-to-end encryption.':
+      '<b>الإخفاء والكشف اليدوي:</b> لا تُحفظ أي رسالة أو كلمة مرور. <b>التسليم التلقائي:</b> يحفظ الخادم بصمة للحامل وسرًّا محميًا خاصًا بكل رسالة للمستلم؛ أما الصورة أو النص نفسه فلا يُحفظ أبدًا. تبقى هذه السجلات حتى يُحذف أحد الحسابين. هذا الوضع يثق بخادم الموقع وليس تشفيرًا من طرف إلى طرف.',
+    'PNG / BMP · colour values change by ±1 in busy areas only; matrix embedding alters at most 1 value in 7.':
+      '<b>PNG / BMP</b> · تتغيّر قيم الألوان بمقدار ±1 في المناطق المزدحمة فقط؛ والتضمين المصفوفي يغيّر قيمة واحدة على الأكثر من كل 7.',
+    'JPEG · WhatsApp-safe · quantization index modulation on the picture\'s DCT coefficients, with error correction. Survives chat apps that re-compress photos; the picture is reduced to at most 1024 px so they do not resize it.':
+      '<b>JPEG · آمن لواتساب</b> · تعديل مؤشر التكميم (QIM) على معاملات DCT للصورة، مع تصحيح للأخطاء. تنجو الرسالة من تطبيقات الدردشة التي تعيد ضغط الصور؛ وتُصغَّر الصورة إلى 1024 بكسل على الأكثر كي لا تغيّر تلك التطبيقات حجمها.',
+    'Text · zero-width Unicode characters after the first word: 2 bits each, or 1 bit each in Arabic text.':
+      '<b>نص</b> · أحرف Unicode عديمة العرض بعد الكلمة الأولى: بتّان لكل حرف، أو بت واحد لكل حرف في النص العربي.',
+    'Lock · AES-256-GCM; the key comes from your password through scrypt.':
+      '<b>القفل</b> · AES-256-GCM؛ ويُشتق المفتاح من كلمة مرورك عبر scrypt.',
+  };
+  const INLINE = new Set(['B', 'STRONG', 'I', 'EM', 'A', 'SPAN', 'BR', 'SUB', 'SUP', 'SMALL', 'MARK', 'U', 'ABBR', 'CODE', 'KBD', 'Q', 'S', 'DFN', 'TIME', 'WBR']);
+  for (const k in M3_BLOCKS) BLOCKS[k.replace(/\s+/g, ' ').trim()] = M3_BLOCKS[k];
+  const swapped = new Set();                // elements whose inside was replaced by a BLOCKS entry
+  const norm = (s) => s.replace(/\s+/g, ' ').trim();
   let lang = 'en';
   try { lang = localStorage.getItem('lang') === 'ar' ? 'ar' : 'en'; } catch (e) { /* private mode */ }
+  try { const q = new URLSearchParams(location.search).get('lang'); if (q === 'ar' || q === 'en') lang = q; } catch (e) { /* old browser */ }
 
   function translate(s) {
-    const k = s.trim();
+    const k = norm(s);                   // text written over several lines in a template matches too
     if (!k || !/[A-Za-z]/.test(k)) return null;
     if (Object.prototype.hasOwnProperty.call(AR, k)) return AR[k];
     for (const [re, fn] of PATTERNS) { const m = k.match(re); if (m) return fn(m); }
@@ -215,8 +324,29 @@
     if (nv === v) return;
     original.set(n, v); n.nodeValue = nv;
   }
+  function onlyInline(el) {
+    for (const c of el.children) if (!INLINE.has(c.tagName) || !onlyInline(c)) return false;
+    return true;
+  }
+  // The element's text as it was in English, even if some of its words were already swapped one by one.
+  function englishText(el) {
+    let s = '';
+    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let n = w.nextNode(); n; n = w.nextNode()) s += original.has(n) ? original.get(n) : n.nodeValue;
+    return s;
+  }
+  function doBlock(el) {
+    if (swapped.has(el) && el.innerHTML === el.__arHtml) return;   // already Arabic (the app may since have redrawn it)
+    if (el.textContent.length > 4000) return;                       // whole sections are never one entry
+    const ar = BLOCKS[norm(englishText(el))];
+    if (ar == null || !onlyInline(el)) return;
+    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);   // undo single-word swaps, so English comes back whole
+    for (let n = w.nextNode(); n; n = w.nextNode()) if (original.has(n)) { n.nodeValue = original.get(n); original.delete(n); }
+    el.__enHtml = el.innerHTML; el.innerHTML = ar; el.__arHtml = el.innerHTML; swapped.add(el);
+  }
   function doEl(el) {
     if (el.closest(SKIP) && !el.matches('textarea,[data-r-text]')) return;   // a textarea's placeholder is fine
+    doBlock(el);
     for (const at of ATTRS) {
       const v = el.getAttribute(at);
       if (!v) continue;
@@ -235,6 +365,8 @@
     for (let n = w.nextNode(); n; n = w.nextNode()) n.nodeType === 3 ? doText(n) : doEl(n);
   }
   function restore() {
+    for (const el of swapped) if (el.__enHtml != null && el.innerHTML === el.__arHtml) el.innerHTML = el.__enHtml;
+    swapped.clear();
     const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
     for (let n = w.nextNode(); n; n = w.nextNode()) {
       if (n.nodeType === 3) { if (original.has(n)) { n.nodeValue = original.get(n); original.delete(n); } }
@@ -245,9 +377,9 @@
   const observer = new MutationObserver((muts) => {
     if (lang !== 'ar') return;
     for (const m of muts) {
-      if (m.type === 'characterData') doText(m.target);
+      if (m.type === 'characterData') { if (m.target.parentElement) doEl(m.target.parentElement); if (m.target.isConnected) doText(m.target); }
       else if (m.type === 'attributes') doEl(m.target);
-      else m.addedNodes.forEach(apply);
+      else { if (m.target.nodeType === 1) doEl(m.target); m.addedNodes.forEach(n => n.isConnected && apply(n)); }
     }
   });
 
@@ -260,6 +392,7 @@
     try { localStorage.setItem('lang', lang); } catch (e) { /* private mode */ }
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    document.querySelectorAll('.m4[dir], .m5[dir]').forEach(el => { el.dir = document.documentElement.dir; });
     if (lang === 'ar') apply(document.body); else restore();
     paintSwitches();
     document.dispatchEvent(new CustomEvent('langchange', { detail: lang }));
@@ -274,5 +407,15 @@
 
   observer.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRS });
   setLang(lang);
-  window.i18n = { setLang, get lang() { return lang; }, t: (s) => (lang === 'ar' ? translate(s) ?? s : s) };
+  /* More translations, kept by each member in their own folder (Member 4/static/member4-ar.js, ...):
+       i18n.add({ 'English text': 'نص عربي' },                       // whole text of a text node or label
+                { 'Whole paragraph, with bold words.': '<b>...</b>' },  // BLOCKS: whole inside of an element
+                [[/^Part (\d+) of (\d+)$/, (m) => `...`]]);          // PATTERNS for text with numbers */
+  function add(words, blocks, patterns) {
+    Object.assign(AR, words || {});
+    for (const k in (blocks || {})) BLOCKS[norm(k)] = blocks[k];
+    if (patterns) PATTERNS.push(...patterns);
+    if (lang === 'ar') apply(document.body);
+  }
+  window.i18n = { setLang, add, get lang() { return lang; }, t: (s) => (lang === 'ar' ? translate(s) ?? s : s) };
 })();

@@ -108,6 +108,11 @@ python -m unittest discover -s tests -v      # 88 tests; 3 of them need:  pip in
 
 The 3 `aiosmtpd` tests talk to a real local SMTP server (login with the App Password, STARTTLS-style conversation, full sign-up). `test_email_verification.py` (25) covers the mandatory code flow with a fake Gmail server: codes sent and hashed, 10-minute expiry, 5 tries, resend gap, per-address limit, unverified users refused everywhere, the password kept out of the source code, and the `mail.env` parsing. `test_gallery_names_generator.py` (35) covers neutral file names, the protected gallery, the Changes map and the generator.
 
+## Update (December 1, 2026): inbox removed, full Arabic
+
+- **Inbox removed from the website.** The Reveal-page Inbox and the "save a copy in the receiver's inbox" switch are gone; automatic mode always works by sending the result yourself (the receiver uploads it to Reveal while signed in). The `/api/auto/inbox` routes below are kept only for old records and the tests. The sections below describe the earlier inbox design.
+- **Arabic everywhere.** `static/i18n.js` now also translates whole paragraphs (`BLOCKS`) and loads each member's own translations: `Member 4/static/member4-ar.js`, `Member 4/static/member4-ask-ar.js`, `Member 5/static/member5-ar.js` (see `i18n.add()`). Open any page with `?lang=ar` to check it.
+
 ## NEW: automatic symmetric-key delivery (KDC-inspired demo)
 
 This is a **small custom trusted-server key manager**, not an implementation of Kerberos.

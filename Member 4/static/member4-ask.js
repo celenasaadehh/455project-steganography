@@ -191,7 +191,7 @@
       a: 'In automatic mode, the sender can also put a copy of the stego picture or text in the receiver\'s Inbox on the Reveal page. Each message starts with "From:" and the sender\'s account. Without that option, only the encrypted key is stored.',
       part: 'lock', rel: ['auto', 'autotrust'] },
     { id: 'autolimits', cat: 'Password', q: 'What are the limits of automatic mode?', k: 'automatic limits limitations split spread same server one',
-      a: 'Both people must use the same Stego Studio server; it works for one picture or one text (no split or spread yet); and the server is trusted with the keys. Like any lock, it hides what the secret says, not that a secret exists.',
+      a: 'Both people must use the same Stego Studio server; the receiver needs every picture of a split or spread secret; and the server is trusted with the keys. Like any lock, it hides what the secret says, not that a secret exists.',
       part: 'lock', rel: ['auto', 'autotrust'] },
 
     /* ---------------------------------------------------------------- extra options */
@@ -234,7 +234,7 @@
       a: 'Your name, password and profile picture, dark mode, accent colour, the language (English or Arabic), and deleting your account.',
       part: 'basics', rel: ['arabicui', 'account'] },
     { id: 'arabicui', cat: 'The website', q: 'Is the website available in Arabic?', k: 'arabic website translate translation right left rtl switch',
-      a: 'Yes. In Settings you can switch the website to Arabic (right-to-left). The Learn, History and Testing tabs stay in English. Text hiding itself also works with Arabic sentences.',
+      a: 'Yes. In Settings you can switch the whole website to Arabic (right-to-left), including Learn, History and Testing. Text hiding itself also works with Arabic sentences.',
       part: 'text', rel: ['arabic', 'settings'] },
     { id: 'account', cat: 'The website', q: 'Do I need an account?', k: 'account sign up login register verification code',
       a: 'Yes, you sign up with an e-mail and a password. Once the server is set up to send e-mails, new accounts get a 6-digit code to prove the e-mail is theirs. Wrong sign-in passwords are limited like wrong Reveal passwords.',

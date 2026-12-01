@@ -181,7 +181,7 @@ input.code { text-align: center; font-size: 26px; font-weight: 600; letter-spaci
 
 /* ---------- hide / reveal ---------- */
 /* Hide: form and result side by side when there is room, stacked otherwise; always centred */
-.studio { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 20px; padding: 24px 24px 40px; align-items: stretch; max-width: 1180px; margin: 0 auto; }
+.studio { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 20px; padding: 24px 24px 40px; align-items: stretch; max-width: 1360px; margin: 0 auto; }
 .studio.single { grid-template-columns: minmax(0, 900px); justify-content: center; align-items: start; }
 /* Reveal: a roomier card, a tall but narrower upload box, bigger password row */
 .studio.single .studio-form { padding: 32px 36px; gap: 20px; }
@@ -196,7 +196,11 @@ input.code { text-align: center; font-size: 26px; font-weight: 600; letter-spaci
 .studio-form { gap: 12px; }
 .studio-form .segmented { justify-self: start; }
 .card.studio-out { display: flex; flex-direction: column; min-height: 460px; }
-.out-empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 16px; padding: 24px 12px; animation: fade .3s ease; }
+.out-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 16px; padding: 24px 12px; animation: fade .3s ease;
+  /* The card stretches to the height of the long Hide form. Make the greeting box as tall as the part of the card
+     you can see (screen minus the 64px top bar, 24px page padding, 20px card padding and a little air), so the
+     greeting sits in the middle of the screen, and keep it there while scrolling. */
+  position: sticky; top: 24px; min-height: max(360px, calc(100vh - 140px)); }
 .out-empty .illus { width: min(190px, 60%); height: auto; stroke: none; }
 .out-empty h2 { font-size: 28px; }
 .out-empty .tip-line { font-size: 15px; }
@@ -206,13 +210,14 @@ input.code { text-align: center; font-size: 26px; font-weight: 600; letter-spaci
 @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .drop {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 200px; cursor: pointer;
+  padding: 24px; text-align: center;
   border: 2px dashed var(--blue-line); border-radius: var(--radius); background: var(--blue-soft); color: var(--blue); font-weight: 600; font-size: 14px; transition: border-color .15s;
 }
 .drop svg { width: 28px; height: 28px; stroke-width: 2.2; }
 .drop:hover, .drop.over { border-color: var(--blue); }
-.drop.big { min-height: 280px; font-size: 16px; }
+.drop.big { min-height: 340px; font-size: 16px; }
 .drop.big svg { width: 40px; height: 40px; }
-.drop small { color: var(--muted); font-weight: 500; font-size: 13px; }
+.drop small { color: var(--muted); font-weight: 500; font-size: 13px; line-height: 1.6; max-width: 420px; }
 .cover-preview { background: var(--bg); display: grid; place-items: center; min-height: 120px; }
 .cover-preview img { display: block; width: 100%; max-height: 320px; object-fit: contain; }
 .carrier-box textarea.paste { border: 0; border-radius: 0; box-shadow: none; min-height: 120px; }
@@ -233,7 +238,6 @@ input.code { text-align: center; font-size: 26px; font-weight: 600; letter-spaci
 .gtile { position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; padding: 0; cursor: pointer; text-align: left; transition: transform .15s, box-shadow .15s; }
 .gtile:hover, .gtile:focus-visible { transform: translateY(-2px); box-shadow: var(--shadow); outline: none; }
 .gtile img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
-.gcapacity { display: block; padding: 0 12px 10px; font-size: 11px; color: var(--muted); }
 .gname { display: block; padding: 10px 12px; font-size: 13.5px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .gdel {
   position: absolute; top: 8px; right: 8px; width: 30px; height: 30px; border: 0; border-radius: 50%; background: rgba(15,27,51,.6); color: #fff;
@@ -242,7 +246,7 @@ input.code { text-align: center; font-size: 26px; font-weight: 600; letter-spaci
 .gdel svg { width: 16px; height: 16px; stroke-width: 2.4; }
 .gtile:hover .gdel, .gdel:focus-visible { opacity: 1; }
 .gdel:hover { background: var(--err); }
-.gadd { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; aspect-ratio: 4 / 3.55; border: 2px dashed var(--blue-line); background: var(--blue-soft); color: var(--blue); font-weight: 600; font-size: 14px; }
+.gadd { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 190px; border: 2px dashed var(--blue-line); background: var(--blue-soft); color: var(--blue); font-weight: 600; font-size: 14px; }
 .gadd:hover { border-color: var(--blue); }
 .gadd svg { width: 28px; height: 28px; stroke-width: 2.2; }
 .gadd.busy { opacity: .6; pointer-events: none; }
@@ -329,6 +333,7 @@ input.code { text-align: center; font-size: 26px; font-weight: 600; letter-spaci
 /* ---------- responsive ---------- */
 @media (max-width: 900px) {
   .card.studio-out { min-height: 0; }
+  .out-empty { position: static; min-height: 0; }   /* the panel sits under the form here: no screen-tall box */
   .studio.single .studio-form { padding: 20px; }
   .studio.single .drop { min-height: 240px; }
   .drop.big { min-height: 220px; }
@@ -672,16 +677,12 @@ input:-webkit-autofill:focus { -webkit-box-shadow: 0 0 0 1000px var(--panel) ins
 input:-webkit-autofill::first-line { font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 15px; }
 :root[lang="ar"] input:-webkit-autofill::first-line { font-family: "IBM Plex Sans Arabic", Inter, system-ui, sans-serif; }
 
-/* Local demo: automatic symmetric-key delivery / inbox. */
-.auto-delivery, .auto-inbox { border:1px solid var(--line); border-radius:12px; background:var(--panel); padding:14px; margin:10px 0; }
+/* Automatic recipient protection. */
+.auto-delivery { border:1px solid var(--line); border-radius:12px; background:var(--panel); padding:14px; margin:10px 0; }
 .auto-delivery [data-auto-fields] { margin:10px 0 0; }
 .auto-delivery label:not(.switch) { display:block; }
 .auto-delivery input[type=email] { width:100%; margin:7px 0; padding:12px; border:1px solid var(--line); border-radius:9px; background:var(--panel); color:var(--ink); }
-.auto-delivery small, .auto-inbox p, .auto-inbox small, .auto-notice { display:block; color:var(--muted); font-size:12px; line-height:1.6; }
-.auto-inbox strong { display:block; font-size:14px; margin-bottom:6px; }
-.auto-inbox-row { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
-.auto-inbox-row select { flex:1 1 250px; min-width:0; max-width:100%; padding:9px; border:1px solid var(--line); border-radius:8px; color:var(--ink); background:var(--panel); }
-.auto-inbox-row .btn { padding:9px 12px; }
+.auto-delivery small, .auto-notice { display:block; color:var(--muted); font-size:12px; line-height:1.6; }
 .auto-notice { margin-top:10px; font-weight:600; }
 
 /* Clear manual-vs-automatic encryption controls; avoids switch label CSS overlap. */
@@ -701,6 +702,7 @@ input:-webkit-autofill::first-line { font-family: Inter, system-ui, -apple-syste
 
 .format-hint { margin: 6px 0 0; font-size: 12.5px; line-height: 1.45; color: var(--muted); }
 .format-hint.warn { color: var(--warn, #ad6a26); }
+.format-hint:empty { display: none; }
 .drop-types { display: block; margin-top: 2px; }
 
 /* ---------- gallery pictures cannot be dragged out, long-pressed or saved from the page ---------- */

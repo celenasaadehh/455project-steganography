@@ -137,7 +137,6 @@
     renderMe();
     resetHide(); resetReveal();
     showView('hide');
-    loadAutoInbox();
   }
 
   function renderMe() {
@@ -162,7 +161,6 @@
     if (name === 'hide' && !state.gallery) fetchGallery();
     if (name === 'gallery') loadGallery();
     if (name === 'settings') refreshAbout();
-    if (name === 'reveal') loadAutoInbox();
     requestAnimationFrame(moveNavMarker);
   }
 
@@ -305,7 +303,6 @@
       t.dataset.id = g.id;
       $('img', t).src = g.thumb_url; $('img', t).alt = g.name;
       $('.gname', t).textContent = g.name;
-      $('.gcapacity', t).textContent = galleryCapacityLabel(g);
       t.title = 'Hide in this picture';
       const pick = () => { showView('hide'); setHideCarrier('image'); selectCover({ gallery: g.id }); };
       t.addEventListener('click', (e) => { if (!e.target.closest('.gdel')) pick(); });
@@ -629,9 +626,7 @@
     el.classList.toggle('warn', fmt !== 'JPEG');
     if (hide.carrier !== 'image') { el.textContent = ''; return; }
     if (fmt === 'JPEG') {
-      const c = hide.cap;
-      el.textContent = 'Safe to send as a normal WhatsApp photo or on other chat apps. Small messages only' +
-        (c && c.resized ? `; this picture will be reduced to ${c.width}×${c.height} so chat apps do not resize it.` : '.');
+      el.textContent = '';      // WhatsApp-safe needs no warning; the option's name already says it
     } else {
       el.textContent = `${fmt} holds much more, but it must be sent as a file. WhatsApp turns photos into JPEG and erases the message, so attach it as a Document.`;
     }
@@ -920,7 +915,6 @@
     if (hide.carrier === 'text' && !form.cover.value.trim()) { form.cover.focus(); return status(form, 'Write the visible text.'); }
     if (!form.message.value.trim()) { form.message.focus(); return status(form, 'Write the secret message.'); }
     if (autoMode() && !form.recipient.value.trim()) { form.recipient.focus(); return status(form, 'Enter the receiver’s registered email.'); }
-    if (autoMode() && hide.carrier === 'image' && (form.split.checked || hide.more.length)) return status(form, 'Automatic sending supports one image at a time. Turn off Split / extra images.');
     if (!autoMode() && locked() && !form.password.value) { form.password.focus(); return status(form, 'Enter a password.'); }
     if (!autoMode() && locked() && form.password.value.length < 6) { form.password.focus(); return status(form, 'Use a password of at least 6 characters.'); }
     if (hide.carrier === 'text' && bytes(form.message.value) > TEXT_MAX) { form.message.focus(); return status(form, 'The secret message is too long for text mode.'); }
@@ -934,7 +928,7 @@
     fd.append('message', form.message.value);
     fd.append('carrier', hide.carrier);
     fd.append('lock', locked() ? '1' : '0');
-    if (autoMode()) { fd.append('automatic', '1'); fd.append('recipient', form.recipient.value.trim()); if (!form.inbox_copy.checked) fd.append('external_only', '1'); }
+    if (autoMode()) { fd.append('automatic', '1'); fd.append('recipient', form.recipient.value.trim()); fd.append('external_only', '1'); }
     else if (locked()) fd.append('password', form.password.value);
     if (hide.carrier === 'image') {
       fd.append('format', form.format.value);
@@ -971,7 +965,7 @@
       const stats = { psnr: h('X-Stego-Psnr') == null ? null : h('X-Stego-Psnr') === 'inf' ? Infinity : Number(h('X-Stego-Psnr')),
                       changed: h('X-Stego-Changed') == null ? null : Number(h('X-Stego-Changed')), used, cap };
       showResult({ carrier: 'image', parts: [{ blob, name, stats, coverUrl, coverId: hide.file ? null : builtin(hide.gallery) }], format: fd.get('format') });
-      if (h('X-Stego-Auto-Id')) autoSent(h('X-Stego-Recipient'), fd.get('external_only') !== '1');
+      if (h('X-Stego-Auto-Id')) autoSent(h('X-Stego-Recipient'));
       return toast('Done');
     }
     const data = await readJson(res);
@@ -988,16 +982,17 @@
         stats: { psnr: p.psnr, changed: p.changed, used: p.used, cap: p.capacity },
       })));
       showResult({ carrier: 'image', parts, mode: data.split ? 'split' : 'spread', format: fd.get('format') });
+      if (data.auto_message_id) autoSent(data.auto_recipient);
       return toast('Done');
     }
     showResult({ carrier: 'text', text: data.text, cover: fd.get('cover') });
-    if (data.auto_message_id) autoSent(data.auto_recipient, fd.get('external_only') !== '1');
+    if (data.auto_message_id) autoSent(data.auto_recipient);
     toast('Done');
   });
 
-  function autoSent(recipient, inboxCopy) {
+  function autoSent(recipient) {
     const note = $('[data-auto-delivered]');
-    note.textContent = `Protected for ${recipient}. Send the original result normally; they can reveal it while signed in, without a password.${inboxCopy ? ' Inbox copy saved.' : ' No inbox copy saved.'}`;
+    note.textContent = `Protected for ${recipient}. Send the original result normally; they can reveal it while signed in, without a password.`;
     note.hidden = false;
     status(form, `Protected for ${recipient}.`, 'ok');
   }
@@ -1007,63 +1002,6 @@
   const rev = { carrier: 'image', file: null, url: null, more: [], autoId: null };
 
   const setRevealCarrier = carrierSwitch(rform, (c) => { rev.carrier = c; rev.autoId = null; rform.password.disabled = false; clearSecret(); });
-  const inboxSelect = $('[data-inbox-select]');
-  async function loadAutoInbox() {
-    if (!state.me) return;
-    const result = await api('/api/auto/inbox');
-    if (!result.ok) return;
-    const selected = inboxSelect.value;
-    inboxSelect.replaceChildren(new Option(result.messages.length ? 'Choose a received message…' : 'No messages yet', ''));
-    result.messages.forEach(m => {
-      const label = `From: ${m.sender} (${m.sender_email}) · ${m.carrier} · ${m.created} · ${m.id.slice(0, 8)}`;
-      inboxSelect.add(new Option(label, m.id));
-    });
-    if (result.messages.some(m => m.id === selected)) inboxSelect.value = selected;
-    $('[data-inbox-status]').textContent = result.messages.length ? `${result.messages.length} incoming message(s)` : 'Messages sent to your account will appear here.';
-  }
-  $('[data-inbox-refresh]').addEventListener('click', loadAutoInbox);
-  inboxSelect.addEventListener('change', manualRevealInput);
-  $('[data-inbox-load]').addEventListener('click', async () => {
-    const mid = inboxSelect.value;
-    if (!mid) return toast('Choose an inbox message.');
-    const response = await fetch(`/api/auto/${encodeURIComponent(mid)}`);
-    if (!response.ok) { const err = await readJson(response); return toast(err.error || 'Cannot open message.'); }
-    const mime = response.headers.get('Content-Type') || '';
-    if (mime.includes('application/json')) {
-      const item = await response.json();
-      setRevealCarrier('text');
-      rform.text.value = item.text;
-    } else {
-      const blob = await response.blob();
-      setRevealCarrier('image');
-      const ext = mime.includes('jpeg') ? 'jpg' : mime.includes('bmp') ? 'bmp' : 'png';
-      setRevealFile(new File([blob], `inbox-${mid.slice(0, 8)}.${ext}`, { type: mime }));
-    }
-    rev.autoId = mid;
-    rform.password.value = '';
-    rform.password.disabled = true;
-    $('[data-inbox-status]').textContent = 'Automatic message loaded. Click Reveal — no password required.';
-    clearSecret();
-  });
-  $('[data-inbox-delete]').addEventListener('click', async () => {
-    const mid = inboxSelect.value;
-    if (!mid) return toast('Choose an inbox message.');
-    if (!confirm('Delete this automatic message from your inbox? It cannot be recovered.')) return;
-    const result = await api(`/api/auto/${encodeURIComponent(mid)}`, { method: 'DELETE' });
-    if (!result.ok) return toast(result.error || 'Delete failed');
-    rev.autoId = null;
-    rform.password.disabled = false;
-    await loadAutoInbox();
-    toast('Inbox message deleted');
-  });
-  function manualRevealInput() {
-    if (rev.autoId) {
-      rev.autoId = null;
-      rform.password.disabled = false;
-      $('[data-inbox-status]').textContent = 'Carrier selected — leave blank for automatic protection, or enter the manual password.';
-    }
-  }
-
   function clearSecret() {
     decryptRun++; $('[data-secret]').hidden = true; $('[data-secret-note]').hidden = true; status(rform, '');
   }
@@ -1086,7 +1024,6 @@
   }
 
   function setRevealFile(file) {
-    manualRevealInput();
     if (rev.url) URL.revokeObjectURL(rev.url);
     rev.file = file; rev.url = file ? URL.createObjectURL(file) : null;
     clearSecret();
@@ -1103,7 +1040,6 @@
     renderRevealMore();
   }
   function addRevealMore(files) {
-    manualRevealInput();
     files.forEach(f => rev.more.push({ file: f, url: URL.createObjectURL(f) }));
     if (files.length) status(rform, '');
     renderRevealMore();
@@ -1119,7 +1055,7 @@
     setRevealFile(files[0]);
     if (files.length > 1) addRevealMore(files.slice(1));
   }
-  rform.image.addEventListener('change', () => { manualRevealInput(); takeFiles([...rform.image.files]); rform.image.value = ''; });
+  rform.image.addEventListener('change', () => { takeFiles([...rform.image.files]); rform.image.value = ''; });
   rform.image2.addEventListener('change', () => { addRevealMore([...rform.image2.files]); rform.image2.value = ''; });
   $('[data-r-change]').addEventListener('click', () => rform.image.click());
   const drop = $('[data-drop]'), drop2 = $('[data-drop2]');
@@ -1140,7 +1076,7 @@
     $('[data-note="in-text"]').textContent = hiddenNote(renderHidden(rText, text), text);
   });
   rText.addEventListener('click', hiddenViewOff);
-  rform.text.addEventListener('input', () => { manualRevealInput(); clearSecret(); });
+  rform.text.addEventListener('input', () => clearSecret());
 
   function resetReveal() {
     rev.autoId = null;

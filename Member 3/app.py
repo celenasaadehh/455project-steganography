@@ -907,7 +907,10 @@ def generate_image():
     if attempts.wait({key: GENERATE_LIMIT}):
         return fail("You made a lot of pictures in a short time. Try again in a few minutes.", "slow_down", 429)
     attempts.fail(key)
-    made = imagegen.generate(request.form.get("prompt", ""), size[2], size[3])
+    try:
+        made = imagegen.generate(request.form.get("prompt", ""), size[2], size[3])
+    except imagegen.Busy as exc:
+        return fail(str(exc), "ai_busy", 429)
     resp = send_file(io.BytesIO(made.png), mimetype="image/png")
     resp.headers["Cache-Control"] = "no-store"
     resp.headers["X-Image-Engine"] = made.engine
@@ -1065,8 +1068,6 @@ def hide_secret():
     if automatic:
         if request.form.get("lock", "1") == "0" or _password():
             return fail("Automatic delivery cannot be combined with manual password settings.")
-        if request.form.get("split") == "1" or request.form.get("more_count", "0") not in ("0", ""):
-            return fail("Automatic delivery currently supports one image or text, not split/spread images.")
         recipient = _user_by_handle(request.form.get("recipient"))
         if not email_verified(recipient):
             return fail("Choose an existing verified receiver email. They must finish registration first.")
@@ -1109,9 +1110,15 @@ def hide_secret():
         names = _file_names([stem, _cover_stem("2")], ext)
         shares = extras.split_secret(message.encode("utf-8"))
         results = [img.embed(c, share, password=password, output_format=fmt, max_side=_side(fmt)) for c, share in zip((cover, cover2), shares)]
+        mid = None
+        if automatic:
+            mid, error = _protect_parts(recipient, password, [{"bytes": r.image, "name": n, "mime": MIMES[ext]} for n, r in zip(names, results)])
+            if error:
+                return fail(error)
         return jsonify(ok=True, split=True,
                        parts=[_part(name, c, r, ext, i)
-                              for i, (name, c, r) in enumerate(zip(names, (cover, cover2), results))])
+                              for i, (name, c, r) in enumerate(zip(names, (cover, cover2), results))],
+                       auto_message_id=mid, auto_recipient=recipient["handle"] if automatic else None)
 
     more = _extra_covers()
     if more is None:
@@ -1126,9 +1133,15 @@ def hide_secret():
                 return fail("Still too long. Add another picture.")
             names = _file_names([covers[i][1] for i, _ in pieces], ext)
             made = [(covers[i], img.embed(covers[i][0], piece, password=password, output_format=fmt, max_side=_side(fmt))) for i, piece in pieces]
+            mid = None
+            if automatic:
+                mid, error = _protect_parts(recipient, password, [{"bytes": r.image, "name": n, "mime": MIMES[ext]} for n, (_, r) in zip(names, made)])
+                if error:
+                    return fail(error)
             return jsonify(ok=True, chain=True,
                            parts=[_part(name, covers[i][0], r, ext, i)
-                                  for name, ((i, _), (_, r)) in zip(names, zip(pieces, made))])
+                                  for name, ((i, _), (_, r)) in zip(names, zip(pieces, made))],
+                           auto_message_id=mid, auto_recipient=recipient["handle"] if automatic else None)
 
     result = img.embed(cover, message, password=password, output_format=fmt, max_side=_side(fmt))
     mid = None
@@ -1151,6 +1164,18 @@ def hide_secret():
         resp.headers["X-Stego-Auto-Id"] = mid
         resp.headers["X-Stego-Recipient"] = recipient["handle"]
     return resp
+
+
+def _protect_parts(recipient, password, parts) -> tuple[str | None, str | None]:
+    """Automatic mode with several pictures: each picture gets its own fingerprint, all with the same secret,
+    so the receiver can start from any of them. Returns (id of the first record, error)."""
+    first = None
+    for part in parts:
+        mid, error = _save_automatic(recipient, "image", password, part["bytes"], part["name"], part["mime"], True)
+        if error:
+            return None, error
+        first = first or mid
+    return first, None
 
 
 def _image_format(data: bytes) -> str | None:
@@ -1192,11 +1217,13 @@ def reveal_secret():
     others = [] if carrier == "text" else [b for b in [_upload("image2")] + [f.read() for f in request.files.getlist("more") if f.filename] if b]
     if len(others) >= extras.MAX_PICTURES:
         return fail("Too many pictures.")
-    if not auto_id and password is None and supplied and not others:
-        payload = supplied.encode("utf-8") if carrier == "text" else supplied
-        auto_row = _find_automatic(carrier, payload)
-        if auto_row:
-            password = _auto_password(auto_row)
+    if not auto_id and password is None and supplied:
+        # Automatic protection: any one picture of a split/spread message unlocks the secret for all of them.
+        for picture in [supplied.encode("utf-8") if carrier == "text" else supplied] + others:
+            auto_row = _find_automatic(carrier, picture)
+            if auto_row:
+                password = _auto_password(auto_row)
+                break
     if auto_id:
         auto_row = _own_auto(auto_id)
         if not auto_row:

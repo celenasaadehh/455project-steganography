@@ -136,6 +136,58 @@ class AutomaticDeliveryTests(unittest.TestCase):
         self.assertEqual(allowed.status_code, 200, allowed.json)
         self.assertEqual(allowed.json['message'], 'External image secret')
 
+    @staticmethod
+    def _png(size, colour):
+        b = io.BytesIO(); Image.new('RGB', size, colour).save(b, format='PNG'); b.seek(0)
+        return b
+
+    @staticmethod
+    def _parts(res):
+        import base64
+        return [base64.b64decode(p['data'].split(',', 1)[1]) for p in res.json['parts']]
+
+    def _reveal(self, client, pictures):
+        """Upload the pictures in the given order (first as 'image', the rest as 'more'), no password."""
+        data = {'carrier': 'image', 'image': (io.BytesIO(pictures[0]), 'a.png')}
+        if len(pictures) > 1:
+            data['more'] = [(io.BytesIO(p), f'p{i}.png') for i, p in enumerate(pictures[1:])]
+        return client.post('/api/reveal', data=data)
+
+    def test_split_message_with_automatic_protection(self):
+        res = self.alice.post('/api/hide', data={
+            'carrier': 'image', 'automatic': '1', 'external_only': '1', 'lock': '1',
+            'recipient': 'bob.auto-test@example.com', 'message': 'Two halves, no password', 'format': 'PNG',
+            'split': '1', 'image': (self._png((300, 300), (124, 144, 164)), 'one.png'),
+            'image2': (self._png((300, 300), (90, 120, 60)), 'two.png')})
+        self.assertEqual(res.status_code, 200, res.json)
+        self.assertTrue(res.json['split'] and res.json['auto_message_id'])
+        self.assertEqual(res.json['auto_recipient'], 'bob.auto-test@example.com')
+        one, two = self._parts(res)
+        for order in ([one, two], [two, one]):          # any order, starting from either half
+            revealed = self._reveal(self.bob, order)
+            self.assertEqual(revealed.status_code, 200, revealed.json)
+            self.assertEqual(revealed.json['message'], 'Two halves, no password')
+        self.assertNotEqual(self._reveal(self.eve, [one, two]).status_code, 200)
+        self.assertNotEqual(self._reveal(self.alice, [one, two]).status_code, 200)
+
+    def test_spread_message_with_automatic_protection(self):
+        room = website.img.capacity(self._png((96, 96), (1, 2, 3)).getvalue(), 'PNG', encrypted=True).max_message_bytes
+        message = ('spread over several pictures ' * 40)[:room + room // 2]     # needs more than one picture
+        res = self.alice.post('/api/hide', data={
+            'carrier': 'image', 'automatic': '1', 'external_only': '1', 'lock': '1',
+            'recipient': 'bob.auto-test@example.com', 'message': message, 'format': 'PNG',
+            'image': (self._png((96, 96), (124, 144, 164)), 'a.png'), 'more_count': '2',
+            'image_m0': (self._png((96, 96), (60, 90, 30)), 'b.png'),
+            'image_m1': (self._png((96, 96), (200, 100, 50)), 'c.png')})
+        self.assertEqual(res.status_code, 200, res.json)
+        self.assertTrue(res.json['chain'] and res.json['auto_message_id'])
+        parts = self._parts(res)
+        self.assertGreater(len(parts), 1)
+        revealed = self._reveal(self.bob, parts[::-1])
+        self.assertEqual(revealed.status_code, 200, revealed.json)
+        self.assertEqual(revealed.json['message'], message)
+        self.assertNotEqual(self._reveal(self.eve, parts).status_code, 200)
+
     def test_gallery_capacity_matches_upload_capacity(self):
         gallery = self.bob.get('/api/gallery').json
         self.assertTrue(gallery['ok'])

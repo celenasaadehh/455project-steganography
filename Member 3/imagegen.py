@@ -68,6 +68,29 @@ class GenError(Exception):
     """Message is safe to show to the user."""
 
 
+class Busy(GenError):
+    """The AI service is fine but asks us to wait (free plans allow one picture every so many seconds)."""
+
+    def __init__(self, seconds: int):
+        self.seconds = max(5, min(int(seconds), 600))
+        super().__init__(f"The AI is busy. Try again in about {self.seconds} seconds.")
+
+
+def _busy(exc: urllib.error.HTTPError) -> Busy | None:
+    """A Busy for a 'too many requests' answer (429, or Pollinations' 402 FREE_LIMIT), else None."""
+    if exc.code not in (402, 429):
+        return None
+    try:
+        body = exc.read(4096).decode("utf-8", "replace")
+    except OSError:
+        body = ""
+    if exc.code == 402 and "limit" not in body.lower():
+        return None                                   # a real payment problem, not a wait
+    m = re.search(r"[Rr]etry after (\d+)", body)
+    wait = exc.headers.get("Retry-After", "") if exc.headers else ""
+    return Busy(int(m.group(1)) if m else int(wait) if wait.isdigit() else 45)
+
+
 # ------------------------------------------------------------------ settings
 def config() -> dict:
     cfg = {"ENGINE": os.environ.get("STEGO_IMAGE_ENGINE", ""), "OPENAI_API_KEY": os.environ.get("OPENAI_API_KEY", ""),
@@ -183,6 +206,8 @@ def _openai(prompt: str, width: int, height: int, key: str) -> bytes:
         return base64.b64decode(payload["data"][0]["b64_json"])
     except GenError:
         raise
+    except urllib.error.HTTPError as exc:
+        raise (_busy(exc) or GenError(f"OpenAI image service failed: HTTP {exc.code}")) from None
     except (urllib.error.URLError, OSError, ValueError, KeyError, IndexError, TypeError) as exc:
         raise GenError(f"OpenAI image service failed: {type(exc).__name__}") from None
 
@@ -202,6 +227,8 @@ def _pollinations(prompt: str, width: int, height: int, token: str = "") -> byte
             return _read(resp)
     except GenError:
         raise
+    except urllib.error.HTTPError as exc:
+        raise (_busy(exc) or GenError(f"Image service failed: HTTP {exc.code}")) from None
     except (urllib.error.URLError, OSError, ValueError) as exc:
         raise GenError(f"Image service failed: {type(exc).__name__}") from None
 
@@ -293,13 +320,18 @@ def generate(prompt: str, width: int, height: int) -> Generated:
     cfg = config()
     prompt = clean_prompt(prompt) or random_prompt()
     order = engine_order(cfg)
+    busy = None
     for name in order:
         try:
             raw = (_openai(prompt, width, height, cfg["OPENAI_API_KEY"]) if name == "openai"
                    else _pollinations(prompt, width, height, cfg["POLLINATIONS_TOKEN"]))
             return Generated(_finish(raw, width, height), name, prompt)
+        except Busy as exc:
+            busy = busy if busy and busy.seconds <= exc.seconds else exc
         except GenError:
             continue
+    if busy:
+        raise busy          # the user asked for an AI picture: ask them to wait, not hand them noise
     if order:
         note = "The AI image service could not be reached, so a random abstract picture was made on the server instead."
     elif cfg["ENGINE"] == "openai":
