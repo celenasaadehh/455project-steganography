@@ -1,9 +1,0 @@
-pictures,message,message_bytes,share_of_used_coefficients_carrying_bits,share_actually_changed,mean_change_in_dct_units,mean_psnr_vs_jpeg_cover_db,lowest_psnr_db,largest_pixel_change,colour_planes_identical,y_change_energy_in_4_modes_median,y_change_energy_in_4_modes_lowest,same_without_clipped_blocks_lowest,energy_outside_per_changed_unclipped_block,expected_from_rounding_at_least,expected_from_rounding_at_most,optimised_huffman_in_stego_not_cover,bits_readable_without_dither,message_read_after_quality_85
-Hide page output (quality 98),10 bytes,10.0,0.613,0.601,24.5,33.2,30.8,58,51 of 51,0.981,0.511,0.971,25.0,10.0,43.9,0 of 51,0.9848,51 of 51
-Hide page output (quality 98),25% of capacity,14.0,0.645,0.631,24.5,33.0,30.5,65,51 of 51,0.982,0.509,0.968,25.5,10.0,43.9,0 of 51,0.9848,51 of 51
-Hide page output (quality 98),50% of capacity,29.0,0.762,0.741,24.5,32.3,29.9,59,51 of 51,0.983,0.502,0.974,26.8,10.0,43.9,0 of 51,0.9853,51 of 51
-Hide page output (quality 98),100% of capacity,59.0,0.996,0.955,24.9,31.1,28.6,62,51 of 51,0.986,0.495,0.98,29.6,10.0,43.9,0 of 51,0.9856,51 of 51
-"Hide page output, 512 x 512 tiles",10 bytes,10.0,0.153,0.149,24.5,39.3,38.3,44,13 of 13,0.972,0.731,0.964,19.4,10.0,43.9,0 of 13,0.9825,13 of 13
-"Hide page output, 512 x 512 tiles",25% of capacity,110.0,0.349,0.341,24.5,35.7,34.6,53,13 of 13,0.977,0.714,0.969,21.0,10.0,43.9,0 of 13,0.9839,13 of 13
-"Hide page output, 512 x 512 tiles",50% of capacity,221.0,0.565,0.552,24.6,33.6,32.4,54,13 of 13,0.981,0.71,0.975,23.0,10.0,43.9,0 of 13,0.9848,13 of 13
-"Hide page output, 512 x 512 tiles",100% of capacity,443.0,0.999,0.957,24.9,31.1,30.0,65,13 of 13,0.986,0.706,0.986,27.2,10.0,43.9,0 of 13,0.9855,13 of 13

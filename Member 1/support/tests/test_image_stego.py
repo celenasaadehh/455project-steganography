@@ -275,7 +275,7 @@ class ImageStegoTests(unittest.TestCase):
         a=np.asarray(self.im).astype(np.int16); b=np.asarray(Image.open(BytesIO(r.image)).convert('RGB')).astype(np.int16)
         diff=np.abs(a-b)
         self.assertEqual(int(diff.max()),1)                          # only ever +-1
-        self.assertTrue(np.all((a>>1)==(b>>1)))                      # upper seven bits untouched: only last bits change
+        self.assertTrue(np.all(((a^b)&1)[diff>0]==1))               # every changed value has its last bit changed (+1 or -1)
         # matrix embedding: 3000+16 bytes = 8,043 groups of 7 values; a plain LSB scheme would change ~1.5 values per 3 bits
         changed=int(np.count_nonzero(diff)); groups=(3016*8+2)//3
         self.assertLessEqual(changed,groups+s.HEADER_BYTES*8//3+1)   # at most one change per group (header included)

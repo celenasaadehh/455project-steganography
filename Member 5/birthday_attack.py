@@ -143,20 +143,13 @@ def _bytes_to_symbols(data: bytes) -> str:
 
 
 def swap_in_text(stego_text: str, old: str, new: str) -> str:
-    """Replace the hidden message of an unprotected stego text and keep its checksum.
-
-    Each hidden character is replaced where it stands, so this works whether the hidden characters form one
-    block (the older format) or are spread over the spaces (the current default); the messages have the same
-    length, so the number of hidden characters stays the same."""
-    positions = [i for i, ch in enumerate(stego_text) if ch in text_stego.SYMBOLS]
-    payload = _symbols_to_bytes("".join(stego_text[i] for i in positions))   # format header | message | CRC-32
+    """Replace the hidden message of an unprotected stego text and keep its checksum."""
+    hidden = "".join(ch for ch in stego_text if ch in text_stego.SYMBOLS)
+    payload = _symbols_to_bytes(hidden)              # format header | message | 4-byte CRC-32
     assert payload[4:-4] == old.encode("utf-8")
-    forged = _bytes_to_symbols(payload[:4] + new.encode("utf-8") + payload[-4:])
-    assert len(forged) == len(positions)
-    characters = list(stego_text)
-    for i, symbol in zip(positions, forged):
-        characters[i] = symbol
-    return "".join(characters)
+    forged = payload[:4] + new.encode("utf-8") + payload[-4:]
+    start = stego_text.index(hidden[0])
+    return stego_text[:start] + _bytes_to_symbols(forged) + stego_text[start + len(hidden):]
 
 
 def swap_in_image(stego_png: bytes, old: bytes, new: bytes) -> bytes:
@@ -309,7 +302,7 @@ def part_3(say: Report, rng: random.Random) -> dict:
     say("        With a password (AES-256-GCM: the check depends on the key and cannot be recomputed):")
     locked_text = text_stego.hide(cover_text, harmless, "course password")
     hidden = [i for i, ch in enumerate(locked_text) if ch in text_stego.SYMBOLS]
-    position = hidden[4 * 30]                         # first character of the encrypted message (after tag, salt, nonce)
+    position = hidden[4 * 30]                         # first character of the encrypted message (after TL, salt, nonce)
     other = next(ch for ch in text_stego.SYMBOLS if ch != locked_text[position])
     try:
         text_stego.reveal(locked_text[:position] + other + locked_text[position + 1:], "course password")

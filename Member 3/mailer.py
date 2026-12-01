@@ -40,8 +40,8 @@ def config() -> dict:
             if k in KEYS and not cfg[k]:
                 cfg[k] = v
     cfg["SMTP_USER"] = cfg["SMTP_USER"].strip()
-    if not cfg["SMTP_HOST"] and cfg["SMTP_USER"].lower().endswith(("@gmail.com", "@googlemail.com")):
-        cfg["SMTP_HOST"] = "smtp.gmail.com"
+    if cfg["SMTP_USER"].lower().endswith(("@gmail.com", "@googlemail.com")):
+        cfg["SMTP_HOST"] = cfg["SMTP_HOST"] or "smtp.gmail.com"
         cfg["SMTP_PASS"] = cfg["SMTP_PASS"].replace(" ", "")   # Google shows App Passwords in groups of four; the spaces are not part of it
     try:
         cfg["SMTP_PORT"] = int(cfg["SMTP_PORT"] or 587)

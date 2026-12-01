@@ -30,7 +30,7 @@ Before building the educational and convenience features, we reviewed popular st
 | Black box, no explanation | **Learn tab**: explains our actual methods, with a step-by-step walkthrough that runs the real code |
 | You can't see what changed | Busy-area map, the real groups of 7 values before/after, map of changed pixels, PSNR |
 | No record of past operations | **History tab**: every hide and reveal (secret never stored) |
-| Hard to check the result | **X-ray** view of the hidden-bit layer, and **Open in Reveal** to test a picture right after hiding it |
+| Hard to check the result | **Open in Reveal** to test a picture right after hiding it, and a **Changes** map that shows where the values moved |
 | Choosing a cover image | **Gallery**: 10 built-in pictures + your own |
 | Desktop install or command line | Runs in the browser |
 

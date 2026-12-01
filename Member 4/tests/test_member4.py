@@ -163,13 +163,12 @@ class HistoryApi(unittest.TestCase):
     def test_new_hide_options_are_described(self):
         a = self.app.test_client()
         self.login(a, f"o{uuid.uuid4().hex[:8]}@t.com")
-        # Split into two gallery pictures, with a self-destruct date.
+        # Split into two gallery pictures.
         r = a.post("/api/hide", data={"message": "split me", "carrier": "image", "gallery": "1", "gallery2": "2",
-                                      "split": "1", "password": "pw-test-1", "expires": "60"})
+                                      "split": "1", "password": "pw-test-1"})
         self.assertTrue(r.get_json()["split"])
         h = self._history(a)[0]
         self.assertIn("Split into 2 pictures", h["details"])
-        self.assertIn("Self-destructs", h["details"])
         self.assertEqual(len(h["other"].split(", ")), 2)
         self.assertTrue(h["locked"])
         # Spread over several small uploaded pictures (the message is too long for one).

@@ -18,7 +18,7 @@ import os
 import sys
 import tempfile
 import unittest
-from datetime import datetime, timedelta
+from datetime import timedelta
 from pathlib import Path
 from unittest import mock
 
@@ -271,7 +271,7 @@ class WebsiteTests(unittest.TestCase):
         self.assertNotIn(secret.encode("utf-8"), stored)
         self.assertNotIn(stego.encode("utf-8"), stored)
 
-    # ------------------------------------- new features: self-destruct, split, spread, QR
+    # ------------------------------------- new features: split, spread, QR
 
     def picture_upload(self, seed=1, size=(64, 64), name="cover.png"):
         return (io.BytesIO(to_bytes(common.noise_image(*size, seed=seed))), name)
@@ -293,69 +293,37 @@ class WebsiteTests(unittest.TestCase):
         """Pretend the website's clock is this many minutes in the future."""
         return mock.patch.object(self.website, "_now", return_value=self.website._now() + timedelta(minutes=minutes))
 
-    def test_self_destruct_reveals_before_the_date_and_refuses_after_it(self):
-        # One hour: readable now, refused two hours later with code "expired".
-        stego = self.hide(self.alice, carrier="text", cover="See you at lunch.", message="gone soon",
+    def test_self_destruct_is_gone_and_old_labelled_pictures_still_read(self):
+        # The option was removed: asking for it changes nothing, and nothing is ever refused for a date.
+        stego = self.hide(self.alice, carrier="text", cover="See you at lunch.", message="stays readable",
                           expires="60").get_json()
-        self.assertIsNotNone(stego["expires"])
-        opened = self.reveal(self.bob, carrier="text", text=stego["text"]).get_json()
-        self.assertEqual((opened["message"], opened["expires"]), ("gone soon", stego["expires"]))
-        # The clock is set to the exact minute before and the exact minute of the date (naive UTC, like app._now).
-        expires_at = datetime.strptime(stego["expires"], "%Y-%m-%dT%H:%M:%SZ")
-        with mock.patch.object(self.website, "_now", return_value=expires_at - timedelta(minutes=1)):
-            self.assertEqual(self.reveal(self.bob, carrier="text", text=stego["text"]).status_code, 200)
-        with mock.patch.object(self.website, "_now", return_value=expires_at):
-            refused = self.reveal(self.bob, carrier="text", text=stego["text"])
-            self.assertEqual((refused.status_code, refused.get_json().get("code")), (410, "expired"))
-            self.assertNotIn("gone soon", str(refused.get_json()))
-        # The same with a picture: the date travels inside the hidden message.
-        response = self.hide(self.alice, carrier="image", image=self.picture_upload(), format="PNG",
-                             message="picture gone soon", expires="1440")
-        self.assertTrue(response.headers.get("X-Stego-Expires"))
-        picture = response.data
-        response.close()
-        self.assertEqual(self.reveal_picture(self.bob, picture).get_json()["message"], "picture gone soon")
-        with self.later(2 * 1440):
-            self.assertEqual(self.reveal_picture(self.bob, picture).get_json().get("code"), "expired")
-
-    def test_an_expired_picture_can_still_be_read_without_the_website(self):
-        # A known limit (README, security notes): the date is checked by the website, not by the encryption.
-        # Anyone with the picture, the password and Member 1's code reads the message after the date.
-        import extras
-        response = self.hide(self.alice, carrier="image", image=self.picture_upload(), format="PNG",
-                             message="still readable", expires="60")
-        picture = response.data
-        response.close()
-        with self.later(2 * 60):
-            self.assertEqual(self.reveal_picture(self.bob, picture).get_json().get("code"), "expired")
-        message, when = extras.unwrap_expiry(image_stego.extract(picture, password="pw-test-1").decode("utf-8"))
-        self.assertEqual(message, "still readable")
-        self.assertIsNotNone(when)                                   # the date is there, but nothing enforces it
-        with self.assertRaises(image_stego.PasswordError):          # without the password it stays unreadable
-            image_stego.extract(picture)
-
-    def test_self_destruct_needs_the_lock_and_a_listed_time(self):
-        no_lock = self.hide(self.alice, carrier="text", cover="A cover.", message="x", lock="0", password="", expires="60")
-        self.assertEqual(no_lock.status_code, 400)
-        self.assertIn("password lock", no_lock.get_json()["error"])
-        for minutes in ("5", "-60", "soon"):
-            with self.subTest(expires=minutes):
-                self.assertEqual(self.hide(self.alice, carrier="text", cover="A cover.", message="x",
-                                           expires=minutes).status_code, 400)
+        self.assertNotIn("expires", stego)
+        with self.later(3 * 1440):
+            opened = self.reveal(self.bob, carrier="text", text=stego["text"]).get_json()
+        self.assertEqual(opened["message"], "stays readable")
+        self.assertNotIn("expires", opened)
+        picture = self.hide(self.alice, carrier="image", image=self.picture_upload(), format="PNG",
+                            message="picture stays readable", expires="60")
+        self.assertIsNone(picture.headers.get("X-Stego-Expires"))
+        data = picture.data
+        picture.close()
+        self.assertEqual(self.reveal_picture(self.bob, data).get_json()["message"], "picture stays readable")
+        # A picture made while the option existed starts with a small date label: it is stripped, never enforced.
+        old = image_stego.embed(to_bytes(common.noise_image(64, 64, seed=3)), "\x1eexp=2020-01-01T00:00Z\x1eold message",
+                                password="pw-test-1", output_format="PNG").image
+        self.assertEqual(self.reveal_picture(self.bob, old).get_json()["message"], "old message")
 
     def test_split_gives_two_different_pictures_that_reveal_in_either_order(self):
         response = self.hide(self.alice, carrier="image", format="PNG", message="only both halves together",
-                             split="1", image=self.picture_upload(1), image2=self.picture_upload(2, name="other.png"),
-                             expires="1440")
+                             split="1", image=self.picture_upload(1), image2=self.picture_upload(2, name="other.png"))
         self.assertEqual(response.status_code, 200, response.get_json())
         self.assertTrue(response.get_json()["split"])
-        expires = response.get_json()["expires"]
         first, second = self.parts_of(response)
         self.assertNotEqual(first, second)
         for order in ([first, second], [second, first]):
             with self.subTest(part_1_first=order[0] == first):
                 opened = self.reveal_pictures(self.bob, order).get_json()
-                self.assertEqual((opened["message"], opened["expires"]), ("only both halves together", expires))
+                self.assertEqual(opened["message"], "only both halves together")
         # One half alone is not enough, and the algorithm alone finds only random-looking bytes in it.
         for half in (first, second):
             alone = self.reveal_picture(self.bob, half)

@@ -346,7 +346,24 @@ def _ecc_decode(scores):
 # PNG / BMP Algorithm
 # Scores 8x8 tiles by texture & keeps most textured half
 # Score ignores last bit -> changing it doesn't change which tiles extraction picks 
-# write() hides 3 message bits in 7 RGB channel values flipping at most one last bit 
+# write() hides 3 message bits in 7 RGB channel values changing at most one of them by +1 or -1
+def _busy_values(a,grey):
+    # indices of the values used for hiding: the most textured half of the 8x8 tiles, without
+    # transparent pixels; one value per pixel in a grey picture, three otherwise
+    h,w = a.shape[:2]
+    gray = (a[:,:,0]>>1).astype(np.int16) + 2*(a[:,:,1]>>1) + (a[:,:,2]>>1)
+    tx,ty = (w+7)//8,(h+7)//8
+    padded = np.pad(gray,((0,ty*8-h),(0,tx*8-w)),mode='edge')
+    tiles = padded.reshape(ty,8,tx,8).transpose(0,2,1,3)
+    score = np.abs(np.diff(tiles,axis=2)).sum(axis=(2,3),dtype=np.int32)
+    score += np.abs(np.diff(tiles,axis=3)).sum(axis=(2,3),dtype=np.int32)
+    keep = np.zeros(tx*ty,dtype=bool)
+    keep[np.argsort(-score.ravel(),kind='stable')[:(tx*ty+1)//2]] = True
+    mask = np.repeat(np.repeat(keep.reshape(ty,tx),8,axis=0),8,axis=1)[:h,:w]
+    if a.shape[2] == 4: mask = mask & (a[:,:,3]>0)
+    pixels = np.flatnonzero(mask).astype(np.int32,copy=False)
+    return pixels if grey else (pixels[:,None]*3+np.arange(3,dtype=np.int32)).reshape(-1)
+
 class _Spatial:
     ident = 1
     name = 'texture-adaptive-matrix'
@@ -354,28 +371,16 @@ class _Spatial:
         self.im = im
         a = np.array(im)
         h,w,c = a.shape
-        gray = (a[:,:,0]>>1).astype(np.int16) + 2*(a[:,:,1]>>1) + (a[:,:,2]>>1)
-        tx,ty = (w+7)//8,(h+7)//8
-        padded = np.pad(gray,((0,ty*8-h),(0,tx*8-w)),mode='edge')
-        tiles = padded.reshape(ty,8,tx,8).transpose(0,2,1,3)
-        score = np.abs(np.diff(tiles,axis=2)).sum(axis=(2,3),dtype=np.int32)
-        score += np.abs(np.diff(tiles,axis=3)).sum(axis=(2,3),dtype=np.int32)
-        keep = np.zeros(tx*ty,dtype=bool)
-        keep[np.argsort(-score.ravel(),kind='stable')[:(tx*ty+1)//2]] = True
-        mask = np.repeat(np.repeat(keep.reshape(ty,tx),8,axis=0),8,axis=1)[:h,:w]
         self.alpha = a[:,:,3].copy() if c == 4 else None
-        if self.alpha is not None: mask = mask & (self.alpha>0)
-        pixels = np.flatnonzero(mask).astype(np.int32,copy=False)
         # A black-and-white picture (red = green = blue everywhere) keeps ONE value per pixel and is
         # saved in grey mode again: changing the three channels separately would add colour and give
         # the message away. The reader makes the same check on the grey file, so both sides agree.
         self.grey = bool((a[:,:,0]==a[:,:,1]).all() and (a[:,:,1]==a[:,:,2]).all())
+        self.indices = _busy_values(a,self.grey)
         if self.grey:
             self.rgb = np.ascontiguousarray(a[:,:,0]).reshape(-1)
-            self.indices = pixels
         else:
             self.rgb = np.ascontiguousarray(a[:,:,:3]).reshape(-1)
-            self.indices = (pixels[:,None]*3+np.arange(3,dtype=np.int32)).reshape(-1)
         self.groups = len(self.indices)//7
         self.hg = (HEADER_BYTES*8+2)//3
         self.order = _rank(b'spatial-public-header-v1'+struct.pack('>II',w,h),self.groups)
@@ -403,7 +408,28 @@ class _Spatial:
         goal=bits @ np.array([4,2,1],np.uint8)
         change=self._syndrome(idx)^goal
         rows=np.flatnonzero(change)
-        self.rgb[idx[rows,change[rows]-1]] ^= 1
+        where=idx[rows,change[rows]-1]
+        # +1 or -1 at random instead of flipping the last bit (LSB matching): the last bit ends up the
+        # same, but the 2k <-> 2k+1 pattern that chi-square, RS, SPA and WS detect is not created
+        if not hasattr(self,'_cover'): self._cover=self.rgb.copy()
+        v=self.rgb[where].astype(np.int16)
+        step=np.where(np.frombuffer(os.urandom(len(where)),np.uint8)&1,1,-1).astype(np.int16)
+        step[v==0]=1; step[v==255]=-1
+        self.rgb[where]=(v+step).astype(np.uint8)
+
+    # A +1/-1 change can alter the top 7 bits that the tile choice reads. In any tile the reader would
+    # no longer pick, the changes go back to flips (a flip keeps the top 7 bits), so the reader always
+    # finds the same tiles. Usually about 0.2% of the changes; the reader itself is unchanged.
+    def _keep_tiles(self):
+        if not hasattr(self,'_cover'): return
+        while True:
+            a=self.rgb.reshape(*self.shape,1 if self.grey else 3)
+            if self.grey: a=np.repeat(a,3,axis=2)
+            if self.alpha is not None: a=np.dstack([a,self.alpha])
+            lost=np.setdiff1d(self.indices,_busy_values(a,self.grey),assume_unique=True)
+            moved=lost[(self.rgb[lost]!=self._cover[lost])&(self.rgb[lost]!=(self._cover[lost]^1))]
+            if moved.size==0: return
+            self.rgb[moved]=self._cover[moved]^1
 
     def read(self,n,seed,header=False):
         words=self._syndrome(self._indices(n,seed,header))
@@ -411,6 +437,7 @@ class _Spatial:
         return np.packbits(bits[:n*8]).tobytes()
 
     def render(self,fmt):
+        self._keep_tiles()
         if self.grey:
             grey=Image.fromarray(self.rgb.reshape(*self.shape))
             if self.alpha is not None and fmt=='PNG': grey=Image.merge('LA',(grey,Image.fromarray(self.alpha)))

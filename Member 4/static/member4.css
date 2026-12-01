@@ -1,5 +1,5 @@
 /* Member 4: Learn + History. Uses Member 2's colour variables so accent colours and dark mode just work. */
-.m4 { max-width: 920px; padding: 8px 24px 40px; color: var(--ink); font-size: 14.5px; line-height: 1.6; }
+.m4 { max-width: none; padding: 8px 24px 40px; color: var(--ink); font-size: 14.5px; line-height: 1.6; }
 .m4 h2 { font-size: 19px; margin: 0 0 10px; }
 .m4 h3 { font-size: 15px; margin: 18px 0 6px; }
 .m4 h4 { font-size: 14.5px; margin: 0 0 4px; }
@@ -325,7 +325,7 @@
 .m4-choices button.active { background: var(--blue); border-color: var(--blue); color: #fff; }
 .m4-lockdemo [data-m4-lk-info] { margin-top: 12px; }
 .m4-welcome { font-size: 14.5px; line-height: 1.6; }
-[data-view] > .m4-welcome { margin: 12px 24px 6px; max-width: 872px; }
+[data-view] > .m4-welcome { margin: 12px 24px 6px; max-width: none; }
 @media (max-width: 760px) { [data-view] > .m4-welcome { margin: 10px 12px 6px; } }
 /* dark mode: secondary buttons inside Learn use the lighter accent so they stay readable */
 .m4 .btn.secondary { color: var(--m4-accent-text, var(--blue)); }

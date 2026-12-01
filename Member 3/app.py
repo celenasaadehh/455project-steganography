@@ -9,6 +9,7 @@ recipient-bound AES-GCM-wrapped secrets and carrier identifiers; inbox copies ar
 """
 from __future__ import annotations
 
+import base64
 import io
 import hashlib
 import json
@@ -18,12 +19,14 @@ import secrets
 import sys
 import threading
 import time
+import urllib.parse
 import uuid
 from datetime import datetime, timedelta, timezone
 from functools import wraps, lru_cache
 from pathlib import Path
 
-from flask import Flask, abort, jsonify, render_template, request, send_file, session
+import numpy as np
+from flask import Flask, abort, jsonify, make_response, render_template, request, send_file, session
 from PIL import Image, ImageOps, UnidentifiedImageError
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.exceptions import InvalidTag
@@ -41,13 +44,16 @@ import db  # noqa: E402
 import mailer  # noqa: E402
 from handles import normalize_handle  # noqa: E402  (shared with manage_users.py)
 import member4  # noqa: E402  (Member 4: Learn tab + History tab)
-import extras  # noqa: E402  (self-destruct date, split secret, QR code)
+import extras  # noqa: E402  (split secret, spread over pictures, QR code)
+import imagegen  # noqa: E402  (new cover pictures from a prompt or at random)
 import member5  # noqa: E402  (Member 5: Testing tab)
 
-# E-mail codes: "auto" (default) = on as soon as a sender mailbox is set up (python setup_email.py, or SMTP_USER and
-# SMTP_PASS in the environment / Codespaces secrets); STEGO_VERIFY_EMAIL=1 forces it on, =0 forces it off.
-_verify_setting = os.environ.get("STEGO_VERIFY_EMAIL", "auto").strip().lower()
-VERIFY_EMAIL = mailer.configured() if _verify_setting in ("", "auto") else _verify_setting in ("1", "true", "yes", "on")
+# E-mail verification is MANDATORY: nobody can use an account until they type the 6-digit code that was e-mailed to
+# them. The sender mailbox is set up with "python setup_email.py" (it writes data/mail.env) or with SMTP_USER and
+# SMTP_PASS in the environment. If it is missing, sign-up is refused instead of silently skipping verification.
+# STEGO_VERIFY_EMAIL=0 exists ONLY for the automated tests, which create hundreds of throw-away accounts in a
+# temporary database; never set it on a real server.
+VERIFY_EMAIL = os.environ.get("STEGO_VERIFY_EMAIL", "1").strip().lower() not in ("0", "false", "no", "off")
 # Console codes are deliberately opt-in, NOT real verification of email ownership.
 CONSOLE_CODE_DEMO = os.environ.get("STEGO_CONSOLE_CODE_DEMO", "0") == "1"
 ACCENTS = ("navy", "sky", "red", "green", "purple")  # app colour choices in Settings
@@ -58,6 +64,7 @@ MIN_PASSWORD = 6         # shortest password Hide accepts (and accounts use)
 TRY_WINDOW = 15 * 60     # wrong passwords are counted over this many seconds
 TRY_LIMIT = 5            # wrong passwords allowed per account in that window...
 TRY_LIMIT_IP = 20        # ...and per network address (stops spreading guesses over many accounts)
+CODE_IP_LIMIT = 10       # verification e-mails per network address in TRY_WINDOW (stops using the site to spam inboxes)
 
 GALLERY_DIR = ROOT / "static" / "gallery"       # the 10 built-in pictures
 USER_GALLERY = db.DATA / "gallery"               # pictures users add to their own gallery
@@ -82,8 +89,11 @@ def _secret_key() -> bytes:
 
 
 db.init()
+if VERIFY_EMAIL and not mailer.configured() and not CONSOLE_CODE_DEMO:
+    print("\n*** WARNING: e-mail verification is required but no sender mailbox is set up (data/mail.env). "
+          "Nobody can register until you run: python setup_email.py ***\n", flush=True)
 if not VERIFY_EMAIL:
-    # Verification is off: no account may sit in the "unverified" state, because that
+    # Test-only mode (see above): no account may sit in the "unverified" state, because that
     # state would let someone else re-register the same e-mail.
     db.run("UPDATE users SET verified=1, code_hash=NULL WHERE verified=0")
 app = Flask(__name__)
@@ -303,6 +313,8 @@ def _send_code(u: dict):
         age = (_now() - datetime.fromisoformat(u["code_sent"])).total_seconds()
         if age < CODE_RESEND_SEC:
             return fail(f"A code was just sent. Wait {int(CODE_RESEND_SEC - age) + 1} seconds before asking for another.", "slow_down", 429)
+    if attempts.wait({f"code-ip:{_ip()}": CODE_IP_LIMIT}):
+        return fail("Too many codes were requested from this connection. Try again in a few minutes.", "slow_down", 429)
     code = f"{secrets.randbelow(10**6):06d}"
     db.run("UPDATE users SET code_hash=?, code_expires=?, code_sent=?, code_attempts=0 WHERE id=?",
            generate_password_hash(code), (_now() + timedelta(minutes=CODE_TTL_MIN)).isoformat(), _now().isoformat(), u["id"])
@@ -313,6 +325,7 @@ def _send_code(u: dict):
             mailer.send(u["handle"], f"{code} is your Stego Studio code", body)
         except mailer.MailError as exc:
             return fail(str(exc), "mail", 502)
+        attempts.fail(f"code-ip:{_ip()}")
         return jsonify(ok=True, verify=True, email=u["handle"], mail_sent=True)
     if CONSOLE_CODE_DEMO:
         print(f"\n*** LOCAL DEMO ONLY — verification code for {u['handle']}: {code} ***\n", flush=True)
@@ -558,7 +571,7 @@ def _with_gallery_capacity(item, path):
 
 def _gallery_items(uid: int) -> list[dict]:
     items = [{"id": str(g["id"]), "name": g["name"], "width": g["width"], "height": g["height"], "own": False,
-              "url": f"/static/gallery/{g['file']}", "thumb_url": f"/static/gallery/{g['thumb']}"} for g in gallery_index()]
+              "url": f"/gallery/{g['id']}/preview", "thumb_url": f"/gallery/{g['id']}/thumb"} for g in gallery_index()]
     for r in db.all_("SELECT * FROM user_gallery WHERE user_id=? ORDER BY created, id", uid):
         items.append({"id": f"u{r['id']}", "name": r["name"], "width": r["width"], "height": r["height"], "own": True,
                       "url": f"/gallery/u{r['id']}", "thumb_url": f"/gallery/u{r['id']}/thumb"})
@@ -634,9 +647,111 @@ def gallery_file(gid):
 @login_required
 def gallery_thumb(gid):
     r = _own_gallery_row(gid, session["uid"])
-    if not r:
+    if r:
+        return send_file(USER_GALLERY / f"{r['file']}.thumb.jpg", mimetype="image/jpeg", max_age=3600)
+    g = _builtin(gid)
+    if not g:
         abort(404)
-    return send_file(USER_GALLERY / f"{r['file']}.thumb.jpg", mimetype="image/jpeg", max_age=3600)
+    return _private_image((GALLERY_DIR / g["thumb"]).read_bytes(), "image/png")
+
+
+# ---- The 10 built-in pictures are PUBLIC knowledge: anyone with the repository has them. If the full-size
+# original could be downloaded, anybody holding a stego picture made from one could subtract the original and see
+# exactly which values changed, which defeats the hiding. So the originals are never sent to a browser: the website
+# only gets a small lossy preview (nothing to compare against, pixel by pixel) and a small thumbnail, both only to
+# signed-in users, and the server does the exact comparison itself (/api/image/changes).
+PREVIEW_SIDE = 640
+
+
+def _builtin(gid) -> dict | None:
+    """A built-in gallery entry from a plain number like "3" (user pictures are "u12")."""
+    return gallery_item(gid) if isinstance(gid, str) and gid.isdigit() else None
+
+
+def _private_image(data: bytes, mime: str):
+    resp = make_response(data)
+    resp.headers["Content-Type"] = mime
+    resp.headers["Content-Disposition"] = "inline"          # shown in the page, never offered as a download
+    resp.headers["Cache-Control"] = "private, no-store"     # not left behind in the browser's cache folder
+    resp.headers["X-Content-Type-Options"] = "nosniff"
+    return resp
+
+
+@lru_cache(maxsize=32)
+def _builtin_preview(file: str) -> bytes:
+    with Image.open(GALLERY_DIR / file) as im:
+        im = im.convert("RGB")
+        im.thumbnail((PREVIEW_SIDE, PREVIEW_SIDE), Image.LANCZOS)
+        buf = io.BytesIO()
+        im.save(buf, "JPEG", quality=72)
+        return buf.getvalue()
+
+
+@app.get("/gallery/<gid>/preview")
+@login_required
+def gallery_preview(gid):
+    g = _builtin(gid)
+    if not g:
+        abort(404)
+    return _private_image(_builtin_preview(g["file"]), "image/jpeg")
+
+
+@app.before_request
+def _no_public_originals():
+    # The static folder would otherwise hand out the full-size originals (and thumbnails) to anyone, signed in or not.
+    if request.path.startswith("/static/gallery"):
+        abort(404)
+
+
+@app.post("/api/image/changes")
+@login_required
+def image_changes():
+    """Map of every pixel that differs between a built-in gallery picture and a result made from it.
+
+    The browser cannot do this itself any more (it never receives the exact original). The map is a picture:
+    dark background, a bright dot where a value changed. "dot" widens each dot so it stays visible when the
+    picture is shown smaller than its real size.
+    """
+    g = _builtin(request.form.get("gallery", ""))
+    result = _upload("result")
+    if not g or result is None:
+        return fail("Nothing to compare.")
+    key = f"changes:{session['uid']}"
+    if attempts.wait({key: 30}):
+        return fail("Too many comparisons. Try again in a few minutes.", "slow_down", 429)
+    attempts.fail(key)
+    try:
+        dot = max(1, min(8, int(request.form.get("dot", 1))))
+    except ValueError:
+        dot = 1
+    try:
+        with Image.open(GALLERY_DIR / g["file"]) as a, Image.open(io.BytesIO(result)) as b:
+            a, b = np.asarray(a.convert("RGB")), np.asarray(b.convert("RGB"))
+    except (UnidentifiedImageError, OSError):
+        return fail("That file is not an image we can read.")
+    if a.shape != b.shape:
+        return fail("Cannot compare pixel by pixel: the picture was resized (WhatsApp-safe mode) or turned.", "size")
+    changed = (a != b).any(axis=2)
+    n, total = int(changed.sum()), int(changed.size)
+    if n > total * 0.3:
+        # A real result differs in a small part of the picture. Refusing anything else stops this from being used
+        # as a "does this pixel equal the original?" oracle with made-up pictures.
+        return fail("That picture does not look like a result made from this gallery picture.")
+    shown = changed
+    if dot > 1:
+        shown = np.zeros_like(changed)
+        h, w = changed.shape
+        for dy in range(dot):
+            for dx in range(dot):
+                shown[:h - dy, :w - dx] |= changed[dy:, dx:]
+    out = np.empty((*changed.shape, 3), np.uint8)
+    out[:] = (11, 18, 32)
+    out[shown] = (94, 234, 212)
+    buf = io.BytesIO()
+    Image.fromarray(out).save(buf, "PNG", optimize=False)
+    resp = jsonify(ok=True, changed=n, total=total, png="data:image/png;base64," + base64.b64encode(buf.getvalue()).decode("ascii"))
+    resp.headers["Cache-Control"] = "no-store"
+    return resp
 
 
 def _cover_bytes(n: str = ""):
@@ -697,6 +812,19 @@ def _cover_stem(n: str = "") -> str:
     return re.sub(r"[^\w\-]+", "-", stem).strip("-")[:40] or "picture"
 
 
+def _file_names(stems: list[str], ext: str) -> list[str]:
+    """Download names that look like ordinary photos: no "stego" or any other giveaway.
+
+    Two results from pictures with the same name get -2, -3 ... so they never overwrite each other.
+    """
+    seen: dict[str, int] = {}
+    out = []
+    for stem in stems:
+        seen[stem] = seen.get(stem, 0) + 1
+        out.append(f"{stem}.{ext}" if seen[stem] == 1 else f"{stem}-{seen[stem]}.{ext}")
+    return out
+
+
 def _will_shrink(cover: bytes, fmt: str) -> bool:
     """True when this output type shrinks the picture (WhatsApp-safe JPEG of a picture bigger than the chat-app size)."""
     side = _side(fmt)
@@ -710,8 +838,11 @@ def _will_shrink(cover: bytes, fmt: str) -> bool:
 @app.post("/api/image/preview")
 @login_required
 def image_preview():
-    """A browser-friendly copy of a picture the browser cannot show itself (iPhone HEIC, MPO, 16-bit PNG...)."""
-    cover, _ = _cover_bytes()
+    """A browser-friendly copy of an UPLOADED picture the browser cannot show itself (iPhone HEIC, MPO, 16-bit PNG...).
+
+    Gallery pictures are never served this way: they are shown through /gallery/<id>/preview only.
+    """
+    cover = _upload("image")
     if cover is None:
         return fail("Choose a picture first.")
     im, _, _ = img._load(cover)
@@ -740,6 +871,50 @@ def image_capacity():
     cap = img.capacity(cover, fmt, encrypted=request.form.get("encrypted") == "1", max_side=_side(fmt))
     return jsonify(ok=True, max_message_bytes=cap.max_message_bytes, can_embed=cap.can_embed,
                    width=cap.width, height=cap.height, resized=_will_shrink(cover, fmt))
+
+
+GENERATE_LIMIT = 12   # new pictures per account in TRY_WINDOW: each one can cost a call to an outside service
+
+
+@app.get("/api/image/generate/options")
+@login_required
+def generate_options():
+    """Sizes (with what each can hide), capacity choices and which engine makes the pictures."""
+    return jsonify(ok=True, **imagegen.options())
+
+
+@app.post("/api/image/generate")
+@login_required
+def generate_image():
+    """Make a new cover picture. Returns the PNG; nothing is stored on the server.
+
+    Fields: size (an id from the options), prompt (optional: empty means a random picture), capacity (optional id:
+    the size must be able to hide at least that much).
+    """
+    size = imagegen.size_by_id(request.form.get("size", ""))
+    if not size:
+        return fail("Choose a picture size.")
+    cap = request.form.get("capacity", "")
+    if cap:
+        choice = imagegen.capacity_by_id(cap)
+        if not choice:
+            return fail("Choose how much you want to hide.")
+        need = choice[2]
+        have = imagegen.capacities(size[2], size[3])["png"]
+        if need is not None and have < need:
+            return fail(f"A {size[1].lower()} picture holds about {have:,} bytes, less than \u201c{choice[1].lower()}\u201d needs. Choose a bigger size.")
+    key = f"generate:{session['uid']}"
+    if attempts.wait({key: GENERATE_LIMIT}):
+        return fail("You made a lot of pictures in a short time. Try again in a few minutes.", "slow_down", 429)
+    attempts.fail(key)
+    made = imagegen.generate(request.form.get("prompt", ""), size[2], size[3])
+    resp = send_file(io.BytesIO(made.png), mimetype="image/png")
+    resp.headers["Cache-Control"] = "no-store"
+    resp.headers["X-Image-Engine"] = made.engine
+    resp.headers["X-Image-Prompt"] = urllib.parse.quote(made.prompt)
+    resp.headers["X-Image-Note"] = urllib.parse.quote(made.note)
+    resp.headers["Access-Control-Expose-Headers"] = "X-Image-Engine, X-Image-Prompt, X-Image-Note"
+    return resp
 
 
 # ---------------------------------------------------------------- optional automatic symmetric-key delivery
@@ -868,9 +1043,6 @@ def auto_delete(mid):
 
 # ---------------------------------------------------------------- hide / reveal
 
-EXPIRY_CHOICES = {60, 24 * 60, 7 * 24 * 60, 30 * 24 * 60}   # minutes: 1 hour, 1 day, 1 week, 30 days
-
-
 @app.post("/api/hide")
 @login_required
 def hide_secret():
@@ -878,7 +1050,6 @@ def hide_secret():
 
     Image: returns the stego picture as a download. Text: returns {ok, text}.
     Split (image only, split=1): returns {ok, split, parts:[{name, data}], ...}: two pictures that each hold half.
-    Optional: expires=<minutes> sets a self-destruct date (needs the password lock).
     """
     message = request.form.get("message", "")
     if not message.strip():
@@ -896,8 +1067,6 @@ def hide_secret():
             return fail("Automatic delivery cannot be combined with manual password settings.")
         if request.form.get("split") == "1" or request.form.get("more_count", "0") not in ("0", ""):
             return fail("Automatic delivery currently supports one image or text, not split/spread images.")
-        if request.form.get("expires"):
-            return fail("Self-destruct is not available with automatic delivery yet.")
         recipient = _user_by_handle(request.form.get("recipient"))
         if not email_verified(recipient):
             return fail("Choose an existing verified receiver email. They must finish registration first.")
@@ -909,20 +1078,6 @@ def hide_secret():
             return fail("Enter a password.")
         if len(password) < MIN_PASSWORD:
             return fail(f"Use a password of at least {MIN_PASSWORD} characters.")
-    expires = None
-    if request.form.get("expires"):
-        try:
-            minutes = int(request.form["expires"])
-        except ValueError:
-            minutes = -1
-        if minutes not in EXPIRY_CHOICES:
-            return fail("Unknown self-destruct time.")
-        if password is None:
-            return fail("A self-destruct date needs the password lock, so nobody can change it.")
-        expires = (_now() + timedelta(minutes=minutes)).replace(tzinfo=timezone.utc, second=0, microsecond=0)
-    message = extras.wrap_expiry(message, expires)
-    expires_iso = expires.strftime("%Y-%m-%dT%H:%M:%SZ") if expires else None
-
     if request.form.get("carrier") == "text":
         cover = request.form.get("cover", "")
         if not cover.strip():
@@ -931,10 +1086,10 @@ def hide_secret():
         mid = None
         if automatic:
             mid, error = _save_automatic(recipient, "text", password, stego_text.encode("utf-8"),
-                                         "hidden-text.txt", "text/plain; charset=utf-8", external_only)
+                                         "text.txt", "text/plain; charset=utf-8", external_only)
             if error:
                 return fail(error)
-        return jsonify(ok=True, text=stego_text, expires=expires_iso,
+        return jsonify(ok=True, text=stego_text,
                        auto_message_id=mid, auto_recipient=recipient["handle"] if automatic else None)
 
     fmt = request.form.get("format", "PNG").upper()
@@ -951,14 +1106,12 @@ def hide_secret():
         cover2, _ = _cover_bytes("2")
         if cover2 is None:
             return fail("Choose the second picture.")
-        stem2 = _cover_stem("2")
-        if stem2 == stem:
-            stem, stem2 = f"{stem}-part1", f"{stem2}-part2"
+        names = _file_names([stem, _cover_stem("2")], ext)
         shares = extras.split_secret(message.encode("utf-8"))
         results = [img.embed(c, share, password=password, output_format=fmt, max_side=_side(fmt)) for c, share in zip((cover, cover2), shares)]
-        return jsonify(ok=True, split=True, expires=expires_iso,
-                       parts=[_part(f"{name}-stego.{ext}", c, r, ext, i)
-                              for i, (name, c, r) in enumerate(zip((stem, stem2), (cover, cover2), results))])
+        return jsonify(ok=True, split=True,
+                       parts=[_part(name, c, r, ext, i)
+                              for i, (name, c, r) in enumerate(zip(names, (cover, cover2), results))])
 
     more = _extra_covers()
     if more is None:
@@ -971,21 +1124,21 @@ def hide_secret():
             pieces = extras.chain_pieces(data, room)
             if pieces is None:
                 return fail("Still too long. Add another picture.")
-            total = len(pieces)
+            names = _file_names([covers[i][1] for i, _ in pieces], ext)
             made = [(covers[i], img.embed(covers[i][0], piece, password=password, output_format=fmt, max_side=_side(fmt))) for i, piece in pieces]
-            return jsonify(ok=True, chain=True, expires=expires_iso,
-                           parts=[_part(f"{covers[i][1]}-{k}-of-{total}-stego.{ext}", covers[i][0], r, ext, i)
-                                  for k, ((i, _), (_, r)) in enumerate(zip(pieces, made), 1)])
+            return jsonify(ok=True, chain=True,
+                           parts=[_part(name, covers[i][0], r, ext, i)
+                                  for name, ((i, _), (_, r)) in zip(names, zip(pieces, made))])
 
     result = img.embed(cover, message, password=password, output_format=fmt, max_side=_side(fmt))
     mid = None
     if automatic:
         mid, error = _save_automatic(recipient, "image", password, result.image,
-                                     f"{stem}-stego.{ext}", MIMES[ext], external_only)
+                                     f"{stem}.{ext}", MIMES[ext], external_only)
         if error:
             return fail(error)
     resp = send_file(io.BytesIO(result.image), mimetype=MIMES[ext], as_attachment=True,
-                     download_name=f"{stem}-stego.{ext}")
+                     download_name=f"{stem}.{ext}")
     # "Did it change?" proof for the result panel: how different the picture is from the original.
     try:
         q = img.measure(cover, result.image)
@@ -997,8 +1150,6 @@ def hide_secret():
     if mid:
         resp.headers["X-Stego-Auto-Id"] = mid
         resp.headers["X-Stego-Recipient"] = recipient["handle"]
-    if expires_iso:
-        resp.headers["X-Stego-Expires"] = expires_iso
     return resp
 
 
@@ -1030,7 +1181,6 @@ def reveal_secret():
     The password is optional: a message hidden without one opens without one,
     and a locked message without a password just answers "needs its password".
     Wrong passwords are counted: after TRY_LIMIT in TRY_WINDOW the account is asked to wait.
-    A message past its self-destruct date is refused.
     """
     auto_id = request.form.get("auto_message_id")
     auto_row = None
@@ -1112,10 +1262,8 @@ def reveal_secret():
             attempts.fail(*keys)
         raise
     attempts.clear(mine)
-    secret, expires = extras.unwrap_expiry(secret)
-    if expires and _now().replace(tzinfo=timezone.utc) >= expires:
-        return fail(f"This message self-destructed on {expires.strftime('%d %b %Y, %H:%M')} UTC.", "expired", 410)
-    out = dict(ok=True, message=secret, expires=expires.strftime("%Y-%m-%dT%H:%M:%SZ") if expires else None)
+    secret = extras.strip_legacy_expiry(secret)   # pictures made before self-destruct was removed still read cleanly
+    out = dict(ok=True, message=secret)
     if auto_row:
         out["automatic"] = True
         if auto_id:

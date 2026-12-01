@@ -37,19 +37,19 @@ Stego Studio uses **both**: it hides the message and, when the user adds a passw
 
 | Feature | Description |
 |---|---|
-| **Accounts** | Sign up with e-mail and password. For local testing, account email ownership is **not verified**. Real verification by emailed code is opt-in with SMTP configuration. |
+| **Accounts** | Sign up with e-mail and password. **E-mail verification is mandatory:** a 6-digit code (valid 10 minutes, 5 tries) is e-mailed through Gmail SMTP and an unverified account cannot sign in or use anything. The sender password lives in `Member 3/data/mail.env`, which is not committed. |
 | **Hide** | Upload a picture (PNG, JPEG, BMP or HEIC) or pick one from the gallery, **or** write a cover sentence; type the secret. A meter shows how much still fits. The result appears with **Download** (pictures) or **Copy** / `.txt` (text). |
 | **Password lock** | In manual mode, users can encrypt with their own password. Without the lock, the message is only hidden and can be read by anyone who extracts it. |
 | **Automatic inbox (local prototype)** | Select another registered account, encrypt text or a picture with a fresh server-generated secret, and save the stego result in that recipient's website inbox. The server can decrypt; this is NOT end-to-end encryption. |
-| **Self-destruct** | With the lock on, the message can expire after 1 hour, 1 day, 7 days or 30 days. After that, Reveal refuses it. |
 | **Split into two pictures** | The message is split into two halves, each hidden in its own picture. Each half alone is random noise; only both together give the message. |
 | **Add another picture** | When the message is too long for one picture, more pictures can be added until it fits. Each picture holds the next numbered piece. Several results can be browsed with arrows and downloaded one by one or all at once as a `.zip`. |
 | **QR code** | Stego text can be shown as a QR code, to scan with a phone and paste into Reveal. |
-| **Reveal** | Upload the stego picture (or all the pictures of a split or spread message, **in any order**) or paste the stego text, enter the password if it has one, and the message appears. Reveal works out by itself whether the pictures are halves or pieces, and says which one is missing. An X-ray view shows the hidden-bit layer of a picture. |
+| **Reveal** | Upload the stego picture (or all the pictures of a split or spread message, **in any order**) or paste the stego text, enter the password if it has one, and the message appears. Reveal works out by itself whether the pictures are halves or pieces, and says which one is missing. |
 | **Gallery** | 10 built-in cover pictures plus the user's own saved pictures. |
+| **Generate with AI** | Makes a brand-new cover picture from a prompt or at random. It asks for the size and how much you want to hide and shows the capacity of each choice. With an AI engine the prompt goes to that service; the picture is never stored. |
 | **Learn** | Explains how the app hides messages, with an interactive **step-by-step walkthrough** on a real picture or sentence, plus a comparison with other methods and apps. |
 | **History** | A log of every hide and reveal (including failures such as a wrong password), with filters, delete and CSV export. The secret itself is never stored. |
-| **Testing** | Runs the team's automated tests live, one by one, with each test's code a click away; step-by-step demos of the damage test and the birthday attack; a "Can it be detected?" check that runs the detectors on one picture or text (with a blind heatmap, a comparison with the original and a "wipe it like a censor" button); and the measured results, one chart at a time. To run every test from this tab, start the website with Member 5's Python environment (see `Member 5/README.md`). |
+| **Testing** | Runs the team's automated tests live, one by one, with each test's code a click away; step-by-step demos of the damage test and the birthday attack; a "Can it be detected?" check that runs every detector on one picture or text; and the measured results, one chart at a time. To run every test from this tab, start the website with Member 5's Python environment (see `Member 5/README.md`). |
 | **Settings** | Name, password, profile picture, dark mode, accent colour, **language (English or Arabic, right-to-left)**, delete account. Learn, History and Testing stay in English. |
 
 ---
@@ -89,7 +89,6 @@ In Arabic text only U+200B (`0`) and U+2060 (`1`) are used, **1 bit** each. New 
 ### 3.5 Extra options (built on top of 3.1–3.4)
 These live in `Member 3/extras.py`. They change only *what* is hidden; the hiding itself is still done by Member 1's and Member 2's code.
 
-- **Self-destruct.** The expiry date is written in front of the message (23 bytes) **before** it is hidden, so it travels inside the encrypted part. Changing it breaks the AES-GCM check. That is why it needs the password lock. The website refuses to reveal after the date.
 - **Split into two pictures (2-of-2 XOR secret sharing).** A random pad *R* as long as the message is made. Picture 1 holds *R*; picture 2 holds *message XOR R*. Each half on its own is uniformly random and says nothing about the message; XOR-ing both halves gives it back. Each half carries a 16-byte label (tag `SPLIT1`, a random message id, half number).
 - **Spread over several pictures.** The message is cut into pieces that fit each picture's capacity. Each piece carries a 17-byte label (tag `CHAIN1`, message id, piece number, number of pieces), so Reveal can put them back in order and name any missing piece. Up to 10 pictures; only as many as needed are used.
 - **QR code.** The stego text is encoded with the `segno` library. Each invisible character takes 3 bytes in a QR code, so only short messages fit.
@@ -111,16 +110,16 @@ These live in `Member 3/extras.py`. They change only *what* is hidden; the hidin
 ├── Member 2/   Text steganography (zero-width algorithm used by the website, research)
 ├── Member 3/   The Stego Studio website (Flask)
 ├── Member 4/   Learn tab, step-by-step walkthrough, History tab, research
-└── Member 5/   Automated tests, capacity and distortion evaluation, steganalysis experiments (classic, fusion, machine learning, rich model, pooled, JPEG, text benchmark) and hardening, birthday attack experiment, Testing tab
+└── Member 5/   Automated tests, capacity and distortion evaluation, detection and hardening experiments, birthday attack experiment, Testing tab
 ```
 
 | Member | Responsibility | Main files |
 |---|---|---|
 | **1: Image steganography** | Image algorithms: texture-adaptive matrix embedding (PNG/BMP), JPEG DCT method, capacity, quality measurement, tests | `Member 1/image_stego.py`, `Member 1/support/` |
 | **2: Text steganography** | Zero-width text algorithm (English and Arabic, optional password) used by the website, and research | `Member 2/text_stega.py`, `Member 2/Research.md` |
-| **3: Main web application & integration** | Flask website: accounts, Hide and Reveal, gallery, database; self-destruct, split, multi-picture, QR and Arabic interface; connects Member 1 and Member 2 | `Member 3/app.py`, `Member 3/extras.py`, `Member 3/templates/`, `Member 3/static/` (incl. `i18n.js`) |
+| **3: Main web application & integration** | Flask website: accounts, Hide and Reveal, gallery, database; split, multi-picture, QR, AI picture generator and Arabic interface; connects Member 1 and Member 2 | `Member 3/app.py`, `Member 3/extras.py`, `Member 3/templates/`, `Member 3/static/` (incl. `i18n.js`) |
 | **4: Educational & convenience features** | Learn tab, step-by-step visualisation of the real algorithms, History tab, research on similar applications | `Member 4/` |
-| **5: Testing, evaluation & birthday attack** | Automated tests, distortion and capacity measurements, detection experiment (steganalysis), hardening experiment (±1 changes instead of flips), fusion, machine-learning, rich-model, pooled and JPEG steganalysis, a text-detection benchmark, birthday attack experiment, Testing tab | `Member 5/tests/`, `Member 5/evaluate_images.py`, `Member 5/evaluate_text.py`, `Member 5/detect.py`, `Member 5/steganalysis.py`, `Member 5/hardening.py`, `Member 5/fusion_steganalysis.py`, `Member 5/ml_steganalysis.py`, `Member 5/pooled_steganalysis.py`, `Member 5/jpeg_steganalysis.py`, `Member 5/srm_steganalysis.py`, `Member 5/text_benchmark.py`, `Member 5/birthday_attack.py`, `Member 5/member5.py`, `Member 5/results/` |
+| **5: Testing, evaluation & birthday attack** | Automated tests, distortion and capacity measurements, detection experiment (steganalysis), hardening experiment (±1 changes instead of flips), fusion of all detectors, birthday attack experiment, Testing tab | `Member 5/tests/`, `Member 5/evaluate_images.py`, `Member 5/evaluate_text.py`, `Member 5/detect.py`, `Member 5/steganalysis.py`, `Member 5/hardening.py`, `Member 5/fusion_steganalysis.py`, `Member 5/birthday_attack.py`, `Member 5/member5.py`, `Member 5/results/` |
 
 Each member folder has its own README with more detail. Member 1's `support/TECHNICAL_GUIDE.md` documents the image algorithms in depth, and `Member 4/docs/research-similar-apps.md` compares Stego Studio with existing tools (OpenStego, Steghide, StegOnline, StegCloak, SNOW, Steganography Studio).
 
@@ -163,9 +162,9 @@ From the repository root:
 ```sh
 PYTHONPATH="Member 1" python -m unittest discover -s "Member 1/support/tests" -v   # image algorithms (JPEG and HEIC included)
 python -m unittest discover -s "Member 4/tests" -v           # Learn traces + History
-python -m unittest discover -s "Member 5/tests" -v           # 425 tests: all algorithms, website and its extras, History, detection (classic, fusion, machine learning, rich model, pooled, JPEG, text benchmark), hardening, birthday maths, Testing tab
+python -m unittest discover -s "Member 5/tests" -v           # 265 tests: all algorithms, website and its extras, History, detection, hardening, fusion, birthday maths, Testing tab
 ```
-Member 4's tests also check that every group of 7 values changes at most one value by exactly 1, and that the secret message is never written to the history. Member 5's folder also measures capacity and image distortion, measures the text carrier's overhead and robustness, tests whether hidden messages can be detected (steganalysis: classic detectors alone and combined, machine learning, many pictures from one sender, the JPEG mode) and how the team's picture method can be made harder to detect, and runs the birthday attack experiment on the CRC-32 checksum; results and charts are in `Member 5/results/` and summarised in `Member 5/README.md`.
+Member 4's tests also check that every group of 7 values changes at most one value by exactly 1, and that the secret message is never written to the history. Member 5's folder also measures capacity and image distortion, measures the text carrier's overhead and robustness, tests whether hidden messages can be detected (steganalysis) and how the team's picture method can be made harder to detect, and runs the birthday attack experiment on the CRC-32 checksum; results and charts are in `Member 5/results/` and summarised in `Member 5/README.md`.
 
 ---
 
@@ -173,7 +172,7 @@ Member 4's tests also check that every group of 7 values changes at most one val
 - The server stores **nothing that is hidden or revealed**: Hide builds the stego picture or text in memory and returns it, and Reveal reads the upload and forgets it.
 - The History tab stores **only the length** of each message, never its content.
 - The password lock (AES-256-GCM) is on by default. Without it a message is only hidden, not protected: anyone with the app can read it. Share the password another way, e.g. by phone.
-- The **self-destruct date is enforced by the website**, not by the encryption: someone with the password and the raw algorithms (Member 1 or 2) could still read an expired message.
+- Downloaded pictures are named `picture-xxxx.png` (never "stego"), and the built-in gallery pictures are public, so the website never sends them at full size (previews are lossy and login-only; the Changes map for a gallery cover is drawn on the server). Pictures from **Generate with AI**, your own pictures and uploads are the safest covers, because nobody else has the original.
 - A **split** message is safe even if one picture is intercepted: one half alone is random noise.
 - Wrong passwords are limited: after 5 in 15 minutes, Reveal and Sign in ask the account to wait.
 

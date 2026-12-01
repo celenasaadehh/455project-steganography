@@ -77,7 +77,7 @@ def main() -> int:
         print(f"Test e-mail sent to {user}. Check the inbox (and the spam folder).")
 
     print("\nDone. Restart the website (stop it with Ctrl+C, then run: python app.py).")
-    print("E-mail codes are now ON automatically. Accounts that were made before must confirm their e-mail the next time they sign in.")
+    print("The sender mailbox is ready. E-mail verification is mandatory: every account must confirm its e-mail with a 6-digit code (10 minutes). Restart the server now. Accounts made before must confirm the next time they sign in.")
     return 0
 
 

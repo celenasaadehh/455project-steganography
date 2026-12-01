@@ -201,7 +201,7 @@
   }));
 
   /* ================= QUIZ ================= */
-  // A bank of 22 questions: each try shows 5 of them, in a random order, with the answers shuffled too.
+  // A bank of 21 questions: each try shows 5 of them, in a random order, with the answers shuffled too.
   // c = index of the right answer in a; part = the Learn part that explains it.
   const QUIZ = [
     { q: 'What does steganography hide?', a: ['What a message says', 'That a message exists at all', 'Who sent the message'], c: 1,
@@ -234,8 +234,6 @@
       why: 'The server keeps the key for that receiver\'s account only. Anyone else gets nothing.', part: 'lock' },
     { q: 'Is automatic mode end-to-end encryption?', a: ['Yes', 'No: the server holds the keys', 'Only for pictures'], c: 1,
       why: 'It is a trusted-server design: the server could unlock the secret. For full privacy, share a password another way.', part: 'lock' },
-    { q: 'Why does self-destruct need the password lock?', a: ['Without encryption, anyone could edit the date', 'The date is too long to hide otherwise', 'It doesn\'t, it works without one'], c: 0,
-      why: 'Inside the encrypted part, changing the date breaks the seal. Without the lock, the date could be edited and the CRC recomputed.', part: 'extras' },
     { q: 'You intercept only one of the two "split" pictures. What can you learn?', a: ['Half the secret', 'The first letters', 'Nothing: it is random noise'], c: 2,
       why: 'Each half alone is like a one-time pad: random noise. Only both together give the secret.', part: 'extras' },
     { q: 'Your secret is too long for one picture. What can you do?', a: ['Add more pictures (up to 10)', 'Nothing, it must be shortened', 'Use a longer password'], c: 0,
