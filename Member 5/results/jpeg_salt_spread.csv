@@ -1,0 +1,55 @@
+hiding_mode,message,detector,runs,auc_this_run,auc_lowest,auc_highest,caught_this_run,caught_lowest,caught_highest
+JPEG mode,10 bytes,RS analysis,5,0.553,0.551,0.629,0.157,0.137,0.176
+JPEG mode,10 bytes,SPA,5,0.594,0.594,0.652,0.216,0.157,0.216
+JPEG mode,10 bytes,WS,5,0.527,0.436,0.535,0.157,0.078,0.176
+JPEG mode,10 bytes,Calibrated blockiness,5,0.999,0.999,1.0,1.0,1.0,1.0
+JPEG mode,10 bytes,"Mode map, highest mode",5,0.861,0.86,0.869,0.431,0.412,0.431
+JPEG mode,10 bytes,"Mode map, top 4",5,0.855,0.855,0.858,0.412,0.412,0.412
+JPEG mode,10 bytes,Calibrated histogram,5,0.997,0.996,0.997,1.0,1.0,1.0
+JPEG mode,10 bytes,Payload estimate,5,0.922,0.921,0.923,0.176,0.176,0.196
+JPEG mode,10 bytes,"Fisher, blind features",5,0.995,0.995,0.996,0.961,0.961,0.961
+JPEG mode,10 bytes,"Fisher, 6 features",5,1.0,1.0,1.0,1.0,1.0,1.0
+JPEG mode,10 bytes,Best detector,5,1.0,1.0,1.0,1.0,1.0,1.0
+"PNG mode, team's flips",10 bytes,Chi-square,5,0.505,0.501,0.505,0.059,0.039,0.059
+"PNG mode, team's flips",10 bytes,RS analysis,5,0.526,0.521,0.527,0.039,0.039,0.039
+"PNG mode, team's flips",10 bytes,SPA,5,0.526,0.523,0.527,0.039,0.039,0.059
+"PNG mode, team's flips",10 bytes,WS,5,0.553,0.553,0.558,0.059,0.039,0.059
+"PNG mode, team's flips",10 bytes,HCF-COM,5,0.501,0.499,0.505,0.039,0.039,0.059
+"PNG mode, team's flips",10 bytes,Adjacency HCF-COM,5,0.501,0.499,0.503,0.059,0.039,0.059
+"PNG mode, team's flips",10 bytes,ALE,5,0.503,0.503,0.506,0.039,0.039,0.059
+"PNG mode, team's flips",10 bytes,Best detector,5,0.553,0.553,0.558,0.059,0.039,0.059
+"PNG mode, safe ±1",10 bytes,Chi-square,5,0.502,0.499,0.502,0.059,0.039,0.059
+"PNG mode, safe ±1",10 bytes,RS analysis,5,0.503,0.494,0.503,0.059,0.039,0.059
+"PNG mode, safe ±1",10 bytes,SPA,5,0.507,0.498,0.507,0.039,0.039,0.059
+"PNG mode, safe ±1",10 bytes,WS,5,0.507,0.504,0.509,0.059,0.02,0.059
+"PNG mode, safe ±1",10 bytes,HCF-COM,5,0.499,0.494,0.504,0.059,0.039,0.059
+"PNG mode, safe ±1",10 bytes,Adjacency HCF-COM,5,0.504,0.498,0.504,0.059,0.039,0.059
+"PNG mode, safe ±1",10 bytes,ALE,5,0.502,0.502,0.506,0.059,0.039,0.059
+"PNG mode, safe ±1",10 bytes,Best detector,5,0.507,0.505,0.509,0.039,0.039,0.059
+JPEG mode,59 bytes (full JPEG capacity),RS analysis,5,0.554,0.554,0.647,0.235,0.157,0.235
+JPEG mode,59 bytes (full JPEG capacity),SPA,5,0.643,0.631,0.667,0.235,0.216,0.255
+JPEG mode,59 bytes (full JPEG capacity),WS,5,0.479,0.464,0.523,0.118,0.118,0.196
+JPEG mode,59 bytes (full JPEG capacity),Calibrated blockiness,5,1.0,1.0,1.0,1.0,1.0,1.0
+JPEG mode,59 bytes (full JPEG capacity),"Mode map, highest mode",5,0.903,0.902,0.908,0.431,0.431,0.431
+JPEG mode,59 bytes (full JPEG capacity),"Mode map, top 4",5,0.902,0.902,0.903,0.412,0.412,0.412
+JPEG mode,59 bytes (full JPEG capacity),Calibrated histogram,5,0.997,0.997,0.998,1.0,1.0,1.0
+JPEG mode,59 bytes (full JPEG capacity),Payload estimate,5,1.0,1.0,1.0,1.0,1.0,1.0
+JPEG mode,59 bytes (full JPEG capacity),"Fisher, blind features",5,1.0,0.999,1.0,1.0,1.0,1.0
+JPEG mode,59 bytes (full JPEG capacity),"Fisher, 6 features",5,1.0,1.0,1.0,1.0,1.0,1.0
+JPEG mode,59 bytes (full JPEG capacity),Best detector,5,1.0,1.0,1.0,1.0,1.0,1.0
+"PNG mode, team's flips",Full capacity of each mode,Chi-square,5,0.52,0.512,0.524,0.078,0.059,0.098
+"PNG mode, team's flips",Full capacity of each mode,RS analysis,5,0.882,0.879,0.899,0.157,0.157,0.196
+"PNG mode, team's flips",Full capacity of each mode,SPA,5,0.91,0.896,0.912,0.412,0.392,0.412
+"PNG mode, team's flips",Full capacity of each mode,WS,5,0.912,0.886,0.912,0.196,0.157,0.216
+"PNG mode, team's flips",Full capacity of each mode,HCF-COM,5,0.557,0.557,0.566,0.02,0.02,0.059
+"PNG mode, team's flips",Full capacity of each mode,Adjacency HCF-COM,5,0.49,0.478,0.49,0.0,0.0,0.02
+"PNG mode, team's flips",Full capacity of each mode,ALE,5,0.507,0.494,0.513,0.078,0.059,0.098
+"PNG mode, team's flips",Full capacity of each mode,Best detector,5,0.912,0.898,0.912,0.196,0.157,0.392
+"PNG mode, safe ±1",Full capacity of each mode,Chi-square,5,0.507,0.495,0.509,0.039,0.039,0.098
+"PNG mode, safe ±1",Full capacity of each mode,RS analysis,5,0.554,0.523,0.554,0.059,0.039,0.059
+"PNG mode, safe ±1",Full capacity of each mode,SPA,5,0.556,0.517,0.556,0.02,0.02,0.078
+"PNG mode, safe ±1",Full capacity of each mode,WS,5,0.573,0.507,0.573,0.078,0.039,0.078
+"PNG mode, safe ±1",Full capacity of each mode,HCF-COM,5,0.502,0.486,0.504,0.059,0.02,0.078
+"PNG mode, safe ±1",Full capacity of each mode,Adjacency HCF-COM,5,0.523,0.5,0.523,0.059,0.059,0.059
+"PNG mode, safe ±1",Full capacity of each mode,ALE,5,0.523,0.499,0.523,0.137,0.078,0.137
+"PNG mode, safe ±1",Full capacity of each mode,Best detector,5,0.573,0.537,0.573,0.078,0.039,0.078

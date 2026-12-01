@@ -203,10 +203,13 @@ class TestResults(TabTestCase):
         safe = max(float(r["auc"]) for r in hardening if r["method"] == "Safe ±1")
         formats = [r for r in self.table("detect_format") if r["pictures"].startswith("team's method")]
         header = f"{sum(int(r['flagged']) for r in formats)} / {sum(int(r['count']) for r in formats)}"
+        small = {r["hiding_mode"]: float(r["caught_at_5_percent_false_alarms"]) for r in self.table("jpeg_png_comparison")
+                 if r["message"] == "10 bytes"}
+        jpeg = f"{next(v for k, v in small.items() if k.startswith('JPEG')):.0%} vs {next(v for k, v in small.items() if 'flips' in k):.0%}"
         tries = next(float(r["measured_mean_tries"]) for r in self.table("birthday_digest_sizes") if r["check_value_bits"] == "32")
         swap = self.table("birthday_attack_on_project")[0]["text_swap_accepted"] == "True"
         self.assertEqual(values, [f"{int(capacity['capacity_bytes']):,} B", f"{team_psnr:.1f} dB",
-                                  f"{min(caught):.0%}–{max(caught):.0%}", header, f"{flips:.2f} → {safe:.2f}", f"{tries:,.0f}",
+                                  f"{min(caught):.0%}–{max(caught):.0%}", header, f"{flips:.2f} → {safe:.2f}", jpeg, f"{tries:,.0f}",
                                   "Accepted" if swap else "Rejected"])
         reply = self.signed_in().get("/api/testing/results").get_json()
         self.assertEqual([n["value"] for n in reply["numbers"]], values)

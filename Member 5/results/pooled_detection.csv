@@ -1,0 +1,865 @@
+pictures_used,method,bits_per_colour_value,detector,pictures,auc,split_auc_q05,split_auc_q95,photo_se,auc_lowest_without_one_photo,photo_left_out_for_lowest,auc_highest_without_one_photo,photo_left_out_for_highest,auc_if_independent
+all tiles,Random LSB,0.02,WS mean,1,0.739,0.626,0.847,0.061,0.718,moon,0.78,grass,0.739
+all tiles,Random LSB,0.02,WS median,1,0.739,0.626,0.847,0.061,0.718,moon,0.78,grass,0.739
+all tiles,Random LSB,0.02,SPA mean,1,0.675,0.526,0.811,0.055,0.655,cell,0.7,grass,0.675
+all tiles,Random LSB,0.02,SPA median,1,0.675,0.526,0.811,0.055,0.655,cell,0.7,grass,0.675
+all tiles,Team's method (flips),0.02,WS mean,1,0.625,0.496,0.742,0.042,0.605,moon,0.65,grass,0.625
+all tiles,Team's method (flips),0.02,WS median,1,0.625,0.496,0.742,0.042,0.605,moon,0.65,grass,0.625
+all tiles,Team's method (flips),0.02,SPA mean,1,0.586,0.427,0.725,0.033,0.569,moon,0.6,hubble_deep_field,0.586
+all tiles,Team's method (flips),0.02,SPA median,1,0.586,0.427,0.725,0.033,0.569,moon,0.6,hubble_deep_field,0.586
+all tiles,Team's method (safe ±1),0.02,WS mean,1,0.499,0.37,0.628,0.006,0.496,camera,0.501,chelsea,0.499
+all tiles,Team's method (safe ±1),0.02,WS median,1,0.499,0.37,0.628,0.006,0.496,camera,0.501,chelsea,0.499
+all tiles,Team's method (safe ±1),0.02,SPA mean,1,0.506,0.357,0.644,0.005,0.504,retina,0.51,grass,0.506
+all tiles,Team's method (safe ±1),0.02,SPA median,1,0.506,0.357,0.644,0.005,0.504,retina,0.51,grass,0.506
+all tiles,"Team's method (safe ±1, no forced flips)",0.02,WS mean,1,0.498,0.368,0.628,0.007,0.495,immunohistochemistry,0.501,grass,0.498
+all tiles,"Team's method (safe ±1, no forced flips)",0.02,WS median,1,0.498,0.368,0.628,0.007,0.495,immunohistochemistry,0.501,grass,0.498
+all tiles,"Team's method (safe ±1, no forced flips)",0.02,SPA mean,1,0.509,0.36,0.646,0.004,0.506,immunohistochemistry,0.51,brick,0.509
+all tiles,"Team's method (safe ±1, no forced flips)",0.02,SPA median,1,0.509,0.36,0.646,0.004,0.506,immunohistochemistry,0.51,brick,0.509
+all tiles,Random LSB,0.05,WS mean,1,0.822,0.723,0.917,0.06,0.806,moon,0.869,grass,0.822
+all tiles,Random LSB,0.05,WS median,1,0.822,0.723,0.917,0.06,0.806,moon,0.869,grass,0.822
+all tiles,Random LSB,0.05,SPA mean,1,0.774,0.638,0.892,0.058,0.758,cell,0.807,grass,0.774
+all tiles,Random LSB,0.05,SPA median,1,0.774,0.638,0.892,0.058,0.758,cell,0.807,grass,0.774
+all tiles,Team's method (flips),0.05,WS mean,1,0.702,0.577,0.816,0.053,0.68,moon,0.734,grass,0.702
+all tiles,Team's method (flips),0.05,WS median,1,0.702,0.577,0.816,0.053,0.68,moon,0.734,grass,0.702
+all tiles,Team's method (flips),0.05,SPA mean,1,0.644,0.498,0.782,0.048,0.623,moon,0.668,gravel,0.644
+all tiles,Team's method (flips),0.05,SPA median,1,0.644,0.498,0.782,0.048,0.623,moon,0.668,gravel,0.644
+all tiles,Team's method (safe ±1),0.05,WS mean,1,0.513,0.378,0.647,0.009,0.508,retina,0.517,hubble_deep_field,0.513
+all tiles,Team's method (safe ±1),0.05,WS median,1,0.513,0.378,0.647,0.009,0.508,retina,0.517,hubble_deep_field,0.513
+all tiles,Team's method (safe ±1),0.05,SPA mean,1,0.507,0.36,0.648,0.011,0.503,retina,0.512,hubble_deep_field,0.507
+all tiles,Team's method (safe ±1),0.05,SPA median,1,0.507,0.36,0.648,0.011,0.503,retina,0.512,hubble_deep_field,0.507
+all tiles,"Team's method (safe ±1, no forced flips)",0.05,WS mean,1,0.504,0.375,0.63,0.009,0.499,camera,0.508,grass,0.504
+all tiles,"Team's method (safe ±1, no forced flips)",0.05,WS median,1,0.504,0.375,0.63,0.009,0.499,camera,0.508,grass,0.504
+all tiles,"Team's method (safe ±1, no forced flips)",0.05,SPA mean,1,0.515,0.362,0.662,0.008,0.511,grass,0.519,gravel,0.515
+all tiles,"Team's method (safe ±1, no forced flips)",0.05,SPA median,1,0.515,0.362,0.662,0.008,0.511,grass,0.519,gravel,0.515
+all tiles,Random LSB,0.1,WS mean,1,0.883,0.793,0.964,0.054,0.87,moon,0.927,grass,0.883
+all tiles,Random LSB,0.1,WS median,1,0.883,0.793,0.964,0.054,0.87,moon,0.927,grass,0.883
+all tiles,Random LSB,0.1,SPA mean,1,0.866,0.768,0.953,0.055,0.855,cell,0.908,grass,0.866
+all tiles,Random LSB,0.1,SPA median,1,0.866,0.768,0.953,0.055,0.855,cell,0.908,grass,0.866
+all tiles,Team's method (flips),0.1,WS mean,1,0.768,0.661,0.866,0.062,0.746,moon,0.811,grass,0.768
+all tiles,Team's method (flips),0.1,WS median,1,0.768,0.661,0.866,0.062,0.746,moon,0.811,grass,0.768
+all tiles,Team's method (flips),0.1,SPA mean,1,0.71,0.565,0.839,0.056,0.688,moon,0.74,grass,0.71
+all tiles,Team's method (flips),0.1,SPA median,1,0.71,0.565,0.839,0.056,0.688,moon,0.74,grass,0.71
+all tiles,Team's method (safe ±1),0.1,WS mean,1,0.509,0.379,0.635,0.009,0.505,clock,0.513,coins,0.509
+all tiles,Team's method (safe ±1),0.1,WS median,1,0.509,0.379,0.635,0.009,0.505,clock,0.513,coins,0.509
+all tiles,Team's method (safe ±1),0.1,SPA mean,1,0.518,0.377,0.653,0.014,0.513,retina,0.527,gravel,0.518
+all tiles,Team's method (safe ±1),0.1,SPA median,1,0.518,0.377,0.653,0.014,0.513,retina,0.527,gravel,0.518
+all tiles,"Team's method (safe ±1, no forced flips)",0.1,WS mean,1,0.502,0.382,0.618,0.014,0.494,hubble_deep_field,0.508,grass,0.502
+all tiles,"Team's method (safe ±1, no forced flips)",0.1,WS median,1,0.502,0.382,0.618,0.014,0.494,hubble_deep_field,0.508,grass,0.502
+all tiles,"Team's method (safe ±1, no forced flips)",0.1,SPA mean,1,0.521,0.369,0.665,0.009,0.518,cell,0.526,hubble_deep_field,0.521
+all tiles,"Team's method (safe ±1, no forced flips)",0.1,SPA median,1,0.521,0.369,0.665,0.009,0.518,cell,0.526,hubble_deep_field,0.521
+all tiles,Random LSB,0.02,WS mean,2,0.738,0.617,0.852,0.081,0.716,moon,0.808,grass,0.817
+all tiles,Random LSB,0.02,WS median,2,0.738,0.617,0.852,0.081,0.716,moon,0.808,grass,0.817
+all tiles,Random LSB,0.02,SPA mean,2,0.675,0.523,0.82,0.061,0.659,brick,0.715,grass,0.739
+all tiles,Random LSB,0.02,SPA median,2,0.675,0.523,0.82,0.061,0.659,brick,0.715,grass,0.739
+all tiles,Team's method (flips),0.02,WS mean,2,0.619,0.486,0.748,0.057,0.6,moon,0.665,grass,0.674
+all tiles,Team's method (flips),0.02,WS median,2,0.619,0.486,0.748,0.057,0.6,moon,0.665,grass,0.674
+all tiles,Team's method (flips),0.02,SPA mean,2,0.58,0.415,0.743,0.031,0.569,cell,0.596,grass,0.621
+all tiles,Team's method (flips),0.02,SPA median,2,0.58,0.415,0.743,0.031,0.569,cell,0.596,grass,0.621
+all tiles,Team's method (safe ±1),0.02,WS mean,2,0.511,0.368,0.657,0.01,0.503,retina,0.515,grass,0.499
+all tiles,Team's method (safe ±1),0.02,WS median,2,0.511,0.368,0.657,0.01,0.503,retina,0.515,grass,0.499
+all tiles,Team's method (safe ±1),0.02,SPA mean,2,0.506,0.347,0.678,0.007,0.503,immunohistochemistry,0.512,grass,0.508
+all tiles,Team's method (safe ±1),0.02,SPA median,2,0.506,0.347,0.678,0.007,0.503,immunohistochemistry,0.512,grass,0.508
+all tiles,"Team's method (safe ±1, no forced flips)",0.02,WS mean,2,0.504,0.365,0.642,0.005,0.503,astronaut,0.508,grass,0.497
+all tiles,"Team's method (safe ±1, no forced flips)",0.02,WS median,2,0.504,0.365,0.642,0.005,0.503,astronaut,0.508,grass,0.497
+all tiles,"Team's method (safe ±1, no forced flips)",0.02,SPA mean,2,0.511,0.349,0.684,0.004,0.508,immunohistochemistry,0.512,chelsea,0.513
+all tiles,"Team's method (safe ±1, no forced flips)",0.02,SPA median,2,0.511,0.349,0.684,0.004,0.508,immunohistochemistry,0.512,chelsea,0.513
+all tiles,Random LSB,0.05,WS mean,2,0.839,0.726,0.936,0.075,0.821,moon,0.907,grass,0.904
+all tiles,Random LSB,0.05,WS median,2,0.839,0.726,0.936,0.075,0.821,moon,0.907,grass,0.904
+all tiles,Random LSB,0.05,SPA mean,2,0.804,0.676,0.918,0.067,0.79,brick,0.859,grass,0.856
+all tiles,Random LSB,0.05,SPA median,2,0.804,0.676,0.918,0.067,0.79,brick,0.859,grass,0.856
+all tiles,Team's method (flips),0.05,WS mean,2,0.698,0.558,0.83,0.064,0.675,moon,0.745,grass,0.773
+all tiles,Team's method (flips),0.05,WS median,2,0.698,0.558,0.83,0.064,0.675,moon,0.745,grass,0.773
+all tiles,Team's method (flips),0.05,SPA mean,2,0.641,0.481,0.8,0.051,0.625,moon,0.674,gravel,0.699
+all tiles,Team's method (flips),0.05,SPA median,2,0.641,0.481,0.8,0.051,0.625,moon,0.674,gravel,0.699
+all tiles,Team's method (safe ±1),0.05,WS mean,2,0.519,0.374,0.665,0.015,0.509,retina,0.528,grass,0.518
+all tiles,Team's method (safe ±1),0.05,WS median,2,0.519,0.374,0.665,0.015,0.509,retina,0.528,grass,0.518
+all tiles,Team's method (safe ±1),0.05,SPA mean,2,0.504,0.345,0.676,0.009,0.5,retina,0.509,hubble_deep_field,0.51
+all tiles,Team's method (safe ±1),0.05,SPA median,2,0.504,0.345,0.676,0.009,0.5,retina,0.509,hubble_deep_field,0.51
+all tiles,"Team's method (safe ±1, no forced flips)",0.05,WS mean,2,0.502,0.368,0.638,0.009,0.499,camera,0.509,grass,0.506
+all tiles,"Team's method (safe ±1, no forced flips)",0.05,WS median,2,0.502,0.368,0.638,0.009,0.499,camera,0.509,grass,0.506
+all tiles,"Team's method (safe ±1, no forced flips)",0.05,SPA mean,2,0.517,0.348,0.695,0.009,0.51,grass,0.52,chelsea,0.521
+all tiles,"Team's method (safe ±1, no forced flips)",0.05,SPA median,2,0.517,0.348,0.695,0.009,0.51,grass,0.52,chelsea,0.521
+all tiles,Random LSB,0.1,WS mean,2,0.907,0.823,0.978,0.057,0.894,moon,0.96,grass,0.954
+all tiles,Random LSB,0.1,WS median,2,0.907,0.823,0.978,0.057,0.894,moon,0.96,grass,0.954
+all tiles,Random LSB,0.1,SPA mean,2,0.899,0.816,0.97,0.052,0.889,cell,0.943,grass,0.941
+all tiles,Random LSB,0.1,SPA median,2,0.899,0.816,0.97,0.052,0.889,cell,0.943,grass,0.941
+all tiles,Team's method (flips),0.1,WS mean,2,0.781,0.664,0.893,0.077,0.758,moon,0.847,grass,0.85
+all tiles,Team's method (flips),0.1,WS median,2,0.781,0.664,0.893,0.077,0.758,moon,0.847,grass,0.85
+all tiles,Team's method (flips),0.1,SPA mean,2,0.728,0.588,0.866,0.066,0.708,moon,0.771,grass,0.783
+all tiles,Team's method (flips),0.1,SPA median,2,0.728,0.588,0.866,0.066,0.708,moon,0.771,grass,0.783
+all tiles,Team's method (safe ±1),0.1,WS mean,2,0.517,0.378,0.651,0.015,0.506,retina,0.525,grass,0.513
+all tiles,Team's method (safe ±1),0.1,WS median,2,0.517,0.378,0.651,0.015,0.506,retina,0.525,grass,0.513
+all tiles,Team's method (safe ±1),0.1,SPA mean,2,0.511,0.35,0.682,0.015,0.506,clock,0.52,gravel,0.525
+all tiles,Team's method (safe ±1),0.1,SPA median,2,0.511,0.35,0.682,0.015,0.506,clock,0.52,gravel,0.525
+all tiles,"Team's method (safe ±1, no forced flips)",0.1,WS mean,2,0.505,0.372,0.633,0.017,0.496,hubble_deep_field,0.519,grass,0.503
+all tiles,"Team's method (safe ±1, no forced flips)",0.1,WS median,2,0.505,0.372,0.633,0.017,0.496,hubble_deep_field,0.519,grass,0.503
+all tiles,"Team's method (safe ±1, no forced flips)",0.1,SPA mean,2,0.52,0.352,0.688,0.008,0.517,cell,0.524,grass,0.53
+all tiles,"Team's method (safe ±1, no forced flips)",0.1,SPA median,2,0.52,0.352,0.688,0.008,0.517,cell,0.524,grass,0.53
+all tiles,Random LSB,0.02,WS mean,5,0.755,0.598,0.904,0.107,0.732,moon,0.857,grass,0.924
+all tiles,Random LSB,0.02,WS median,5,0.926,0.838,0.987,0.05,0.904,cell,0.953,grass,0.924
+all tiles,Random LSB,0.02,SPA mean,5,0.697,0.498,0.866,0.071,0.682,cell,0.758,grass,0.845
+all tiles,Random LSB,0.02,SPA median,5,0.837,0.636,0.97,0.082,0.802,cell,0.881,hubble_deep_field,0.845
+all tiles,Team's method (flips),0.02,WS mean,5,0.616,0.438,0.793,0.081,0.594,retina,0.693,grass,0.762
+all tiles,Team's method (flips),0.02,WS median,5,0.772,0.634,0.894,0.072,0.731,cell,0.806,grass,0.762
+all tiles,Team's method (flips),0.02,SPA mean,5,0.584,0.362,0.785,0.038,0.572,moon,0.615,grass,0.686
+all tiles,Team's method (flips),0.02,SPA median,5,0.701,0.458,0.886,0.074,0.661,moon,0.735,hubble_deep_field,0.686
+all tiles,Team's method (safe ±1),0.02,WS mean,5,0.522,0.327,0.722,0.018,0.505,retina,0.525,coffee,0.498
+all tiles,Team's method (safe ±1),0.02,WS median,5,0.483,0.311,0.665,0.012,0.478,clock,0.489,gravel,0.498
+all tiles,Team's method (safe ±1),0.02,SPA mean,5,0.499,0.285,0.718,0.015,0.495,immunohistochemistry,0.513,grass,0.513
+all tiles,Team's method (safe ±1),0.02,SPA median,5,0.52,0.284,0.754,0.008,0.515,retina,0.523,astronaut,0.513
+all tiles,"Team's method (safe ±1, no forced flips)",0.02,WS mean,5,0.51,0.318,0.71,0.005,0.508,astronaut,0.512,camera,0.496
+all tiles,"Team's method (safe ±1, no forced flips)",0.02,WS median,5,0.488,0.313,0.677,0.018,0.477,immunohistochemistry,0.499,hubble_deep_field,0.496
+all tiles,"Team's method (safe ±1, no forced flips)",0.02,SPA mean,5,0.51,0.284,0.733,0.002,0.509,cell,0.511,brick,0.52
+all tiles,"Team's method (safe ±1, no forced flips)",0.02,SPA median,5,0.524,0.28,0.758,0.01,0.519,immunohistochemistry,0.527,coffee,0.52
+all tiles,Random LSB,0.05,WS mean,5,0.869,0.745,0.973,0.086,0.85,moon,0.95,grass,0.98
+all tiles,Random LSB,0.05,WS median,5,0.977,0.934,1.0,0.021,0.969,moon,0.991,grass,0.98
+all tiles,Random LSB,0.05,SPA mean,5,0.85,0.715,0.951,0.071,0.837,cell,0.919,grass,0.954
+all tiles,Random LSB,0.05,SPA median,5,0.933,0.803,0.999,0.047,0.916,cell,0.961,hubble_deep_field,0.954
+all tiles,Team's method (flips),0.05,WS mean,5,0.713,0.531,0.884,0.088,0.688,retina,0.793,grass,0.882
+all tiles,Team's method (flips),0.05,WS median,5,0.889,0.779,0.97,0.057,0.861,cell,0.919,grass,0.882
+all tiles,Team's method (flips),0.05,SPA mean,5,0.658,0.437,0.84,0.057,0.641,moon,0.699,grass,0.795
+all tiles,Team's method (flips),0.05,SPA median,5,0.793,0.57,0.942,0.087,0.752,moon,0.838,hubble_deep_field,0.795
+all tiles,Team's method (safe ±1),0.05,WS mean,5,0.526,0.331,0.73,0.024,0.505,retina,0.535,grass,0.529
+all tiles,Team's method (safe ±1),0.05,WS median,5,0.517,0.327,0.712,0.019,0.508,camera,0.531,hubble_deep_field,0.529
+all tiles,Team's method (safe ±1),0.05,SPA mean,5,0.5,0.283,0.71,0.012,0.497,cell,0.509,grass,0.516
+all tiles,Team's method (safe ±1),0.05,SPA median,5,0.524,0.283,0.75,0.023,0.514,retina,0.534,grass,0.516
+all tiles,"Team's method (safe ±1, no forced flips)",0.05,WS mean,5,0.501,0.322,0.688,0.011,0.495,retina,0.508,grass,0.509
+all tiles,"Team's method (safe ±1, no forced flips)",0.05,WS median,5,0.51,0.35,0.686,0.023,0.5,hubble_deep_field,0.521,gravel,0.509
+all tiles,"Team's method (safe ±1, no forced flips)",0.05,SPA mean,5,0.518,0.281,0.743,0.012,0.507,grass,0.523,gravel,0.534
+all tiles,"Team's method (safe ±1, no forced flips)",0.05,SPA median,5,0.538,0.29,0.774,0.017,0.527,grass,0.545,gravel,0.534
+all tiles,Random LSB,0.1,WS mean,5,0.942,0.86,0.999,0.042,0.93,moon,0.979,grass,0.996
+all tiles,Random LSB,0.1,WS median,5,0.993,0.964,1.0,0.008,0.99,brick,0.999,grass,0.996
+all tiles,Random LSB,0.1,SPA mean,5,0.956,0.883,0.998,0.029,0.95,brick,0.981,grass,0.993
+all tiles,Random LSB,0.1,SPA median,5,0.987,0.95,1.0,0.013,0.983,cell,0.996,grass,0.993
+all tiles,Team's method (flips),0.1,WS mean,5,0.823,0.659,0.961,0.087,0.798,moon,0.901,grass,0.949
+all tiles,Team's method (flips),0.1,WS median,5,0.947,0.882,0.994,0.04,0.93,cell,0.97,grass,0.949
+all tiles,Team's method (flips),0.1,SPA mean,5,0.771,0.581,0.924,0.069,0.75,moon,0.827,grass,0.892
+all tiles,Team's method (flips),0.1,SPA median,5,0.879,0.704,0.984,0.07,0.847,moon,0.918,hubble_deep_field,0.892
+all tiles,Team's method (safe ±1),0.1,WS mean,5,0.518,0.334,0.707,0.032,0.493,retina,0.538,grass,0.52
+all tiles,Team's method (safe ±1),0.1,WS median,5,0.505,0.339,0.674,0.018,0.497,clock,0.515,coins,0.52
+all tiles,Team's method (safe ±1),0.1,SPA mean,5,0.502,0.293,0.717,0.015,0.497,retina,0.511,grass,0.54
+all tiles,Team's method (safe ±1),0.1,SPA median,5,0.556,0.309,0.776,0.03,0.543,retina,0.572,gravel,0.54
+all tiles,"Team's method (safe ±1, no forced flips)",0.1,WS mean,5,0.502,0.335,0.69,0.028,0.495,hubble_deep_field,0.529,grass,0.504
+all tiles,"Team's method (safe ±1, no forced flips)",0.1,WS median,5,0.499,0.335,0.665,0.03,0.486,hubble_deep_field,0.515,retina,0.504
+all tiles,"Team's method (safe ±1, no forced flips)",0.1,SPA mean,5,0.52,0.286,0.747,0.01,0.517,cell,0.528,grass,0.547
+all tiles,"Team's method (safe ±1, no forced flips)",0.1,SPA median,5,0.554,0.304,0.786,0.016,0.546,cell,0.563,hubble_deep_field,0.547
+all tiles,Random LSB,0.02,WS mean,10,0.793,0.608,0.952,0.116,0.768,moon,0.904,grass,0.979
+all tiles,Random LSB,0.02,WS median,10,0.983,0.941,1.0,0.021,0.972,cell,0.993,grass,0.979
+all tiles,Random LSB,0.02,SPA mean,10,0.749,0.511,0.928,0.072,0.734,cell,0.815,grass,0.924
+all tiles,Random LSB,0.02,SPA median,10,0.908,0.705,0.999,0.079,0.874,cell,0.956,hubble_deep_field,0.924
+all tiles,Team's method (flips),0.02,WS mean,10,0.637,0.417,0.86,0.108,0.607,retina,0.743,grass,0.843
+all tiles,Team's method (flips),0.02,WS median,10,0.865,0.725,0.969,0.079,0.816,cell,0.901,grass,0.843
+all tiles,Team's method (flips),0.02,SPA mean,10,0.603,0.331,0.835,0.044,0.591,moon,0.644,grass,0.754
+all tiles,Team's method (flips),0.02,SPA median,10,0.773,0.466,0.964,0.096,0.725,moon,0.829,hubble_deep_field,0.754
+all tiles,Team's method (safe ±1),0.02,WS mean,10,0.538,0.28,0.81,0.029,0.511,retina,0.55,grass,0.497
+all tiles,Team's method (safe ±1),0.02,WS median,10,0.475,0.238,0.711,0.017,0.467,astronaut,0.484,gravel,0.497
+all tiles,Team's method (safe ±1),0.02,SPA mean,10,0.494,0.228,0.747,0.022,0.489,camera,0.515,grass,0.519
+all tiles,Team's method (safe ±1),0.02,SPA median,10,0.525,0.205,0.824,0.012,0.518,retina,0.53,hubble_deep_field,0.519
+all tiles,"Team's method (safe ±1, no forced flips)",0.02,WS mean,10,0.515,0.262,0.782,0.011,0.511,retina,0.525,grass,0.494
+all tiles,"Team's method (safe ±1, no forced flips)",0.02,WS median,10,0.486,0.242,0.731,0.026,0.471,immunohistochemistry,0.502,hubble_deep_field,0.494
+all tiles,"Team's method (safe ±1, no forced flips)",0.02,SPA mean,10,0.514,0.231,0.772,0.004,0.512,astronaut,0.516,gravel,0.528
+all tiles,"Team's method (safe ±1, no forced flips)",0.02,SPA median,10,0.53,0.204,0.829,0.015,0.522,immunohistochemistry,0.538,hubble_deep_field,0.528
+all tiles,Random LSB,0.05,WS mean,10,0.918,0.796,0.998,0.061,0.9,moon,0.971,grass,0.998
+all tiles,Random LSB,0.05,WS median,10,0.998,0.984,1.0,0.003,0.997,brick,1.0,grass,0.998
+all tiles,Random LSB,0.05,SPA mean,10,0.917,0.786,0.992,0.051,0.907,cell,0.966,grass,0.991
+all tiles,Random LSB,0.05,SPA median,10,0.98,0.905,1.0,0.024,0.97,cell,0.994,hubble_deep_field,0.991
+all tiles,Team's method (flips),0.05,WS mean,10,0.749,0.523,0.944,0.107,0.716,retina,0.849,grass,0.953
+all tiles,Team's method (flips),0.05,WS median,10,0.964,0.902,1.0,0.036,0.944,cell,0.981,grass,0.953
+all tiles,Team's method (flips),0.05,SPA mean,10,0.694,0.432,0.897,0.061,0.676,moon,0.746,grass,0.878
+all tiles,Team's method (flips),0.05,SPA median,10,0.87,0.627,0.993,0.095,0.825,moon,0.926,hubble_deep_field,0.878
+all tiles,Team's method (safe ±1),0.05,WS mean,10,0.544,0.291,0.82,0.037,0.511,retina,0.561,grass,0.541
+all tiles,Team's method (safe ±1),0.05,WS median,10,0.527,0.264,0.788,0.028,0.514,camera,0.548,hubble_deep_field,0.541
+all tiles,Team's method (safe ±1),0.05,SPA mean,10,0.5,0.236,0.751,0.019,0.493,gravel,0.516,grass,0.522
+all tiles,Team's method (safe ±1),0.05,SPA median,10,0.537,0.216,0.829,0.033,0.523,retina,0.554,gravel,0.522
+all tiles,"Team's method (safe ±1, no forced flips)",0.05,WS mean,10,0.506,0.261,0.757,0.018,0.497,retina,0.521,grass,0.513
+all tiles,"Team's method (safe ±1, no forced flips)",0.05,WS median,10,0.519,0.286,0.755,0.034,0.505,camera,0.534,gravel,0.513
+all tiles,"Team's method (safe ±1, no forced flips)",0.05,SPA mean,10,0.524,0.226,0.793,0.019,0.506,grass,0.531,gravel,0.547
+all tiles,"Team's method (safe ±1, no forced flips)",0.05,SPA median,10,0.551,0.215,0.856,0.024,0.536,grass,0.562,gravel,0.547
+all tiles,Random LSB,0.1,WS mean,10,0.984,0.943,1.0,0.016,0.977,moon,0.997,grass,1.0
+all tiles,Random LSB,0.1,WS median,10,1.0,1.0,1.0,0.0,1.0,astronaut,1.0,astronaut,1.0
+all tiles,Random LSB,0.1,SPA mean,10,0.991,0.963,1.0,0.009,0.988,cell,0.998,grass,1.0
+all tiles,Random LSB,0.1,SPA median,10,0.999,0.994,1.0,0.002,0.998,astronaut,1.0,grass,1.0
+all tiles,Team's method (flips),0.1,WS mean,10,0.869,0.684,0.996,0.08,0.843,retina,0.939,grass,0.99
+all tiles,Team's method (flips),0.1,WS median,10,0.991,0.965,1.0,0.013,0.984,cell,0.997,grass,0.99
+all tiles,Team's method (flips),0.1,SPA mean,10,0.834,0.606,0.975,0.063,0.814,moon,0.888,grass,0.96
+all tiles,Team's method (flips),0.1,SPA median,10,0.949,0.807,1.0,0.053,0.923,moon,0.98,hubble_deep_field,0.96
+all tiles,Team's method (safe ±1),0.1,WS mean,10,0.524,0.294,0.769,0.056,0.484,retina,0.566,grass,0.528
+all tiles,Team's method (safe ±1),0.1,WS median,10,0.507,0.274,0.73,0.025,0.5,astronaut,0.521,coins,0.528
+all tiles,Team's method (safe ±1),0.1,SPA mean,10,0.501,0.241,0.76,0.021,0.493,retina,0.515,grass,0.557
+all tiles,Team's method (safe ±1),0.1,SPA median,10,0.577,0.244,0.867,0.043,0.559,retina,0.599,gravel,0.557
+all tiles,"Team's method (safe ±1, no forced flips)",0.1,WS mean,10,0.505,0.284,0.745,0.046,0.495,retina,0.55,grass,0.506
+all tiles,"Team's method (safe ±1, no forced flips)",0.1,WS median,10,0.503,0.286,0.708,0.042,0.485,hubble_deep_field,0.526,retina,0.506
+all tiles,"Team's method (safe ±1, no forced flips)",0.1,SPA mean,10,0.528,0.238,0.802,0.012,0.524,clock,0.536,grass,0.566
+all tiles,"Team's method (safe ±1, no forced flips)",0.1,SPA median,10,0.575,0.235,0.867,0.025,0.566,clock,0.592,hubble_deep_field,0.566
+all tiles,Random LSB,0.02,WS mean,20,0.854,0.617,0.998,0.1,0.824,retina,0.943,grass,0.998
+all tiles,Random LSB,0.02,WS median,20,0.999,0.993,1.0,0.003,0.997,cell,1.0,grass,0.998
+all tiles,Random LSB,0.02,SPA mean,20,0.822,0.51,0.986,0.068,0.805,cell,0.883,grass,0.979
+all tiles,Random LSB,0.02,SPA median,20,0.961,0.803,1.0,0.055,0.934,cell,0.992,hubble_deep_field,0.979
+all tiles,Team's method (flips),0.02,WS mean,20,0.675,0.35,0.953,0.12,0.634,retina,0.789,grass,0.923
+all tiles,Team's method (flips),0.02,WS median,20,0.952,0.847,1.0,0.056,0.912,cell,0.972,grass,0.923
+all tiles,Team's method (flips),0.02,SPA mean,20,0.641,0.259,0.931,0.046,0.626,moon,0.682,grass,0.834
+all tiles,Team's method (flips),0.02,SPA median,20,0.858,0.494,1.0,0.105,0.804,moon,0.92,hubble_deep_field,0.834
+all tiles,Team's method (safe ±1),0.02,WS mean,20,0.554,0.186,0.912,0.039,0.518,retina,0.57,grass,0.496
+all tiles,Team's method (safe ±1),0.02,WS median,20,0.46,0.142,0.791,0.024,0.451,astronaut,0.471,chelsea,0.496
+all tiles,Team's method (safe ±1),0.02,SPA mean,20,0.494,0.149,0.843,0.024,0.487,immunohistochemistry,0.517,grass,0.527
+all tiles,Team's method (safe ±1),0.02,SPA median,20,0.547,0.12,0.915,0.019,0.536,retina,0.554,hubble_deep_field,0.527
+all tiles,"Team's method (safe ±1, no forced flips)",0.02,WS mean,20,0.522,0.165,0.891,0.012,0.518,retina,0.53,grass,0.491
+all tiles,"Team's method (safe ±1, no forced flips)",0.02,WS median,20,0.479,0.146,0.822,0.047,0.451,immunohistochemistry,0.511,hubble_deep_field,0.491
+all tiles,"Team's method (safe ±1, no forced flips)",0.02,SPA mean,20,0.523,0.145,0.876,0.009,0.515,grass,0.526,gravel,0.54
+all tiles,"Team's method (safe ±1, no forced flips)",0.02,SPA median,20,0.556,0.126,0.922,0.025,0.545,immunohistochemistry,0.57,hubble_deep_field,0.54
+all tiles,Random LSB,0.05,WS mean,20,0.97,0.877,1.0,0.033,0.957,moon,0.996,grass,1.0
+all tiles,Random LSB,0.05,WS median,20,1.0,1.0,1.0,0.0,1.0,astronaut,1.0,astronaut,1.0
+all tiles,Random LSB,0.05,SPA mean,20,0.973,0.884,1.0,0.024,0.967,brick,0.994,grass,1.0
+all tiles,Random LSB,0.05,SPA median,20,0.995,0.97,1.0,0.009,0.991,cell,1.0,hubble_deep_field,1.0
+all tiles,Team's method (flips),0.05,WS mean,20,0.801,0.493,0.996,0.105,0.76,retina,0.894,grass,0.991
+all tiles,Team's method (flips),0.05,WS median,20,0.996,0.978,1.0,0.009,0.99,cell,0.999,grass,0.991
+all tiles,Team's method (flips),0.05,SPA mean,20,0.755,0.391,0.974,0.063,0.735,moon,0.808,grass,0.951
+all tiles,Team's method (flips),0.05,SPA median,20,0.939,0.718,1.0,0.076,0.899,moon,0.981,hubble_deep_field,0.951
+all tiles,Team's method (safe ±1),0.05,WS mean,20,0.565,0.202,0.93,0.052,0.519,retina,0.588,grass,0.558
+all tiles,Team's method (safe ±1),0.05,WS median,20,0.533,0.161,0.871,0.042,0.515,camera,0.564,hubble_deep_field,0.558
+all tiles,Team's method (safe ±1),0.05,SPA mean,20,0.506,0.156,0.839,0.021,0.496,gravel,0.523,grass,0.531
+all tiles,Team's method (safe ±1),0.05,SPA median,20,0.57,0.143,0.922,0.042,0.551,retina,0.589,grass,0.531
+all tiles,"Team's method (safe ±1, no forced flips)",0.05,WS mean,20,0.511,0.161,0.865,0.021,0.499,retina,0.528,grass,0.518
+all tiles,"Team's method (safe ±1, no forced flips)",0.05,WS median,20,0.534,0.2,0.848,0.052,0.51,camera,0.553,chelsea,0.518
+all tiles,"Team's method (safe ±1, no forced flips)",0.05,SPA mean,20,0.537,0.14,0.898,0.033,0.504,grass,0.545,gravel,0.567
+all tiles,"Team's method (safe ±1, no forced flips)",0.05,SPA median,20,0.588,0.14,0.943,0.034,0.572,grass,0.606,hubble_deep_field,0.567
+all tiles,Random LSB,0.1,WS mean,20,0.999,0.992,1.0,0.003,0.997,moon,1.0,camera,1.0
+all tiles,Random LSB,0.1,WS median,20,1.0,1.0,1.0,0.0,1.0,astronaut,1.0,astronaut,1.0
+all tiles,Random LSB,0.1,SPA mean,20,0.999,0.998,1.0,0.002,0.999,astronaut,1.0,camera,1.0
+all tiles,Random LSB,0.1,SPA median,20,1.0,1.0,1.0,0.0,1.0,astronaut,1.0,astronaut,1.0
+all tiles,Team's method (flips),0.1,WS mean,20,0.923,0.722,1.0,0.063,0.896,retina,0.974,grass,0.999
+all tiles,Team's method (flips),0.1,WS median,20,1.0,0.999,1.0,0.002,0.999,brick,1.0,astronaut,0.999
+all tiles,Team's method (flips),0.1,SPA mean,20,0.905,0.662,1.0,0.053,0.886,moon,0.95,grass,0.993
+all tiles,Team's method (flips),0.1,SPA median,20,0.983,0.901,1.0,0.029,0.967,moon,0.998,hubble_deep_field,0.993
+all tiles,Team's method (safe ±1),0.1,WS mean,20,0.532,0.205,0.871,0.082,0.478,retina,0.597,grass,0.54
+all tiles,Team's method (safe ±1),0.1,WS median,20,0.507,0.188,0.803,0.042,0.484,cell,0.53,coins,0.54
+all tiles,Team's method (safe ±1),0.1,SPA mean,20,0.503,0.153,0.859,0.026,0.494,retina,0.519,grass,0.58
+all tiles,Team's method (safe ±1),0.1,SPA median,20,0.621,0.172,0.945,0.051,0.601,camera,0.645,hubble_deep_field,0.58
+all tiles,"Team's method (safe ±1, no forced flips)",0.1,WS mean,20,0.505,0.193,0.842,0.063,0.493,retina,0.567,grass,0.509
+all tiles,"Team's method (safe ±1, no forced flips)",0.1,WS median,20,0.497,0.195,0.789,0.065,0.469,cell,0.535,retina,0.509
+all tiles,"Team's method (safe ±1, no forced flips)",0.1,SPA mean,20,0.542,0.156,0.905,0.011,0.538,cell,0.549,gravel,0.593
+all tiles,"Team's method (safe ±1, no forced flips)",0.1,SPA median,20,0.618,0.162,0.956,0.035,0.601,camera,0.641,hubble_deep_field,0.593
+all tiles,Random LSB,0.02,WS mean,50,0.943,0.703,1.0,0.068,0.913,retina,0.994,grass,1.0
+all tiles,Random LSB,0.02,WS median,50,1.0,1.0,1.0,0.0,1.0,astronaut,1.0,astronaut,1.0
+all tiles,Random LSB,0.02,SPA mean,50,0.914,0.553,1.0,0.061,0.899,cell,0.962,grass,0.999
+all tiles,Random LSB,0.02,SPA median,50,0.994,0.967,1.0,0.021,0.98,moon,1.0,hubble_deep_field,0.999
+all tiles,Team's method (flips),0.02,WS mean,50,0.739,0.212,1.0,0.123,0.676,retina,0.842,grass,0.988
+all tiles,Team's method (flips),0.02,WS median,50,0.997,0.981,1.0,0.013,0.986,cell,0.999,grass,0.988
+all tiles,Team's method (flips),0.02,SPA mean,50,0.702,0.122,0.999,0.038,0.684,moon,0.723,grass,0.938
+all tiles,Team's method (flips),0.02,SPA median,50,0.927,0.529,1.0,0.101,0.872,moon,0.983,hubble_deep_field,0.938
+all tiles,Team's method (safe ±1),0.02,WS mean,50,0.568,0.039,1.0,0.053,0.518,retina,0.589,grass,0.493
+all tiles,Team's method (safe ±1),0.02,WS median,50,0.422,0.016,0.938,0.043,0.406,clock,0.448,camera,0.493
+all tiles,Team's method (safe ±1),0.02,SPA mean,50,0.488,0.02,0.968,0.03,0.478,immunohistochemistry,0.516,grass,0.542
+all tiles,Team's method (safe ±1),0.02,SPA median,50,0.592,0.018,0.999,0.037,0.572,cell,0.609,hubble_deep_field,0.542
+all tiles,"Team's method (safe ±1, no forced flips)",0.02,WS mean,50,0.526,0.024,0.997,0.017,0.518,retina,0.536,camera,0.486
+all tiles,"Team's method (safe ±1, no forced flips)",0.02,WS median,50,0.461,0.019,0.958,0.083,0.414,immunohistochemistry,0.517,hubble_deep_field,0.486
+all tiles,"Team's method (safe ±1, no forced flips)",0.02,SPA mean,50,0.534,0.02,0.984,0.02,0.516,grass,0.541,gravel,0.563
+all tiles,"Team's method (safe ±1, no forced flips)",0.02,SPA median,50,0.594,0.017,1.0,0.042,0.577,camera,0.618,hubble_deep_field,0.563
+all tiles,Random LSB,0.05,WS mean,50,0.999,0.995,1.0,0.003,0.997,moon,1.0,camera,1.0
+all tiles,Random LSB,0.05,WS median,50,1.0,1.0,1.0,0.0,1.0,astronaut,1.0,astronaut,1.0
+all tiles,Random LSB,0.05,SPA mean,50,0.999,0.995,1.0,0.003,0.998,astronaut,1.0,grass,1.0
+all tiles,Random LSB,0.05,SPA median,50,1.0,1.0,1.0,0.0,1.0,astronaut,1.0,astronaut,1.0
+all tiles,Team's method (flips),0.05,WS mean,50,0.882,0.457,1.0,0.1,0.827,retina,0.958,grass,1.0
+all tiles,Team's method (flips),0.05,WS median,50,1.0,1.0,1.0,0.0,1.0,astronaut,1.0,astronaut,1.0
+all tiles,Team's method (flips),0.05,SPA mean,50,0.841,0.316,1.0,0.063,0.818,moon,0.886,grass,0.995
+all tiles,Team's method (flips),0.05,SPA median,50,0.984,0.895,1.0,0.042,0.955,moon,0.999,hubble_deep_field,0.995
+all tiles,Team's method (safe ±1),0.05,WS mean,50,0.58,0.048,1.0,0.078,0.513,retina,0.618,grass,0.591
+all tiles,Team's method (safe ±1),0.05,WS median,50,0.519,0.028,0.985,0.055,0.5,retina,0.562,hubble_deep_field,0.591
+all tiles,Team's method (safe ±1),0.05,SPA mean,50,0.508,0.024,0.97,0.026,0.496,gravel,0.528,grass,0.549
+all tiles,Team's method (safe ±1),0.05,SPA median,50,0.617,0.025,0.999,0.063,0.589,camera,0.648,hubble_deep_field,0.549
+all tiles,"Team's method (safe ±1, no forced flips)",0.05,WS mean,50,0.515,0.023,0.988,0.025,0.498,retina,0.533,grass,0.528
+all tiles,"Team's method (safe ±1, no forced flips)",0.05,WS median,50,0.538,0.039,0.981,0.084,0.498,immunohistochemistry,0.578,chelsea,0.528
+all tiles,"Team's method (safe ±1, no forced flips)",0.05,SPA mean,50,0.553,0.017,0.992,0.054,0.5,grass,0.568,gravel,0.605
+all tiles,"Team's method (safe ±1, no forced flips)",0.05,SPA median,50,0.653,0.03,1.0,0.073,0.619,cell,0.697,hubble_deep_field,0.605
+all tiles,Random LSB,0.1,WS mean,50,1.0,1.0,1.0,0.0,1.0,astronaut,1.0,astronaut,1.0
+all tiles,Random LSB,0.1,WS median,50,1.0,1.0,1.0,0.0,1.0,astronaut,1.0,astronaut,1.0
+all tiles,Random LSB,0.1,SPA mean,50,1.0,1.0,1.0,0.0,1.0,astronaut,1.0,astronaut,1.0
+all tiles,Random LSB,0.1,SPA median,50,1.0,1.0,1.0,0.0,1.0,astronaut,1.0,astronaut,1.0
+all tiles,Team's method (flips),0.1,WS mean,50,0.983,0.88,1.0,0.03,0.965,retina,1.0,grass,1.0
+all tiles,Team's method (flips),0.1,WS median,50,1.0,1.0,1.0,0.0,1.0,astronaut,1.0,astronaut,1.0
+all tiles,Team's method (flips),0.1,SPA mean,50,0.971,0.815,1.0,0.034,0.958,moon,0.996,grass,1.0
+all tiles,Team's method (flips),0.1,SPA median,50,0.999,0.999,1.0,0.007,0.993,moon,1.0,grass,1.0
+all tiles,Team's method (safe ±1),0.1,WS mean,50,0.545,0.053,0.983,0.121,0.462,retina,0.637,grass,0.563
+all tiles,Team's method (safe ±1),0.1,WS median,50,0.486,0.039,0.952,0.081,0.435,cell,0.525,coins,0.563
+all tiles,Team's method (safe ±1),0.1,SPA mean,50,0.499,0.024,0.976,0.04,0.487,retina,0.524,grass,0.625
+all tiles,Team's method (safe ±1),0.1,SPA median,50,0.68,0.052,1.0,0.086,0.648,camera,0.74,hubble_deep_field,0.625
+all tiles,"Team's method (safe ±1, no forced flips)",0.1,WS mean,50,0.501,0.037,0.98,0.081,0.481,retina,0.578,grass,0.514
+all tiles,"Team's method (safe ±1, no forced flips)",0.1,WS median,50,0.476,0.045,0.939,0.112,0.428,cell,0.539,retina,0.514
+all tiles,"Team's method (safe ±1, no forced flips)",0.1,SPA mean,50,0.558,0.024,0.994,0.016,0.552,clock,0.569,gravel,0.645
+all tiles,"Team's method (safe ±1, no forced flips)",0.1,SPA median,50,0.67,0.035,1.0,0.063,0.643,camera,0.718,hubble_deep_field,0.645
+no pure black or white areas,Random LSB,0.02,WS mean,1,0.747,0.625,0.858,,,,,,0.747
+no pure black or white areas,Random LSB,0.02,WS median,1,0.747,0.625,0.858,,,,,,0.747
+no pure black or white areas,Random LSB,0.02,SPA mean,1,0.671,0.514,0.814,,,,,,0.671
+no pure black or white areas,Random LSB,0.02,SPA median,1,0.671,0.514,0.814,,,,,,0.671
+no pure black or white areas,Team's method (flips),0.02,WS mean,1,0.63,0.499,0.749,,,,,,0.63
+no pure black or white areas,Team's method (flips),0.02,WS median,1,0.63,0.499,0.749,,,,,,0.63
+no pure black or white areas,Team's method (flips),0.02,SPA mean,1,0.586,0.426,0.732,,,,,,0.586
+no pure black or white areas,Team's method (flips),0.02,SPA median,1,0.586,0.426,0.732,,,,,,0.586
+no pure black or white areas,Team's method (safe ±1),0.02,WS mean,1,0.492,0.361,0.618,,,,,,0.492
+no pure black or white areas,Team's method (safe ±1),0.02,WS median,1,0.492,0.361,0.618,,,,,,0.492
+no pure black or white areas,Team's method (safe ±1),0.02,SPA mean,1,0.505,0.357,0.65,,,,,,0.505
+no pure black or white areas,Team's method (safe ±1),0.02,SPA median,1,0.505,0.357,0.65,,,,,,0.505
+no pure black or white areas,"Team's method (safe ±1, no forced flips)",0.02,WS mean,1,0.496,0.364,0.628,,,,,,0.496
+no pure black or white areas,"Team's method (safe ±1, no forced flips)",0.02,WS median,1,0.496,0.364,0.628,,,,,,0.496
+no pure black or white areas,"Team's method (safe ±1, no forced flips)",0.02,SPA mean,1,0.509,0.358,0.654,,,,,,0.509
+no pure black or white areas,"Team's method (safe ±1, no forced flips)",0.02,SPA median,1,0.509,0.358,0.654,,,,,,0.509
+no pure black or white areas,Random LSB,0.05,WS mean,1,0.826,0.717,0.919,,,,,,0.826
+no pure black or white areas,Random LSB,0.05,WS median,1,0.826,0.717,0.919,,,,,,0.826
+no pure black or white areas,Random LSB,0.05,SPA mean,1,0.765,0.622,0.89,,,,,,0.765
+no pure black or white areas,Random LSB,0.05,SPA median,1,0.765,0.622,0.89,,,,,,0.765
+no pure black or white areas,Team's method (flips),0.05,WS mean,1,0.711,0.58,0.83,,,,,,0.711
+no pure black or white areas,Team's method (flips),0.05,WS median,1,0.711,0.58,0.83,,,,,,0.711
+no pure black or white areas,Team's method (flips),0.05,SPA mean,1,0.641,0.489,0.782,,,,,,0.641
+no pure black or white areas,Team's method (flips),0.05,SPA median,1,0.641,0.489,0.782,,,,,,0.641
+no pure black or white areas,Team's method (safe ±1),0.05,WS mean,1,0.507,0.368,0.646,,,,,,0.507
+no pure black or white areas,Team's method (safe ±1),0.05,WS median,1,0.507,0.368,0.646,,,,,,0.507
+no pure black or white areas,Team's method (safe ±1),0.05,SPA mean,1,0.505,0.356,0.653,,,,,,0.505
+no pure black or white areas,Team's method (safe ±1),0.05,SPA median,1,0.505,0.356,0.653,,,,,,0.505
+no pure black or white areas,"Team's method (safe ±1, no forced flips)",0.05,WS mean,1,0.505,0.376,0.631,,,,,,0.505
+no pure black or white areas,"Team's method (safe ±1, no forced flips)",0.05,WS median,1,0.505,0.376,0.631,,,,,,0.505
+no pure black or white areas,"Team's method (safe ±1, no forced flips)",0.05,SPA mean,1,0.514,0.358,0.669,,,,,,0.514
+no pure black or white areas,"Team's method (safe ±1, no forced flips)",0.05,SPA median,1,0.514,0.358,0.669,,,,,,0.514
+no pure black or white areas,Random LSB,0.1,WS mean,1,0.88,0.781,0.961,,,,,,0.88
+no pure black or white areas,Random LSB,0.1,WS median,1,0.88,0.781,0.961,,,,,,0.88
+no pure black or white areas,Random LSB,0.1,SPA mean,1,0.855,0.756,0.948,,,,,,0.855
+no pure black or white areas,Random LSB,0.1,SPA median,1,0.855,0.756,0.948,,,,,,0.855
+no pure black or white areas,Team's method (flips),0.1,WS mean,1,0.774,0.656,0.872,,,,,,0.774
+no pure black or white areas,Team's method (flips),0.1,WS median,1,0.774,0.656,0.872,,,,,,0.774
+no pure black or white areas,Team's method (flips),0.1,SPA mean,1,0.703,0.556,0.837,,,,,,0.703
+no pure black or white areas,Team's method (flips),0.1,SPA median,1,0.703,0.556,0.837,,,,,,0.703
+no pure black or white areas,Team's method (safe ±1),0.1,WS mean,1,0.503,0.374,0.634,,,,,,0.503
+no pure black or white areas,Team's method (safe ±1),0.1,WS median,1,0.503,0.374,0.634,,,,,,0.503
+no pure black or white areas,Team's method (safe ±1),0.1,SPA mean,1,0.516,0.368,0.661,,,,,,0.516
+no pure black or white areas,Team's method (safe ±1),0.1,SPA median,1,0.516,0.368,0.661,,,,,,0.516
+no pure black or white areas,"Team's method (safe ±1, no forced flips)",0.1,WS mean,1,0.507,0.381,0.631,,,,,,0.507
+no pure black or white areas,"Team's method (safe ±1, no forced flips)",0.1,WS median,1,0.507,0.381,0.631,,,,,,0.507
+no pure black or white areas,"Team's method (safe ±1, no forced flips)",0.1,SPA mean,1,0.52,0.368,0.673,,,,,,0.52
+no pure black or white areas,"Team's method (safe ±1, no forced flips)",0.1,SPA median,1,0.52,0.368,0.673,,,,,,0.52
+no pure black or white areas,Random LSB,0.02,WS mean,2,0.739,0.612,0.855,,,,,,0.827
+no pure black or white areas,Random LSB,0.02,WS median,2,0.739,0.612,0.855,,,,,,0.827
+no pure black or white areas,Random LSB,0.02,SPA mean,2,0.666,0.503,0.818,,,,,,0.734
+no pure black or white areas,Random LSB,0.02,SPA median,2,0.666,0.503,0.818,,,,,,0.734
+no pure black or white areas,Team's method (flips),0.02,WS mean,2,0.62,0.477,0.758,,,,,,0.681
+no pure black or white areas,Team's method (flips),0.02,WS median,2,0.62,0.477,0.758,,,,,,0.681
+no pure black or white areas,Team's method (flips),0.02,SPA mean,2,0.575,0.4,0.746,,,,,,0.621
+no pure black or white areas,Team's method (flips),0.02,SPA median,2,0.575,0.4,0.746,,,,,,0.621
+no pure black or white areas,Team's method (safe ±1),0.02,WS mean,2,0.501,0.351,0.653,,,,,,0.489
+no pure black or white areas,Team's method (safe ±1),0.02,WS median,2,0.501,0.351,0.653,,,,,,0.489
+no pure black or white areas,Team's method (safe ±1),0.02,SPA mean,2,0.503,0.339,0.678,,,,,,0.507
+no pure black or white areas,Team's method (safe ±1),0.02,SPA median,2,0.503,0.339,0.678,,,,,,0.507
+no pure black or white areas,"Team's method (safe ±1, no forced flips)",0.02,WS mean,2,0.503,0.357,0.645,,,,,,0.494
+no pure black or white areas,"Team's method (safe ±1, no forced flips)",0.02,WS median,2,0.503,0.357,0.645,,,,,,0.494
+no pure black or white areas,"Team's method (safe ±1, no forced flips)",0.02,SPA mean,2,0.509,0.34,0.69,,,,,,0.513
+no pure black or white areas,"Team's method (safe ±1, no forced flips)",0.02,SPA median,2,0.509,0.34,0.69,,,,,,0.513
+no pure black or white areas,Random LSB,0.05,WS mean,2,0.836,0.713,0.942,,,,,,0.908
+no pure black or white areas,Random LSB,0.05,WS median,2,0.836,0.713,0.942,,,,,,0.908
+no pure black or white areas,Random LSB,0.05,SPA mean,2,0.794,0.66,0.913,,,,,,0.847
+no pure black or white areas,Random LSB,0.05,SPA median,2,0.794,0.66,0.913,,,,,,0.847
+no pure black or white areas,Team's method (flips),0.05,WS mean,2,0.701,0.552,0.839,,,,,,0.784
+no pure black or white areas,Team's method (flips),0.05,WS median,2,0.701,0.552,0.839,,,,,,0.784
+no pure black or white areas,Team's method (flips),0.05,SPA mean,2,0.634,0.464,0.8,,,,,,0.695
+no pure black or white areas,Team's method (flips),0.05,SPA median,2,0.634,0.464,0.8,,,,,,0.695
+no pure black or white areas,Team's method (safe ±1),0.05,WS mean,2,0.509,0.357,0.664,,,,,,0.51
+no pure black or white areas,Team's method (safe ±1),0.05,WS median,2,0.509,0.357,0.664,,,,,,0.51
+no pure black or white areas,Team's method (safe ±1),0.05,SPA mean,2,0.5,0.335,0.676,,,,,,0.507
+no pure black or white areas,Team's method (safe ±1),0.05,SPA median,2,0.5,0.335,0.676,,,,,,0.507
+no pure black or white areas,"Team's method (safe ±1, no forced flips)",0.05,WS mean,2,0.501,0.362,0.641,,,,,,0.507
+no pure black or white areas,"Team's method (safe ±1, no forced flips)",0.05,WS median,2,0.501,0.362,0.641,,,,,,0.507
+no pure black or white areas,"Team's method (safe ±1, no forced flips)",0.05,SPA mean,2,0.515,0.338,0.703,,,,,,0.52
+no pure black or white areas,"Team's method (safe ±1, no forced flips)",0.05,SPA median,2,0.515,0.338,0.703,,,,,,0.52
+no pure black or white areas,Random LSB,0.1,WS mean,2,0.9,0.808,0.978,,,,,,0.952
+no pure black or white areas,Random LSB,0.1,WS median,2,0.9,0.808,0.978,,,,,,0.952
+no pure black or white areas,Random LSB,0.1,SPA mean,2,0.89,0.796,0.964,,,,,,0.933
+no pure black or white areas,Random LSB,0.1,SPA median,2,0.89,0.796,0.964,,,,,,0.933
+no pure black or white areas,Team's method (flips),0.1,WS mean,2,0.779,0.65,0.896,,,,,,0.856
+no pure black or white areas,Team's method (flips),0.1,WS median,2,0.779,0.65,0.896,,,,,,0.856
+no pure black or white areas,Team's method (flips),0.1,SPA mean,2,0.718,0.566,0.864,,,,,,0.775
+no pure black or white areas,Team's method (flips),0.1,SPA median,2,0.718,0.566,0.864,,,,,,0.775
+no pure black or white areas,Team's method (safe ±1),0.1,WS mean,2,0.506,0.361,0.649,,,,,,0.504
+no pure black or white areas,Team's method (safe ±1),0.1,WS median,2,0.506,0.361,0.649,,,,,,0.504
+no pure black or white areas,Team's method (safe ±1),0.1,SPA mean,2,0.506,0.338,0.682,,,,,,0.523
+no pure black or white areas,Team's method (safe ±1),0.1,SPA median,2,0.506,0.338,0.682,,,,,,0.523
+no pure black or white areas,"Team's method (safe ±1, no forced flips)",0.1,WS mean,2,0.507,0.365,0.643,,,,,,0.51
+no pure black or white areas,"Team's method (safe ±1, no forced flips)",0.1,WS median,2,0.507,0.365,0.643,,,,,,0.51
+no pure black or white areas,"Team's method (safe ±1, no forced flips)",0.1,SPA mean,2,0.517,0.342,0.695,,,,,,0.528
+no pure black or white areas,"Team's method (safe ±1, no forced flips)",0.1,SPA median,2,0.517,0.342,0.695,,,,,,0.528
+no pure black or white areas,Random LSB,0.02,WS mean,5,0.744,0.568,0.904,,,,,,0.932
+no pure black or white areas,Random LSB,0.02,WS median,5,0.936,0.855,0.993,,,,,,0.932
+no pure black or white areas,Random LSB,0.02,SPA mean,5,0.689,0.485,0.867,,,,,,0.839
+no pure black or white areas,Random LSB,0.02,SPA median,5,0.831,0.61,0.971,,,,,,0.839
+no pure black or white areas,Team's method (flips),0.02,WS mean,5,0.603,0.414,0.786,,,,,,0.771
+no pure black or white areas,Team's method (flips),0.02,WS median,5,0.788,0.635,0.911,,,,,,0.771
+no pure black or white areas,Team's method (flips),0.02,SPA mean,5,0.579,0.353,0.789,,,,,,0.686
+no pure black or white areas,Team's method (flips),0.02,SPA median,5,0.703,0.468,0.894,,,,,,0.686
+no pure black or white areas,Team's method (safe ±1),0.02,WS mean,5,0.506,0.297,0.715,,,,,,0.482
+no pure black or white areas,Team's method (safe ±1),0.02,WS median,5,0.479,0.29,0.67,,,,,,0.482
+no pure black or white areas,Team's method (safe ±1),0.02,SPA mean,5,0.496,0.276,0.718,,,,,,0.511
+no pure black or white areas,Team's method (safe ±1),0.02,SPA median,5,0.517,0.286,0.745,,,,,,0.511
+no pure black or white areas,"Team's method (safe ±1, no forced flips)",0.02,WS mean,5,0.506,0.3,0.71,,,,,,0.491
+no pure black or white areas,"Team's method (safe ±1, no forced flips)",0.02,WS median,5,0.488,0.294,0.689,,,,,,0.491
+no pure black or white areas,"Team's method (safe ±1, no forced flips)",0.02,SPA mean,5,0.509,0.276,0.736,,,,,,0.52
+no pure black or white areas,"Team's method (safe ±1, no forced flips)",0.02,SPA median,5,0.526,0.291,0.76,,,,,,0.52
+no pure black or white areas,Random LSB,0.05,WS mean,5,0.855,0.72,0.968,,,,,,0.982
+no pure black or white areas,Random LSB,0.05,WS median,5,0.979,0.935,1.0,,,,,,0.982
+no pure black or white areas,Random LSB,0.05,SPA mean,5,0.842,0.691,0.947,,,,,,0.947
+no pure black or white areas,Random LSB,0.05,SPA median,5,0.923,0.772,1.0,,,,,,0.947
+no pure black or white areas,Team's method (flips),0.05,WS mean,5,0.702,0.5,0.885,,,,,,0.893
+no pure black or white areas,Team's method (flips),0.05,WS median,5,0.903,0.798,0.979,,,,,,0.893
+no pure black or white areas,Team's method (flips),0.05,SPA mean,5,0.65,0.423,0.844,,,,,,0.79
+no pure black or white areas,Team's method (flips),0.05,SPA median,5,0.789,0.562,0.946,,,,,,0.79
+no pure black or white areas,Team's method (safe ±1),0.05,WS mean,5,0.505,0.296,0.716,,,,,,0.516
+no pure black or white areas,Team's method (safe ±1),0.05,WS median,5,0.517,0.303,0.728,,,,,,0.516
+no pure black or white areas,Team's method (safe ±1),0.05,SPA mean,5,0.496,0.277,0.712,,,,,,0.511
+no pure black or white areas,Team's method (safe ±1),0.05,SPA median,5,0.519,0.29,0.742,,,,,,0.511
+no pure black or white areas,"Team's method (safe ±1, no forced flips)",0.05,WS mean,5,0.495,0.297,0.688,,,,,,0.511
+no pure black or white areas,"Team's method (safe ±1, no forced flips)",0.05,WS median,5,0.522,0.331,0.709,,,,,,0.511
+no pure black or white areas,"Team's method (safe ±1, no forced flips)",0.05,SPA mean,5,0.516,0.269,0.75,,,,,,0.531
+no pure black or white areas,"Team's method (safe ±1, no forced flips)",0.05,SPA median,5,0.537,0.298,0.773,,,,,,0.531
+no pure black or white areas,Random LSB,0.1,WS mean,5,0.931,0.838,0.998,,,,,,0.996
+no pure black or white areas,Random LSB,0.1,WS median,5,0.992,0.963,1.0,,,,,,0.996
+no pure black or white areas,Random LSB,0.1,SPA mean,5,0.952,0.87,0.997,,,,,,0.991
+no pure black or white areas,Random LSB,0.1,SPA median,5,0.984,0.942,1.0,,,,,,0.991
+no pure black or white areas,Team's method (flips),0.1,WS mean,5,0.81,0.627,0.962,,,,,,0.954
+no pure black or white areas,Team's method (flips),0.1,WS median,5,0.953,0.891,0.997,,,,,,0.954
+no pure black or white areas,Team's method (flips),0.1,SPA mean,5,0.762,0.561,0.926,,,,,,0.883
+no pure black or white areas,Team's method (flips),0.1,SPA median,5,0.869,0.675,0.984,,,,,,0.883
+no pure black or white areas,Team's method (safe ±1),0.1,WS mean,5,0.495,0.303,0.686,,,,,,0.507
+no pure black or white areas,Team's method (safe ±1),0.1,WS median,5,0.502,0.313,0.688,,,,,,0.507
+no pure black or white areas,Team's method (safe ±1),0.1,SPA mean,5,0.497,0.28,0.721,,,,,,0.536
+no pure black or white areas,Team's method (safe ±1),0.1,SPA median,5,0.551,0.317,0.771,,,,,,0.536
+no pure black or white areas,"Team's method (safe ±1, no forced flips)",0.1,WS mean,5,0.5,0.319,0.684,,,,,,0.516
+no pure black or white areas,"Team's method (safe ±1, no forced flips)",0.1,WS median,5,0.516,0.329,0.7,,,,,,0.516
+no pure black or white areas,"Team's method (safe ±1, no forced flips)",0.1,SPA mean,5,0.518,0.278,0.753,,,,,,0.545
+no pure black or white areas,"Team's method (safe ±1, no forced flips)",0.1,SPA median,5,0.552,0.309,0.783,,,,,,0.545
+no pure black or white areas,Random LSB,0.02,WS mean,10,0.768,0.541,0.95,,,,,,0.982
+no pure black or white areas,Random LSB,0.02,WS median,10,0.986,0.948,1.0,,,,,,0.982
+no pure black or white areas,Random LSB,0.02,SPA mean,10,0.742,0.486,0.93,,,,,,0.919
+no pure black or white areas,Random LSB,0.02,SPA median,10,0.9,0.685,1.0,,,,,,0.919
+no pure black or white areas,Team's method (flips),0.02,WS mean,10,0.609,0.346,0.854,,,,,,0.853
+no pure black or white areas,Team's method (flips),0.02,WS median,10,0.88,0.739,0.979,,,,,,0.853
+no pure black or white areas,Team's method (flips),0.02,SPA mean,10,0.599,0.31,0.848,,,,,,0.754
+no pure black or white areas,Team's method (flips),0.02,SPA median,10,0.772,0.462,0.966,,,,,,0.754
+no pure black or white areas,Team's method (safe ±1),0.02,WS mean,10,0.511,0.228,0.791,,,,,,0.475
+no pure black or white areas,Team's method (safe ±1),0.02,WS median,10,0.466,0.232,0.711,,,,,,0.475
+no pure black or white areas,Team's method (safe ±1),0.02,SPA mean,10,0.491,0.215,0.76,,,,,,0.516
+no pure black or white areas,Team's method (safe ±1),0.02,SPA median,10,0.519,0.205,0.821,,,,,,0.516
+no pure black or white areas,"Team's method (safe ±1, no forced flips)",0.02,WS mean,10,0.508,0.234,0.784,,,,,,0.487
+no pure black or white areas,"Team's method (safe ±1, no forced flips)",0.02,WS median,10,0.482,0.227,0.745,,,,,,0.487
+no pure black or white areas,"Team's method (safe ±1, no forced flips)",0.02,SPA mean,10,0.512,0.218,0.787,,,,,,0.528
+no pure black or white areas,"Team's method (safe ±1, no forced flips)",0.02,SPA median,10,0.531,0.212,0.833,,,,,,0.528
+no pure black or white areas,Random LSB,0.05,WS mean,10,0.899,0.742,0.999,,,,,,0.998
+no pure black or white areas,Random LSB,0.05,WS median,10,0.998,0.985,1.0,,,,,,0.998
+no pure black or white areas,Random LSB,0.05,SPA mean,10,0.911,0.771,0.991,,,,,,0.989
+no pure black or white areas,Random LSB,0.05,SPA median,10,0.975,0.879,1.0,,,,,,0.989
+no pure black or white areas,Team's method (flips),0.05,WS mean,10,0.723,0.458,0.941,,,,,,0.961
+no pure black or white areas,Team's method (flips),0.05,WS median,10,0.97,0.916,1.0,,,,,,0.961
+no pure black or white areas,Team's method (flips),0.05,SPA mean,10,0.687,0.406,0.903,,,,,,0.873
+no pure black or white areas,Team's method (flips),0.05,SPA median,10,0.862,0.601,0.995,,,,,,0.873
+no pure black or white areas,Team's method (safe ±1),0.05,WS mean,10,0.508,0.226,0.79,,,,,,0.522
+no pure black or white areas,Team's method (safe ±1),0.05,WS median,10,0.523,0.255,0.792,,,,,,0.522
+no pure black or white areas,Team's method (safe ±1),0.05,SPA mean,10,0.495,0.224,0.762,,,,,,0.516
+no pure black or white areas,Team's method (safe ±1),0.05,SPA median,10,0.528,0.224,0.825,,,,,,0.516
+no pure black or white areas,"Team's method (safe ±1, no forced flips)",0.05,WS mean,10,0.495,0.229,0.759,,,,,,0.516
+no pure black or white areas,"Team's method (safe ±1, no forced flips)",0.05,WS median,10,0.532,0.282,0.774,,,,,,0.516
+no pure black or white areas,"Team's method (safe ±1, no forced flips)",0.05,SPA mean,10,0.521,0.207,0.808,,,,,,0.544
+no pure black or white areas,"Team's method (safe ±1, no forced flips)",0.05,SPA median,10,0.547,0.216,0.854,,,,,,0.544
+no pure black or white areas,Random LSB,0.1,WS mean,10,0.978,0.919,1.0,,,,,,1.0
+no pure black or white areas,Random LSB,0.1,WS median,10,1.0,1.0,1.0,,,,,,1.0
+no pure black or white areas,Random LSB,0.1,SPA mean,10,0.989,0.953,1.0,,,,,,1.0
+no pure black or white areas,Random LSB,0.1,SPA median,10,0.998,0.987,1.0,,,,,,1.0
+no pure black or white areas,Team's method (flips),0.1,WS mean,10,0.846,0.618,0.997,,,,,,0.991
+no pure black or white areas,Team's method (flips),0.1,WS median,10,0.992,0.966,1.0,,,,,,0.991
+no pure black or white areas,Team's method (flips),0.1,SPA mean,10,0.826,0.589,0.978,,,,,,0.954
+no pure black or white areas,Team's method (flips),0.1,SPA median,10,0.94,0.771,1.0,,,,,,0.954
+no pure black or white areas,Team's method (safe ±1),0.1,WS mean,10,0.483,0.234,0.737,,,,,,0.509
+no pure black or white areas,Team's method (safe ±1),0.1,WS median,10,0.499,0.269,0.728,,,,,,0.509
+no pure black or white areas,Team's method (safe ±1),0.1,SPA mean,10,0.494,0.217,0.768,,,,,,0.55
+no pure black or white areas,Team's method (safe ±1),0.1,SPA median,10,0.568,0.25,0.854,,,,,,0.55
+no pure black or white areas,"Team's method (safe ±1, no forced flips)",0.1,WS mean,10,0.495,0.251,0.75,,,,,,0.522
+no pure black or white areas,"Team's method (safe ±1, no forced flips)",0.1,WS median,10,0.524,0.288,0.75,,,,,,0.522
+no pure black or white areas,"Team's method (safe ±1, no forced flips)",0.1,SPA mean,10,0.524,0.226,0.81,,,,,,0.563
+no pure black or white areas,"Team's method (safe ±1, no forced flips)",0.1,SPA median,10,0.573,0.241,0.871,,,,,,0.563
+no pure black or white areas,Random LSB,0.02,WS mean,20,0.821,0.537,0.998,,,,,,0.999
+no pure black or white areas,Random LSB,0.02,WS median,20,0.999,0.998,1.0,,,,,,0.999
+no pure black or white areas,Random LSB,0.02,SPA mean,20,0.815,0.486,0.987,,,,,,0.976
+no pure black or white areas,Random LSB,0.02,SPA median,20,0.955,0.767,1.0,,,,,,0.976
+no pure black or white areas,Team's method (flips),0.02,WS mean,20,0.636,0.281,0.944,,,,,,0.931
+no pure black or white areas,Team's method (flips),0.02,WS median,20,0.963,0.868,1.0,,,,,,0.931
+no pure black or white areas,Team's method (flips),0.02,SPA mean,20,0.636,0.244,0.937,,,,,,0.834
+no pure black or white areas,Team's method (flips),0.02,SPA median,20,0.863,0.503,1.0,,,,,,0.834
+no pure black or white areas,Team's method (safe ±1),0.02,WS mean,20,0.52,0.137,0.897,,,,,,0.464
+no pure black or white areas,Team's method (safe ±1),0.02,WS median,20,0.455,0.128,0.804,,,,,,0.464
+no pure black or white areas,Team's method (safe ±1),0.02,SPA mean,20,0.491,0.126,0.852,,,,,,0.522
+no pure black or white areas,Team's method (safe ±1),0.02,SPA median,20,0.538,0.133,0.907,,,,,,0.522
+no pure black or white areas,"Team's method (safe ±1, no forced flips)",0.02,WS mean,20,0.516,0.142,0.887,,,,,,0.482
+no pure black or white areas,"Team's method (safe ±1, no forced flips)",0.02,WS median,20,0.467,0.119,0.833,,,,,,0.482
+no pure black or white areas,"Team's method (safe ±1, no forced flips)",0.02,SPA mean,20,0.522,0.128,0.889,,,,,,0.54
+no pure black or white areas,"Team's method (safe ±1, no forced flips)",0.02,SPA median,20,0.56,0.144,0.923,,,,,,0.54
+no pure black or white areas,Random LSB,0.05,WS mean,20,0.956,0.82,1.0,,,,,,1.0
+no pure black or white areas,Random LSB,0.05,WS median,20,1.0,1.0,1.0,,,,,,1.0
+no pure black or white areas,Random LSB,0.05,SPA mean,20,0.969,0.865,1.0,,,,,,0.999
+no pure black or white areas,Random LSB,0.05,SPA median,20,0.993,0.957,1.0,,,,,,0.999
+no pure black or white areas,Team's method (flips),0.05,WS mean,20,0.764,0.417,0.993,,,,,,0.994
+no pure black or white areas,Team's method (flips),0.05,WS median,20,0.998,0.985,1.0,,,,,,0.994
+no pure black or white areas,Team's method (flips),0.05,SPA mean,20,0.748,0.366,0.976,,,,,,0.947
+no pure black or white areas,Team's method (flips),0.05,SPA median,20,0.932,0.691,1.0,,,,,,0.947
+no pure black or white areas,Team's method (safe ±1),0.05,WS mean,20,0.519,0.138,0.906,,,,,,0.531
+no pure black or white areas,Team's method (safe ±1),0.05,WS median,20,0.53,0.154,0.886,,,,,,0.531
+no pure black or white areas,Team's method (safe ±1),0.05,SPA mean,20,0.501,0.136,0.856,,,,,,0.522
+no pure black or white areas,Team's method (safe ±1),0.05,SPA median,20,0.557,0.153,0.91,,,,,,0.522
+no pure black or white areas,"Team's method (safe ±1, no forced flips)",0.05,WS mean,20,0.5,0.139,0.858,,,,,,0.522
+no pure black or white areas,"Team's method (safe ±1, no forced flips)",0.05,WS median,20,0.553,0.188,0.883,,,,,,0.522
+no pure black or white areas,"Team's method (safe ±1, no forced flips)",0.05,SPA mean,20,0.535,0.12,0.91,,,,,,0.562
+no pure black or white areas,"Team's method (safe ±1, no forced flips)",0.05,SPA median,20,0.586,0.148,0.943,,,,,,0.562
+no pure black or white areas,Random LSB,0.1,WS mean,20,0.997,0.982,1.0,,,,,,1.0
+no pure black or white areas,Random LSB,0.1,WS median,20,1.0,1.0,1.0,,,,,,1.0
+no pure black or white areas,Random LSB,0.1,SPA mean,20,0.999,0.996,1.0,,,,,,1.0
+no pure black or white areas,Random LSB,0.1,SPA median,20,1.0,1.0,1.0,,,,,,1.0
+no pure black or white areas,Team's method (flips),0.1,WS mean,20,0.896,0.649,1.0,,,,,,1.0
+no pure black or white areas,Team's method (flips),0.1,WS median,20,1.0,1.0,1.0,,,,,,1.0
+no pure black or white areas,Team's method (flips),0.1,SPA mean,20,0.898,0.631,1.0,,,,,,0.991
+no pure black or white areas,Team's method (flips),0.1,SPA median,20,0.977,0.874,1.0,,,,,,0.991
+no pure black or white areas,Team's method (safe ±1),0.1,WS mean,20,0.479,0.139,0.83,,,,,,0.513
+no pure black or white areas,Team's method (safe ±1),0.1,WS median,20,0.5,0.172,0.828,,,,,,0.513
+no pure black or white areas,Team's method (safe ±1),0.1,SPA mean,20,0.495,0.131,0.864,,,,,,0.571
+no pure black or white areas,Team's method (safe ±1),0.1,SPA median,20,0.61,0.177,0.939,,,,,,0.571
+no pure black or white areas,"Team's method (safe ±1, no forced flips)",0.1,WS mean,20,0.495,0.165,0.84,,,,,,0.531
+no pure black or white areas,"Team's method (safe ±1, no forced flips)",0.1,WS median,20,0.531,0.201,0.843,,,,,,0.531
+no pure black or white areas,"Team's method (safe ±1, no forced flips)",0.1,SPA mean,20,0.539,0.134,0.914,,,,,,0.589
+no pure black or white areas,"Team's method (safe ±1, no forced flips)",0.1,SPA median,20,0.615,0.163,0.957,,,,,,0.589
+no pure black or white areas,Random LSB,0.02,WS mean,50,0.905,0.529,1.0,,,,,,1.0
+no pure black or white areas,Random LSB,0.02,WS median,50,1.0,1.0,1.0,,,,,,1.0
+no pure black or white areas,Random LSB,0.02,SPA mean,50,0.906,0.512,1.0,,,,,,0.999
+no pure black or white areas,Random LSB,0.02,SPA median,50,0.991,0.948,1.0,,,,,,0.999
+no pure black or white areas,Team's method (flips),0.02,WS mean,50,0.676,0.096,1.0,,,,,,0.991
+no pure black or white areas,Team's method (flips),0.02,WS median,50,0.998,0.992,1.0,,,,,,0.991
+no pure black or white areas,Team's method (flips),0.02,SPA mean,50,0.697,0.083,1.0,,,,,,0.938
+no pure black or white areas,Team's method (flips),0.02,SPA median,50,0.936,0.585,1.0,,,,,,0.938
+no pure black or white areas,Team's method (safe ±1),0.02,WS mean,50,0.522,0.006,0.999,,,,,,0.444
+no pure black or white areas,Team's method (safe ±1),0.02,WS median,50,0.423,0.007,0.952,,,,,,0.444
+no pure black or white areas,Team's method (safe ±1),0.02,SPA mean,50,0.484,0.008,0.98,,,,,,0.535
+no pure black or white areas,Team's method (safe ±1),0.02,SPA median,50,0.568,0.011,0.998,,,,,,0.535
+no pure black or white areas,"Team's method (safe ±1, no forced flips)",0.02,WS mean,50,0.517,0.008,0.997,,,,,,0.472
+no pure black or white areas,"Team's method (safe ±1, no forced flips)",0.02,WS median,50,0.437,0.003,0.978,,,,,,0.472
+no pure black or white areas,"Team's method (safe ±1, no forced flips)",0.02,SPA mean,50,0.533,0.01,0.992,,,,,,0.563
+no pure black or white areas,"Team's method (safe ±1, no forced flips)",0.02,SPA median,50,0.597,0.018,1.0,,,,,,0.563
+no pure black or white areas,Random LSB,0.05,WS mean,50,0.997,0.977,1.0,,,,,,1.0
+no pure black or white areas,Random LSB,0.05,WS median,50,1.0,1.0,1.0,,,,,,1.0
+no pure black or white areas,Random LSB,0.05,SPA mean,50,0.998,0.991,1.0,,,,,,1.0
+no pure black or white areas,Random LSB,0.05,SPA median,50,1.0,1.0,1.0,,,,,,1.0
+no pure black or white areas,Team's method (flips),0.05,WS mean,50,0.827,0.281,1.0,,,,,,1.0
+no pure black or white areas,Team's method (flips),0.05,WS median,50,1.0,1.0,1.0,,,,,,1.0
+no pure black or white areas,Team's method (flips),0.05,SPA mean,50,0.83,0.246,1.0,,,,,,0.995
+no pure black or white areas,Team's method (flips),0.05,SPA median,50,0.979,0.855,1.0,,,,,,0.995
+no pure black or white areas,Team's method (safe ±1),0.05,WS mean,50,0.514,0.006,0.999,,,,,,0.549
+no pure black or white areas,Team's method (safe ±1),0.05,WS median,50,0.522,0.016,0.993,,,,,,0.549
+no pure black or white areas,Team's method (safe ±1),0.05,SPA mean,50,0.501,0.012,0.978,,,,,,0.535
+no pure black or white areas,Team's method (safe ±1),0.05,SPA median,50,0.591,0.019,0.998,,,,,,0.535
+no pure black or white areas,"Team's method (safe ±1, no forced flips)",0.05,WS mean,50,0.5,0.005,0.99,,,,,,0.535
+no pure black or white areas,"Team's method (safe ±1, no forced flips)",0.05,WS median,50,0.562,0.025,0.998,,,,,,0.535
+no pure black or white areas,"Team's method (safe ±1, no forced flips)",0.05,SPA mean,50,0.551,0.007,0.997,,,,,,0.598
+no pure black or white areas,"Team's method (safe ±1, no forced flips)",0.05,SPA median,50,0.655,0.026,1.0,,,,,,0.598
+no pure black or white areas,Random LSB,0.1,WS mean,50,1.0,1.0,1.0,,,,,,1.0
+no pure black or white areas,Random LSB,0.1,WS median,50,1.0,1.0,1.0,,,,,,1.0
+no pure black or white areas,Random LSB,0.1,SPA mean,50,1.0,1.0,1.0,,,,,,1.0
+no pure black or white areas,Random LSB,0.1,SPA median,50,1.0,1.0,1.0,,,,,,1.0
+no pure black or white areas,Team's method (flips),0.1,WS mean,50,0.963,0.766,1.0,,,,,,1.0
+no pure black or white areas,Team's method (flips),0.1,WS median,50,1.0,1.0,1.0,,,,,,1.0
+no pure black or white areas,Team's method (flips),0.1,SPA mean,50,0.966,0.765,1.0,,,,,,1.0
+no pure black or white areas,Team's method (flips),0.1,SPA median,50,0.997,0.99,1.0,,,,,,1.0
+no pure black or white areas,Team's method (safe ±1),0.1,WS mean,50,0.465,0.006,0.97,,,,,,0.521
+no pure black or white areas,Team's method (safe ±1),0.1,WS median,50,0.479,0.018,0.972,,,,,,0.521
+no pure black or white areas,Team's method (safe ±1),0.1,SPA mean,50,0.488,0.01,0.984,,,,,,0.612
+no pure black or white areas,Team's method (safe ±1),0.1,SPA median,50,0.665,0.038,1.0,,,,,,0.612
+no pure black or white areas,"Team's method (safe ±1, no forced flips)",0.1,WS mean,50,0.484,0.017,0.979,,,,,,0.549
+no pure black or white areas,"Team's method (safe ±1, no forced flips)",0.1,WS median,50,0.527,0.034,0.978,,,,,,0.549
+no pure black or white areas,"Team's method (safe ±1, no forced flips)",0.1,SPA mean,50,0.554,0.011,0.998,,,,,,0.639
+no pure black or white areas,"Team's method (safe ±1, no forced flips)",0.1,SPA median,50,0.662,0.026,1.0,,,,,,0.639
+without the retina photo,Random LSB,0.02,WS mean,1,0.726,0.605,0.838,,,,,,0.726
+without the retina photo,Random LSB,0.02,WS median,1,0.726,0.605,0.838,,,,,,0.726
+without the retina photo,Random LSB,0.02,SPA mean,1,0.663,0.51,0.804,,,,,,0.663
+without the retina photo,Random LSB,0.02,SPA median,1,0.663,0.51,0.804,,,,,,0.663
+without the retina photo,Team's method (flips),0.02,WS mean,1,0.615,0.489,0.736,,,,,,0.615
+without the retina photo,Team's method (flips),0.02,WS median,1,0.615,0.489,0.736,,,,,,0.615
+without the retina photo,Team's method (flips),0.02,SPA mean,1,0.577,0.417,0.72,,,,,,0.577
+without the retina photo,Team's method (flips),0.02,SPA median,1,0.577,0.417,0.72,,,,,,0.577
+without the retina photo,Team's method (safe ±1),0.02,WS mean,1,0.496,0.367,0.627,,,,,,0.496
+without the retina photo,Team's method (safe ±1),0.02,WS median,1,0.496,0.367,0.627,,,,,,0.496
+without the retina photo,Team's method (safe ±1),0.02,SPA mean,1,0.504,0.354,0.648,,,,,,0.504
+without the retina photo,Team's method (safe ±1),0.02,SPA median,1,0.504,0.354,0.648,,,,,,0.504
+without the retina photo,"Team's method (safe ±1, no forced flips)",0.02,WS mean,1,0.5,0.37,0.629,,,,,,0.5
+without the retina photo,"Team's method (safe ±1, no forced flips)",0.02,WS median,1,0.5,0.37,0.629,,,,,,0.5
+without the retina photo,"Team's method (safe ±1, no forced flips)",0.02,SPA mean,1,0.509,0.358,0.649,,,,,,0.509
+without the retina photo,"Team's method (safe ±1, no forced flips)",0.02,SPA median,1,0.509,0.358,0.649,,,,,,0.509
+without the retina photo,Random LSB,0.05,WS mean,1,0.81,0.704,0.909,,,,,,0.81
+without the retina photo,Random LSB,0.05,WS median,1,0.81,0.704,0.909,,,,,,0.81
+without the retina photo,Random LSB,0.05,SPA mean,1,0.763,0.62,0.889,,,,,,0.763
+without the retina photo,Random LSB,0.05,SPA median,1,0.763,0.62,0.889,,,,,,0.763
+without the retina photo,Team's method (flips),0.05,WS mean,1,0.687,0.558,0.805,,,,,,0.687
+without the retina photo,Team's method (flips),0.05,WS median,1,0.687,0.558,0.805,,,,,,0.687
+without the retina photo,Team's method (flips),0.05,SPA mean,1,0.631,0.482,0.775,,,,,,0.631
+without the retina photo,Team's method (flips),0.05,SPA median,1,0.631,0.482,0.775,,,,,,0.631
+without the retina photo,Team's method (safe ±1),0.05,WS mean,1,0.508,0.376,0.636,,,,,,0.508
+without the retina photo,Team's method (safe ±1),0.05,WS median,1,0.508,0.376,0.636,,,,,,0.508
+without the retina photo,Team's method (safe ±1),0.05,SPA mean,1,0.503,0.352,0.646,,,,,,0.503
+without the retina photo,Team's method (safe ±1),0.05,SPA median,1,0.503,0.352,0.646,,,,,,0.503
+without the retina photo,"Team's method (safe ±1, no forced flips)",0.05,WS mean,1,0.505,0.378,0.632,,,,,,0.505
+without the retina photo,"Team's method (safe ±1, no forced flips)",0.05,WS median,1,0.505,0.378,0.632,,,,,,0.505
+without the retina photo,"Team's method (safe ±1, no forced flips)",0.05,SPA mean,1,0.515,0.359,0.669,,,,,,0.515
+without the retina photo,"Team's method (safe ±1, no forced flips)",0.05,SPA median,1,0.515,0.359,0.669,,,,,,0.515
+without the retina photo,Random LSB,0.1,WS mean,1,0.872,0.779,0.958,,,,,,0.872
+without the retina photo,Random LSB,0.1,WS median,1,0.872,0.779,0.958,,,,,,0.872
+without the retina photo,Random LSB,0.1,SPA mean,1,0.857,0.754,0.947,,,,,,0.857
+without the retina photo,Random LSB,0.1,SPA median,1,0.857,0.754,0.947,,,,,,0.857
+without the retina photo,Team's method (flips),0.1,WS mean,1,0.752,0.634,0.855,,,,,,0.752
+without the retina photo,Team's method (flips),0.1,WS median,1,0.752,0.634,0.855,,,,,,0.752
+without the retina photo,Team's method (flips),0.1,SPA mean,1,0.696,0.546,0.829,,,,,,0.696
+without the retina photo,Team's method (flips),0.1,SPA median,1,0.696,0.546,0.829,,,,,,0.696
+without the retina photo,Team's method (safe ±1),0.1,WS mean,1,0.505,0.38,0.631,,,,,,0.505
+without the retina photo,Team's method (safe ±1),0.1,WS median,1,0.505,0.38,0.631,,,,,,0.505
+without the retina photo,Team's method (safe ±1),0.1,SPA mean,1,0.513,0.363,0.655,,,,,,0.513
+without the retina photo,Team's method (safe ±1),0.1,SPA median,1,0.513,0.363,0.655,,,,,,0.513
+without the retina photo,"Team's method (safe ±1, no forced flips)",0.1,WS mean,1,0.508,0.388,0.63,,,,,,0.508
+without the retina photo,"Team's method (safe ±1, no forced flips)",0.1,WS median,1,0.508,0.388,0.63,,,,,,0.508
+without the retina photo,"Team's method (safe ±1, no forced flips)",0.1,SPA mean,1,0.519,0.36,0.667,,,,,,0.519
+without the retina photo,"Team's method (safe ±1, no forced flips)",0.1,SPA median,1,0.519,0.36,0.667,,,,,,0.519
+without the retina photo,Random LSB,0.02,WS mean,2,0.723,0.593,0.843,,,,,,0.802
+without the retina photo,Random LSB,0.02,WS median,2,0.723,0.593,0.843,,,,,,0.802
+without the retina photo,Random LSB,0.02,SPA mean,2,0.665,0.506,0.814,,,,,,0.724
+without the retina photo,Random LSB,0.02,SPA median,2,0.665,0.506,0.814,,,,,,0.724
+without the retina photo,Team's method (flips),0.02,WS mean,2,0.605,0.463,0.736,,,,,,0.66
+without the retina photo,Team's method (flips),0.02,WS median,2,0.605,0.463,0.736,,,,,,0.66
+without the retina photo,Team's method (flips),0.02,SPA mean,2,0.573,0.404,0.74,,,,,,0.608
+without the retina photo,Team's method (flips),0.02,SPA median,2,0.573,0.404,0.74,,,,,,0.608
+without the retina photo,Team's method (safe ±1),0.02,WS mean,2,0.503,0.354,0.648,,,,,,0.494
+without the retina photo,Team's method (safe ±1),0.02,WS median,2,0.503,0.354,0.648,,,,,,0.494
+without the retina photo,Team's method (safe ±1),0.02,SPA mean,2,0.505,0.336,0.676,,,,,,0.506
+without the retina photo,Team's method (safe ±1),0.02,SPA median,2,0.505,0.336,0.676,,,,,,0.506
+without the retina photo,"Team's method (safe ±1, no forced flips)",0.02,WS mean,2,0.505,0.36,0.648,,,,,,0.5
+without the retina photo,"Team's method (safe ±1, no forced flips)",0.02,WS median,2,0.505,0.36,0.648,,,,,,0.5
+without the retina photo,"Team's method (safe ±1, no forced flips)",0.02,SPA mean,2,0.511,0.346,0.684,,,,,,0.513
+without the retina photo,"Team's method (safe ±1, no forced flips)",0.02,SPA median,2,0.511,0.346,0.684,,,,,,0.513
+without the retina photo,Random LSB,0.05,WS mean,2,0.826,0.7,0.931,,,,,,0.893
+without the retina photo,Random LSB,0.05,WS median,2,0.826,0.7,0.931,,,,,,0.893
+without the retina photo,Random LSB,0.05,SPA mean,2,0.795,0.665,0.909,,,,,,0.844
+without the retina photo,Random LSB,0.05,SPA median,2,0.795,0.665,0.909,,,,,,0.844
+without the retina photo,Team's method (flips),0.05,WS mean,2,0.681,0.529,0.816,,,,,,0.755
+without the retina photo,Team's method (flips),0.05,WS median,2,0.681,0.529,0.816,,,,,,0.755
+without the retina photo,Team's method (flips),0.05,SPA mean,2,0.631,0.458,0.794,,,,,,0.682
+without the retina photo,Team's method (flips),0.05,SPA median,2,0.631,0.458,0.794,,,,,,0.682
+without the retina photo,Team's method (safe ±1),0.05,WS mean,2,0.509,0.358,0.657,,,,,,0.511
+without the retina photo,Team's method (safe ±1),0.05,WS median,2,0.509,0.358,0.657,,,,,,0.511
+without the retina photo,Team's method (safe ±1),0.05,SPA mean,2,0.5,0.339,0.676,,,,,,0.504
+without the retina photo,Team's method (safe ±1),0.05,SPA median,2,0.5,0.339,0.676,,,,,,0.504
+without the retina photo,"Team's method (safe ±1, no forced flips)",0.05,WS mean,2,0.501,0.361,0.639,,,,,,0.507
+without the retina photo,"Team's method (safe ±1, no forced flips)",0.05,WS median,2,0.501,0.361,0.639,,,,,,0.507
+without the retina photo,"Team's method (safe ±1, no forced flips)",0.05,SPA mean,2,0.517,0.336,0.696,,,,,,0.521
+without the retina photo,"Team's method (safe ±1, no forced flips)",0.05,SPA median,2,0.517,0.336,0.696,,,,,,0.521
+without the retina photo,Random LSB,0.1,WS mean,2,0.898,0.808,0.976,,,,,,0.946
+without the retina photo,Random LSB,0.1,WS median,2,0.898,0.808,0.976,,,,,,0.946
+without the retina photo,Random LSB,0.1,SPA mean,2,0.892,0.799,0.965,,,,,,0.934
+without the retina photo,Random LSB,0.1,SPA median,2,0.892,0.799,0.965,,,,,,0.934
+without the retina photo,Team's method (flips),0.1,WS mean,2,0.764,0.637,0.88,,,,,,0.832
+without the retina photo,Team's method (flips),0.1,WS median,2,0.764,0.637,0.88,,,,,,0.832
+without the retina photo,Team's method (flips),0.1,SPA mean,2,0.715,0.559,0.856,,,,,,0.766
+without the retina photo,Team's method (flips),0.1,SPA median,2,0.715,0.559,0.856,,,,,,0.766
+without the retina photo,Team's method (safe ±1),0.1,WS mean,2,0.506,0.364,0.643,,,,,,0.507
+without the retina photo,Team's method (safe ±1),0.1,WS median,2,0.506,0.364,0.643,,,,,,0.507
+without the retina photo,Team's method (safe ±1),0.1,SPA mean,2,0.506,0.342,0.679,,,,,,0.518
+without the retina photo,Team's method (safe ±1),0.1,SPA median,2,0.506,0.342,0.679,,,,,,0.518
+without the retina photo,"Team's method (safe ±1, no forced flips)",0.1,WS mean,2,0.506,0.369,0.636,,,,,,0.511
+without the retina photo,"Team's method (safe ±1, no forced flips)",0.1,WS median,2,0.506,0.369,0.636,,,,,,0.511
+without the retina photo,"Team's method (safe ±1, no forced flips)",0.1,SPA mean,2,0.519,0.344,0.689,,,,,,0.527
+without the retina photo,"Team's method (safe ±1, no forced flips)",0.1,SPA median,2,0.519,0.344,0.689,,,,,,0.527
+without the retina photo,Random LSB,0.02,WS mean,5,0.735,0.565,0.896,,,,,,0.91
+without the retina photo,Random LSB,0.02,WS median,5,0.915,0.824,0.983,,,,,,0.91
+without the retina photo,Random LSB,0.02,SPA mean,5,0.689,0.487,0.865,,,,,,0.827
+without the retina photo,Random LSB,0.02,SPA median,5,0.816,0.592,0.962,,,,,,0.827
+without the retina photo,Team's method (flips),0.02,WS mean,5,0.594,0.405,0.78,,,,,,0.743
+without the retina photo,Team's method (flips),0.02,WS median,5,0.758,0.611,0.888,,,,,,0.743
+without the retina photo,Team's method (flips),0.02,SPA mean,5,0.578,0.349,0.786,,,,,,0.668
+without the retina photo,Team's method (flips),0.02,SPA median,5,0.678,0.419,0.876,,,,,,0.668
+without the retina photo,Team's method (safe ±1),0.02,WS mean,5,0.505,0.3,0.724,,,,,,0.491
+without the retina photo,Team's method (safe ±1),0.02,WS median,5,0.482,0.303,0.666,,,,,,0.491
+without the retina photo,Team's method (safe ±1),0.02,SPA mean,5,0.497,0.272,0.72,,,,,,0.509
+without the retina photo,Team's method (safe ±1),0.02,SPA median,5,0.515,0.258,0.755,,,,,,0.509
+without the retina photo,"Team's method (safe ±1, no forced flips)",0.02,WS mean,5,0.508,0.305,0.722,,,,,,0.5
+without the retina photo,"Team's method (safe ±1, no forced flips)",0.02,WS median,5,0.494,0.311,0.686,,,,,,0.5
+without the retina photo,"Team's method (safe ±1, no forced flips)",0.02,SPA mean,5,0.51,0.278,0.743,,,,,,0.52
+without the retina photo,"Team's method (safe ±1, no forced flips)",0.02,SPA median,5,0.523,0.261,0.767,,,,,,0.52
+without the retina photo,Random LSB,0.05,WS mean,5,0.852,0.717,0.968,,,,,,0.975
+without the retina photo,Random LSB,0.05,WS median,5,0.971,0.918,1.0,,,,,,0.975
+without the retina photo,Random LSB,0.05,SPA mean,5,0.842,0.691,0.948,,,,,,0.945
+without the retina photo,Random LSB,0.05,SPA median,5,0.923,0.784,0.998,,,,,,0.945
+without the retina photo,Team's method (flips),0.05,WS mean,5,0.688,0.49,0.871,,,,,,0.862
+without the retina photo,Team's method (flips),0.05,WS median,5,0.874,0.756,0.963,,,,,,0.862
+without the retina photo,Team's method (flips),0.05,SPA mean,5,0.648,0.427,0.836,,,,,,0.773
+without the retina photo,Team's method (flips),0.05,SPA median,5,0.766,0.526,0.934,,,,,,0.773
+without the retina photo,Team's method (safe ±1),0.05,WS mean,5,0.505,0.3,0.722,,,,,,0.518
+without the retina photo,Team's method (safe ±1),0.05,WS median,5,0.514,0.317,0.715,,,,,,0.518
+without the retina photo,Team's method (safe ±1),0.05,SPA mean,5,0.497,0.275,0.715,,,,,,0.507
+without the retina photo,Team's method (safe ±1),0.05,SPA median,5,0.514,0.257,0.752,,,,,,0.507
+without the retina photo,"Team's method (safe ±1, no forced flips)",0.05,WS mean,5,0.495,0.304,0.69,,,,,,0.511
+without the retina photo,"Team's method (safe ±1, no forced flips)",0.05,WS median,5,0.516,0.339,0.692,,,,,,0.511
+without the retina photo,"Team's method (safe ±1, no forced flips)",0.05,SPA mean,5,0.518,0.267,0.746,,,,,,0.534
+without the retina photo,"Team's method (safe ±1, no forced flips)",0.05,SPA median,5,0.536,0.258,0.778,,,,,,0.534
+without the retina photo,Random LSB,0.1,WS mean,5,0.932,0.84,0.997,,,,,,0.994
+without the retina photo,Random LSB,0.1,WS median,5,0.99,0.96,1.0,,,,,,0.994
+without the retina photo,Random LSB,0.1,SPA mean,5,0.952,0.864,0.997,,,,,,0.991
+without the retina photo,Random LSB,0.1,SPA median,5,0.984,0.94,1.0,,,,,,0.991
+without the retina photo,Team's method (flips),0.1,WS mean,5,0.8,0.625,0.954,,,,,,0.936
+without the retina photo,Team's method (flips),0.1,WS median,5,0.936,0.856,0.99,,,,,,0.936
+without the retina photo,Team's method (flips),0.1,SPA mean,5,0.758,0.557,0.919,,,,,,0.874
+without the retina photo,Team's method (flips),0.1,SPA median,5,0.859,0.666,0.978,,,,,,0.874
+without the retina photo,Team's method (safe ±1),0.1,WS mean,5,0.493,0.298,0.692,,,,,,0.511
+without the retina photo,Team's method (safe ±1),0.1,WS median,5,0.504,0.322,0.681,,,,,,0.511
+without the retina photo,Team's method (safe ±1),0.1,SPA mean,5,0.497,0.282,0.72,,,,,,0.529
+without the retina photo,Team's method (safe ±1),0.1,SPA median,5,0.543,0.274,0.784,,,,,,0.529
+without the retina photo,"Team's method (safe ±1, no forced flips)",0.1,WS mean,5,0.498,0.314,0.686,,,,,,0.518
+without the retina photo,"Team's method (safe ±1, no forced flips)",0.1,WS median,5,0.515,0.34,0.688,,,,,,0.518
+without the retina photo,"Team's method (safe ±1, no forced flips)",0.1,SPA mean,5,0.519,0.278,0.752,,,,,,0.542
+without the retina photo,"Team's method (safe ±1, no forced flips)",0.1,SPA median,5,0.55,0.275,0.795,,,,,,0.542
+without the retina photo,Random LSB,0.02,WS mean,10,0.768,0.562,0.946,,,,,,0.971
+without the retina photo,Random LSB,0.02,WS median,10,0.978,0.931,1.0,,,,,,0.971
+without the retina photo,Random LSB,0.02,SPA mean,10,0.741,0.491,0.927,,,,,,0.908
+without the retina photo,Random LSB,0.02,SPA median,10,0.889,0.642,0.998,,,,,,0.908
+without the retina photo,Team's method (flips),0.02,WS mean,10,0.607,0.366,0.848,,,,,,0.822
+without the retina photo,Team's method (flips),0.02,WS median,10,0.85,0.696,0.96,,,,,,0.822
+without the retina photo,Team's method (flips),0.02,SPA mean,10,0.597,0.312,0.843,,,,,,0.73
+without the retina photo,Team's method (flips),0.02,SPA median,10,0.746,0.393,0.962,,,,,,0.73
+without the retina photo,Team's method (safe ±1),0.02,WS mean,10,0.511,0.232,0.794,,,,,,0.487
+without the retina photo,Team's method (safe ±1),0.02,WS median,10,0.474,0.236,0.72,,,,,,0.487
+without the retina photo,Team's method (safe ±1),0.02,SPA mean,10,0.491,0.219,0.752,,,,,,0.513
+without the retina photo,Team's method (safe ±1),0.02,SPA median,10,0.518,0.17,0.838,,,,,,0.513
+without the retina photo,"Team's method (safe ±1, no forced flips)",0.02,WS mean,10,0.511,0.241,0.792,,,,,,0.5
+without the retina photo,"Team's method (safe ±1, no forced flips)",0.02,WS median,10,0.493,0.24,0.746,,,,,,0.5
+without the retina photo,"Team's method (safe ±1, no forced flips)",0.02,SPA mean,10,0.513,0.222,0.781,,,,,,0.528
+without the retina photo,"Team's method (safe ±1, no forced flips)",0.02,SPA median,10,0.529,0.174,0.851,,,,,,0.528
+without the retina photo,Random LSB,0.05,WS mean,10,0.901,0.758,0.997,,,,,,0.997
+without the retina photo,Random LSB,0.05,WS median,10,0.997,0.98,1.0,,,,,,0.997
+without the retina photo,Random LSB,0.05,SPA mean,10,0.911,0.768,0.99,,,,,,0.988
+without the retina photo,Random LSB,0.05,SPA median,10,0.975,0.883,1.0,,,,,,0.988
+without the retina photo,Team's method (flips),0.05,WS mean,10,0.716,0.466,0.938,,,,,,0.938
+without the retina photo,Team's method (flips),0.05,WS median,10,0.954,0.88,0.998,,,,,,0.938
+without the retina photo,Team's method (flips),0.05,SPA mean,10,0.683,0.405,0.898,,,,,,0.855
+without the retina photo,Team's method (flips),0.05,SPA median,10,0.84,0.543,0.99,,,,,,0.855
+without the retina photo,Team's method (safe ±1),0.05,WS mean,10,0.511,0.235,0.804,,,,,,0.525
+without the retina photo,Team's method (safe ±1),0.05,WS median,10,0.523,0.256,0.791,,,,,,0.525
+without the retina photo,Team's method (safe ±1),0.05,SPA mean,10,0.495,0.221,0.755,,,,,,0.509
+without the retina photo,Team's method (safe ±1),0.05,SPA median,10,0.523,0.186,0.833,,,,,,0.509
+without the retina photo,"Team's method (safe ±1, no forced flips)",0.05,WS mean,10,0.497,0.231,0.76,,,,,,0.516
+without the retina photo,"Team's method (safe ±1, no forced flips)",0.05,WS median,10,0.529,0.278,0.767,,,,,,0.516
+without the retina photo,"Team's method (safe ±1, no forced flips)",0.05,SPA mean,10,0.523,0.216,0.802,,,,,,0.547
+without the retina photo,"Team's method (safe ±1, no forced flips)",0.05,SPA median,10,0.547,0.186,0.874,,,,,,0.547
+without the retina photo,Random LSB,0.1,WS mean,10,0.979,0.928,1.0,,,,,,1.0
+without the retina photo,Random LSB,0.1,WS median,10,1.0,1.0,1.0,,,,,,1.0
+without the retina photo,Random LSB,0.1,SPA mean,10,0.989,0.955,1.0,,,,,,1.0
+without the retina photo,Random LSB,0.1,SPA median,10,0.998,0.984,1.0,,,,,,1.0
+without the retina photo,Team's method (flips),0.1,WS mean,10,0.843,0.632,0.995,,,,,,0.984
+without the retina photo,Team's method (flips),0.1,WS median,10,0.987,0.952,1.0,,,,,,0.984
+without the retina photo,Team's method (flips),0.1,SPA mean,10,0.822,0.574,0.973,,,,,,0.948
+without the retina photo,Team's method (flips),0.1,SPA median,10,0.932,0.754,1.0,,,,,,0.948
+without the retina photo,Team's method (safe ±1),0.1,WS mean,10,0.484,0.236,0.743,,,,,,0.516
+without the retina photo,Team's method (safe ±1),0.1,WS median,10,0.505,0.267,0.732,,,,,,0.516
+without the retina photo,Team's method (safe ±1),0.1,SPA mean,10,0.493,0.225,0.764,,,,,,0.541
+without the retina photo,Team's method (safe ±1),0.1,SPA median,10,0.559,0.208,0.87,,,,,,0.541
+without the retina photo,"Team's method (safe ±1, no forced flips)",0.1,WS mean,10,0.495,0.257,0.75,,,,,,0.525
+without the retina photo,"Team's method (safe ±1, no forced flips)",0.1,WS median,10,0.526,0.29,0.751,,,,,,0.525
+without the retina photo,"Team's method (safe ±1, no forced flips)",0.1,SPA mean,10,0.526,0.234,0.811,,,,,,0.56
+without the retina photo,"Team's method (safe ±1, no forced flips)",0.1,SPA median,10,0.572,0.212,0.882,,,,,,0.56
+without the retina photo,Random LSB,0.02,WS mean,20,0.824,0.546,0.998,,,,,,0.996
+without the retina photo,Random LSB,0.02,WS median,20,0.998,0.99,1.0,,,,,,0.996
+without the retina photo,Random LSB,0.02,SPA mean,20,0.815,0.502,0.987,,,,,,0.97
+without the retina photo,Random LSB,0.02,SPA median,20,0.946,0.74,1.0,,,,,,0.97
+without the retina photo,Team's method (flips),0.02,WS mean,20,0.634,0.281,0.941,,,,,,0.904
+without the retina photo,Team's method (flips),0.02,WS median,20,0.941,0.817,0.999,,,,,,0.904
+without the retina photo,Team's method (flips),0.02,SPA mean,20,0.635,0.246,0.929,,,,,,0.807
+without the retina photo,Team's method (flips),0.02,SPA median,20,0.826,0.401,1.0,,,,,,0.807
+without the retina photo,Team's method (safe ±1),0.02,WS mean,20,0.518,0.138,0.905,,,,,,0.482
+without the retina photo,Team's method (safe ±1),0.02,WS median,20,0.459,0.132,0.804,,,,,,0.482
+without the retina photo,Team's method (safe ±1),0.02,SPA mean,20,0.492,0.132,0.853,,,,,,0.518
+without the retina photo,Team's method (safe ±1),0.02,SPA median,20,0.536,0.091,0.922,,,,,,0.518
+without the retina photo,"Team's method (safe ±1, no forced flips)",0.02,WS mean,20,0.518,0.15,0.896,,,,,,0.5
+without the retina photo,"Team's method (safe ±1, no forced flips)",0.02,WS median,20,0.489,0.138,0.843,,,,,,0.5
+without the retina photo,"Team's method (safe ±1, no forced flips)",0.02,SPA mean,20,0.524,0.135,0.882,,,,,,0.54
+without the retina photo,"Team's method (safe ±1, no forced flips)",0.02,SPA median,20,0.554,0.101,0.937,,,,,,0.54
+without the retina photo,Random LSB,0.05,WS mean,20,0.958,0.836,1.0,,,,,,1.0
+without the retina photo,Random LSB,0.05,WS median,20,1.0,1.0,1.0,,,,,,1.0
+without the retina photo,Random LSB,0.05,SPA mean,20,0.969,0.866,1.0,,,,,,0.999
+without the retina photo,Random LSB,0.05,SPA median,20,0.993,0.959,1.0,,,,,,0.999
+without the retina photo,Team's method (flips),0.05,WS mean,20,0.76,0.415,0.992,,,,,,0.985
+without the retina photo,Team's method (flips),0.05,WS median,20,0.994,0.97,1.0,,,,,,0.985
+without the retina photo,Team's method (flips),0.05,SPA mean,20,0.744,0.377,0.972,,,,,,0.933
+without the retina photo,Team's method (flips),0.05,SPA median,20,0.912,0.626,1.0,,,,,,0.933
+without the retina photo,Team's method (safe ±1),0.05,WS mean,20,0.519,0.142,0.914,,,,,,0.536
+without the retina photo,Team's method (safe ±1),0.05,WS median,20,0.526,0.154,0.881,,,,,,0.536
+without the retina photo,Team's method (safe ±1),0.05,SPA mean,20,0.501,0.136,0.853,,,,,,0.513
+without the retina photo,Team's method (safe ±1),0.05,SPA median,20,0.551,0.103,0.926,,,,,,0.513
+without the retina photo,"Team's method (safe ±1, no forced flips)",0.05,WS mean,20,0.499,0.142,0.866,,,,,,0.522
+without the retina photo,"Team's method (safe ±1, no forced flips)",0.05,WS median,20,0.55,0.195,0.875,,,,,,0.522
+without the retina photo,"Team's method (safe ±1, no forced flips)",0.05,SPA mean,20,0.537,0.128,0.904,,,,,,0.567
+without the retina photo,"Team's method (safe ±1, no forced flips)",0.05,SPA median,20,0.58,0.107,0.951,,,,,,0.567
+without the retina photo,Random LSB,0.1,WS mean,20,0.997,0.985,1.0,,,,,,1.0
+without the retina photo,Random LSB,0.1,WS median,20,1.0,1.0,1.0,,,,,,1.0
+without the retina photo,Random LSB,0.1,SPA mean,20,0.999,0.996,1.0,,,,,,1.0
+without the retina photo,Random LSB,0.1,SPA median,20,1.0,1.0,1.0,,,,,,1.0
+without the retina photo,Team's method (flips),0.1,WS mean,20,0.896,0.642,1.0,,,,,,0.999
+without the retina photo,Team's method (flips),0.1,WS median,20,0.999,0.998,1.0,,,,,,0.999
+without the retina photo,Team's method (flips),0.1,SPA mean,20,0.895,0.625,1.0,,,,,,0.989
+without the retina photo,Team's method (flips),0.1,SPA median,20,0.972,0.847,1.0,,,,,,0.989
+without the retina photo,Team's method (safe ±1),0.1,WS mean,20,0.478,0.143,0.839,,,,,,0.522
+without the retina photo,Team's method (safe ±1),0.1,WS median,20,0.509,0.18,0.823,,,,,,0.522
+without the retina photo,Team's method (safe ±1),0.1,SPA mean,20,0.494,0.141,0.865,,,,,,0.558
+without the retina photo,Team's method (safe ±1),0.1,SPA median,20,0.601,0.129,0.954,,,,,,0.558
+without the retina photo,"Team's method (safe ±1, no forced flips)",0.1,WS mean,20,0.493,0.165,0.847,,,,,,0.536
+without the retina photo,"Team's method (safe ±1, no forced flips)",0.1,WS median,20,0.535,0.209,0.836,,,,,,0.536
+without the retina photo,"Team's method (safe ±1, no forced flips)",0.1,SPA mean,20,0.541,0.149,0.913,,,,,,0.584
+without the retina photo,"Team's method (safe ±1, no forced flips)",0.1,SPA median,20,0.614,0.129,0.965,,,,,,0.584
+without the retina photo,Random LSB,0.02,WS mean,50,0.913,0.582,1.0,,,,,,1.0
+without the retina photo,Random LSB,0.02,WS median,50,1.0,1.0,1.0,,,,,,1.0
+without the retina photo,Random LSB,0.02,SPA mean,50,0.908,0.51,1.0,,,,,,0.999
+without the retina photo,Random LSB,0.02,SPA median,50,0.988,0.935,1.0,,,,,,0.999
+without the retina photo,Team's method (flips),0.02,WS mean,50,0.676,0.124,1.0,,,,,,0.981
+without the retina photo,Team's method (flips),0.02,WS median,50,0.996,0.973,1.0,,,,,,0.981
+without the retina photo,Team's method (flips),0.02,SPA mean,50,0.695,0.091,1.0,,,,,,0.915
+without the retina photo,Team's method (flips),0.02,SPA median,50,0.891,0.342,1.0,,,,,,0.915
+without the retina photo,Team's method (safe ±1),0.02,WS mean,50,0.518,0.007,0.999,,,,,,0.472
+without the retina photo,Team's method (safe ±1),0.02,WS median,50,0.42,0.008,0.958,,,,,,0.472
+without the retina photo,Team's method (safe ±1),0.02,SPA mean,50,0.485,0.01,0.979,,,,,,0.528
+without the retina photo,Team's method (safe ±1),0.02,SPA median,50,0.575,0.004,1.0,,,,,,0.528
+without the retina photo,"Team's method (safe ±1, no forced flips)",0.02,WS mean,50,0.518,0.012,0.999,,,,,,0.5
+without the retina photo,"Team's method (safe ±1, no forced flips)",0.02,WS median,50,0.47,0.008,0.981,,,,,,0.5
+without the retina photo,"Team's method (safe ±1, no forced flips)",0.02,SPA mean,50,0.536,0.013,0.993,,,,,,0.563
+without the retina photo,"Team's method (safe ±1, no forced flips)",0.02,SPA median,50,0.593,0.005,1.0,,,,,,0.563
+without the retina photo,Random LSB,0.05,WS mean,50,0.997,0.984,1.0,,,,,,1.0
+without the retina photo,Random LSB,0.05,WS median,50,1.0,1.0,1.0,,,,,,1.0
+without the retina photo,Random LSB,0.05,SPA mean,50,0.999,0.993,1.0,,,,,,1.0
+without the retina photo,Random LSB,0.05,SPA median,50,1.0,1.0,1.0,,,,,,1.0
+without the retina photo,Team's method (flips),0.05,WS mean,50,0.827,0.308,1.0,,,,,,1.0
+without the retina photo,Team's method (flips),0.05,WS median,50,1.0,1.0,1.0,,,,,,1.0
+without the retina photo,Team's method (flips),0.05,SPA mean,50,0.828,0.258,1.0,,,,,,0.991
+without the retina photo,Team's method (flips),0.05,SPA median,50,0.965,0.771,1.0,,,,,,0.991
+without the retina photo,Team's method (safe ±1),0.05,WS mean,50,0.513,0.009,0.999,,,,,,0.556
+without the retina photo,Team's method (safe ±1),0.05,WS median,50,0.5,0.014,0.992,,,,,,0.556
+without the retina photo,Team's method (safe ±1),0.05,SPA mean,50,0.502,0.012,0.98,,,,,,0.521
+without the retina photo,Team's method (safe ±1),0.05,SPA median,50,0.594,0.007,1.0,,,,,,0.521
+without the retina photo,"Team's method (safe ±1, no forced flips)",0.05,WS mean,50,0.498,0.008,0.992,,,,,,0.535
+without the retina photo,"Team's method (safe ±1, no forced flips)",0.05,WS median,50,0.557,0.027,0.996,,,,,,0.535
+without the retina photo,"Team's method (safe ±1, no forced flips)",0.05,SPA mean,50,0.554,0.008,0.998,,,,,,0.605
+without the retina photo,"Team's method (safe ±1, no forced flips)",0.05,SPA median,50,0.641,0.012,1.0,,,,,,0.605
+without the retina photo,Random LSB,0.1,WS mean,50,1.0,1.0,1.0,,,,,,1.0
+without the retina photo,Random LSB,0.1,WS median,50,1.0,1.0,1.0,,,,,,1.0
+without the retina photo,Random LSB,0.1,SPA mean,50,1.0,1.0,1.0,,,,,,1.0
+without the retina photo,Random LSB,0.1,SPA median,50,1.0,1.0,1.0,,,,,,1.0
+without the retina photo,Team's method (flips),0.1,WS mean,50,0.965,0.782,1.0,,,,,,1.0
+without the retina photo,Team's method (flips),0.1,WS median,50,1.0,1.0,1.0,,,,,,1.0
+without the retina photo,Team's method (flips),0.1,SPA mean,50,0.964,0.761,1.0,,,,,,1.0
+without the retina photo,Team's method (flips),0.1,SPA median,50,0.996,0.981,1.0,,,,,,1.0
+without the retina photo,Team's method (safe ±1),0.1,WS mean,50,0.462,0.008,0.979,,,,,,0.535
+without the retina photo,Team's method (safe ±1),0.1,WS median,50,0.493,0.027,0.974,,,,,,0.535
+without the retina photo,Team's method (safe ±1),0.1,SPA mean,50,0.487,0.012,0.984,,,,,,0.591
+without the retina photo,Team's method (safe ±1),0.1,SPA median,50,0.661,0.02,1.0,,,,,,0.591
+without the retina photo,"Team's method (safe ±1, no forced flips)",0.1,WS mean,50,0.481,0.02,0.984,,,,,,0.556
+without the retina photo,"Team's method (safe ±1, no forced flips)",0.1,WS median,50,0.539,0.038,0.979,,,,,,0.556
+without the retina photo,"Team's method (safe ±1, no forced flips)",0.1,SPA mean,50,0.558,0.013,0.998,,,,,,0.632
+without the retina photo,"Team's method (safe ±1, no forced flips)",0.1,SPA median,50,0.667,0.017,1.0,,,,,,0.632

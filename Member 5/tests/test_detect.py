@@ -273,6 +273,18 @@ class AttackerToolTests(unittest.TestCase):
         compared = step(detect.check_picture(stego, original=png(np.stack([grey] * 3, axis=-1))), "Compared with the original")
         self.assertIn(f"{changed:,} of {grey.size:,} values", compared["detail"])
 
+    def test_blind_heatmap_finds_plain_lsb_in_part_of_a_picture(self):
+        tile = photo_tile(size=512)
+        marked = tile.copy()
+        top = marked[:256].reshape(-1)
+        top[:] = (top & 0xFE) | np.random.default_rng(5).integers(0, 2, top.size, dtype=np.uint8)   # top half, every value
+        scores = detect.heat_scores(marked)
+        self.assertGreater(scores[: scores.shape[0] // 2].mean(), scores[scores.shape[0] // 2:].mean() + 0.4)
+        uri, hot = detect.heatmap_png(tile)
+        self.assertTrue(uri.startswith("data:image/png;base64,"))
+        self.assertLess(hot, 0.1)                                         # a clean photo: few hot blocks
+        self.assertIn("heatmap", step(detect.check_picture(png(tile)), "heatmap")["title"])
+
     def test_change_map_marks_exactly_the_changed_pixels(self):
         tile = photo_tile()[:64, :64]
         changed = tile.copy()

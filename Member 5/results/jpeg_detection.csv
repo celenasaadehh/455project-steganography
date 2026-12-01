@@ -1,0 +1,145 @@
+pictures,message,message_bytes,detector,knows,auc,auc_low,auc_high,caught_at_5_percent_false_alarms,caught_low,caught_high,mean_score_clean,mean_score_stego
+Hide page output (quality 95),10 bytes,10.0,RS analysis,nothing (pixel detector),0.553,0.421,0.685,0.157,0.035,0.46,0.0362,0.084
+Hide page output (quality 95),10 bytes,10.0,SPA,nothing (pixel detector),0.594,0.465,0.732,0.216,0.0,0.5,0.034,0.0925
+Hide page output (quality 95),10 bytes,10.0,WS,nothing (pixel detector),0.527,0.383,0.685,0.157,0.035,0.245,-0.011,-0.0067
+Hide page output (quality 95),10 bytes,10.0,Calibrated blockiness,nothing (blind),0.999,0.996,1.0,1.0,0.959,1.0,-0.0571,2.8721
+Hide page output (quality 95),10 bytes,10.0,"Mode map, highest mode",nothing (blind),0.861,0.71,0.976,0.431,0.146,0.875,0.4211,1.159
+Hide page output (quality 95),10 bytes,10.0,"Mode map, top 4","how many modes are used (4), not which",0.855,0.712,0.967,0.412,0.157,0.889,0.3122,0.8942
+Hide page output (quality 95),10 bytes,10.0,Calibrated histogram,the 4 coefficients,0.997,0.985,1.0,1.0,0.778,1.0,0.5224,2.5134
+Hide page output (quality 95),10 bytes,10.0,Payload estimate,the 4 coefficients and the step,0.922,0.828,1.0,0.176,0.078,1.0,0.0795,0.5407
+Hide page output (quality 95),10 bytes,10.0,"Fisher, blind features","nothing (3 blind features); one discriminant per message size, trained on other photos",0.995,0.986,1.0,0.961,0.846,1.0,-5.5422,5.2289
+Hide page output (quality 95),10 bytes,10.0,"Fisher, 6 features","the 4 coefficients and the step (3 of its 6 features); one discriminant per message size, trained on other photos",1.0,0.998,1.0,1.0,0.981,1.0,-15.5293,16.0718
+Hide page output (quality 95),10 bytes,10.0,Optimised Huffman tables,"nothing (file structure, not the picture)",1.0,1.0,1.0,1.0,1.0,1.0,0.0,1.0
+Hide page output (quality 95),10 bytes,10.0,Our own format,the team's code (public header),1.0,1.0,1.0,1.0,1.0,1.0,0.0,1.0
+Hide page output (quality 95),25% of capacity,14.0,RS analysis,nothing (pixel detector),0.627,0.553,0.736,0.196,0.036,0.468,0.0362,0.0995
+Hide page output (quality 95),25% of capacity,14.0,SPA,nothing (pixel detector),0.583,0.433,0.75,0.137,0.0,0.5,0.034,0.0882
+Hide page output (quality 95),25% of capacity,14.0,WS,nothing (pixel detector),0.504,0.369,0.631,0.137,0.052,0.286,-0.011,0.0028
+Hide page output (quality 95),25% of capacity,14.0,Calibrated blockiness,nothing (blind),1.0,1.0,1.0,1.0,1.0,1.0,-0.0571,2.9608
+Hide page output (quality 95),25% of capacity,14.0,"Mode map, highest mode",nothing (blind),0.864,0.715,0.977,0.431,0.163,0.875,0.4211,1.1631
+Hide page output (quality 95),25% of capacity,14.0,"Mode map, top 4","how many modes are used (4), not which",0.858,0.718,0.97,0.412,0.157,0.889,0.3122,0.9029
+Hide page output (quality 95),25% of capacity,14.0,Calibrated histogram,the 4 coefficients,0.997,0.986,1.0,1.0,0.805,1.0,0.5224,2.5291
+Hide page output (quality 95),25% of capacity,14.0,Payload estimate,the 4 coefficients and the step,0.932,0.843,1.0,0.235,0.102,1.0,0.0795,0.5766
+Hide page output (quality 95),25% of capacity,14.0,"Fisher, blind features","nothing (3 blind features); one discriminant per message size, trained on other photos",0.996,0.988,1.0,0.98,0.861,1.0,-5.7791,5.5225
+Hide page output (quality 95),25% of capacity,14.0,"Fisher, 6 features","the 4 coefficients and the step (3 of its 6 features); one discriminant per message size, trained on other photos",1.0,1.0,1.0,1.0,1.0,1.0,-16.8173,17.5546
+Hide page output (quality 95),25% of capacity,14.0,Optimised Huffman tables,"nothing (file structure, not the picture)",1.0,1.0,1.0,1.0,1.0,1.0,0.0,1.0
+Hide page output (quality 95),25% of capacity,14.0,Our own format,the team's code (public header),1.0,1.0,1.0,1.0,1.0,1.0,0.0,1.0
+Hide page output (quality 95),50% of capacity,29.0,RS analysis,nothing (pixel detector),0.629,0.506,0.76,0.176,0.034,0.471,0.0362,0.0984
+Hide page output (quality 95),50% of capacity,29.0,SPA,nothing (pixel detector),0.597,0.46,0.74,0.176,0.067,0.489,0.034,0.0979
+Hide page output (quality 95),50% of capacity,29.0,WS,nothing (pixel detector),0.478,0.337,0.61,0.157,0.051,0.245,-0.011,-0.0008
+Hide page output (quality 95),50% of capacity,29.0,Calibrated blockiness,nothing (blind),1.0,1.0,1.0,1.0,1.0,1.0,-0.0571,3.2419
+Hide page output (quality 95),50% of capacity,29.0,"Mode map, highest mode",nothing (blind),0.881,0.734,0.986,0.431,0.163,0.917,0.4211,1.2168
+Hide page output (quality 95),50% of capacity,29.0,"Mode map, top 4","how many modes are used (4), not which",0.879,0.749,0.979,0.412,0.157,0.909,0.3122,0.9482
+Hide page output (quality 95),50% of capacity,29.0,Calibrated histogram,the 4 coefficients,0.997,0.986,1.0,1.0,0.805,1.0,0.5224,2.5834
+Hide page output (quality 95),50% of capacity,29.0,Payload estimate,the 4 coefficients and the step,0.982,0.953,1.0,1.0,0.372,1.0,0.0795,0.7083
+Hide page output (quality 95),50% of capacity,29.0,"Fisher, blind features","nothing (3 blind features); one discriminant per message size, trained on other photos",0.997,0.991,1.0,0.98,0.907,1.0,-6.9462,6.6216
+Hide page output (quality 95),50% of capacity,29.0,"Fisher, 6 features","the 4 coefficients and the step (3 of its 6 features); one discriminant per message size, trained on other photos",1.0,1.0,1.0,1.0,1.0,1.0,-18.6899,19.1486
+Hide page output (quality 95),50% of capacity,29.0,Optimised Huffman tables,"nothing (file structure, not the picture)",1.0,1.0,1.0,1.0,1.0,1.0,0.0,1.0
+Hide page output (quality 95),50% of capacity,29.0,Our own format,the team's code (public header),1.0,1.0,1.0,1.0,1.0,1.0,0.0,1.0
+Hide page output (quality 95),100% of capacity,59.0,RS analysis,nothing (pixel detector),0.554,0.377,0.712,0.235,0.028,0.519,0.0362,0.1033
+Hide page output (quality 95),100% of capacity,59.0,SPA,nothing (pixel detector),0.643,0.501,0.793,0.235,0.0,0.63,0.034,0.1185
+Hide page output (quality 95),100% of capacity,59.0,WS,nothing (pixel detector),0.479,0.359,0.614,0.118,0.035,0.203,-0.011,-0.0122
+Hide page output (quality 95),100% of capacity,59.0,Calibrated blockiness,nothing (blind),1.0,1.0,1.0,1.0,1.0,1.0,-0.0571,3.8231
+Hide page output (quality 95),100% of capacity,59.0,"Mode map, highest mode",nothing (blind),0.903,0.766,0.991,0.431,0.167,0.93,0.4211,1.2877
+Hide page output (quality 95),100% of capacity,59.0,"Mode map, top 4","how many modes are used (4), not which",0.902,0.777,0.994,0.412,0.157,0.939,0.3122,1.0178
+Hide page output (quality 95),100% of capacity,59.0,Calibrated histogram,the 4 coefficients,0.997,0.987,1.0,1.0,0.823,1.0,0.5224,3.0461
+Hide page output (quality 95),100% of capacity,59.0,Payload estimate,the 4 coefficients and the step,1.0,1.0,1.0,1.0,1.0,1.0,0.0795,0.9883
+Hide page output (quality 95),100% of capacity,59.0,"Fisher, blind features","nothing (3 blind features); one discriminant per message size, trained on other photos",1.0,0.998,1.0,1.0,0.98,1.0,-9.7494,9.3173
+Hide page output (quality 95),100% of capacity,59.0,"Fisher, 6 features","the 4 coefficients and the step (3 of its 6 features); one discriminant per message size, trained on other photos",1.0,1.0,1.0,1.0,1.0,1.0,-24.6725,24.4631
+Hide page output (quality 95),100% of capacity,59.0,Optimised Huffman tables,"nothing (file structure, not the picture)",1.0,1.0,1.0,1.0,1.0,1.0,0.0,1.0
+Hide page output (quality 95),100% of capacity,59.0,Our own format,the team's code (public header),1.0,1.0,1.0,1.0,1.0,1.0,0.0,1.0
+Re-saved at quality 85,10 bytes,10.0,RS analysis,nothing (pixel detector),0.667,0.57,0.793,0.294,0.068,0.539,0.0079,0.0648
+Re-saved at quality 85,10 bytes,10.0,SPA,nothing (pixel detector),0.65,0.546,0.77,0.392,0.173,0.593,0.0118,0.0742
+Re-saved at quality 85,10 bytes,10.0,WS,nothing (pixel detector),0.436,0.29,0.603,0.078,0.0,0.235,-0.0189,-0.0163
+Re-saved at quality 85,10 bytes,10.0,Calibrated blockiness,nothing (blind),0.928,0.812,1.0,0.922,0.75,1.0,-0.1681,2.306
+Re-saved at quality 85,10 bytes,10.0,"Mode map, highest mode",nothing (blind),0.729,0.542,0.901,0.0,0.0,0.685,0.8147,1.3191
+Re-saved at quality 85,10 bytes,10.0,"Mode map, top 4","how many modes are used (4), not which",0.747,0.567,0.907,0.02,0.0,0.766,0.5887,1.0406
+Re-saved at quality 85,10 bytes,10.0,Calibrated histogram,the 4 coefficients,1.0,1.0,1.0,1.0,1.0,1.0,0.507,2.3602
+Re-saved at quality 85,10 bytes,10.0,Payload estimate,the 4 coefficients and the step,0.989,0.964,1.0,0.941,0.655,1.0,0.0375,0.4818
+Re-saved at quality 85,10 bytes,10.0,"Fisher, blind features","nothing (3 blind features); one discriminant per message size, trained on other photos",0.916,0.802,1.0,0.863,0.682,1.0,-4.7461,1.1443
+Re-saved at quality 85,10 bytes,10.0,"Fisher, 6 features","the 4 coefficients and the step (3 of its 6 features); one discriminant per message size, trained on other photos",1.0,1.0,1.0,1.0,1.0,1.0,-26.6984,24.9387
+Re-saved at quality 85,10 bytes,10.0,Optimised Huffman tables,"nothing (file structure, not the picture)",0.5,0.5,0.5,0.0,0.0,0.0,0.0,0.0
+Re-saved at quality 85,10 bytes,10.0,Our own format,the team's code (public header),1.0,1.0,1.0,1.0,1.0,1.0,0.0,1.0
+Re-saved at quality 85,25% of capacity,14.0,RS analysis,nothing (pixel detector),0.655,0.549,0.789,0.314,0.036,0.552,0.0079,0.0554
+Re-saved at quality 85,25% of capacity,14.0,SPA,nothing (pixel detector),0.627,0.479,0.769,0.294,0.089,0.574,0.0118,0.0607
+Re-saved at quality 85,25% of capacity,14.0,WS,nothing (pixel detector),0.402,0.274,0.531,0.039,0.0,0.256,-0.0189,-0.0228
+Re-saved at quality 85,25% of capacity,14.0,Calibrated blockiness,nothing (blind),0.928,0.812,1.0,0.922,0.75,1.0,-0.1681,2.3952
+Re-saved at quality 85,25% of capacity,14.0,"Mode map, highest mode",nothing (blind),0.734,0.548,0.904,0.0,0.0,0.689,0.8147,1.3217
+Re-saved at quality 85,25% of capacity,14.0,"Mode map, top 4","how many modes are used (4), not which",0.747,0.565,0.907,0.02,0.0,0.766,0.5887,1.0407
+Re-saved at quality 85,25% of capacity,14.0,Calibrated histogram,the 4 coefficients,1.0,1.0,1.0,1.0,1.0,1.0,0.507,2.3792
+Re-saved at quality 85,25% of capacity,14.0,Payload estimate,the 4 coefficients and the step,0.996,0.985,1.0,1.0,0.842,1.0,0.0375,0.5177
+Re-saved at quality 85,25% of capacity,14.0,"Fisher, blind features","nothing (3 blind features); one discriminant per message size, trained on other photos",0.92,0.804,1.0,0.863,0.682,1.0,-4.7386,1.1823
+Re-saved at quality 85,25% of capacity,14.0,"Fisher, 6 features","the 4 coefficients and the step (3 of its 6 features); one discriminant per message size, trained on other photos",1.0,1.0,1.0,1.0,1.0,1.0,-28.2705,26.1358
+Re-saved at quality 85,25% of capacity,14.0,Optimised Huffman tables,"nothing (file structure, not the picture)",0.5,0.5,0.5,0.0,0.0,0.0,0.0,0.0
+Re-saved at quality 85,25% of capacity,14.0,Our own format,the team's code (public header),1.0,1.0,1.0,1.0,1.0,1.0,0.0,1.0
+Re-saved at quality 85,50% of capacity,29.0,RS analysis,nothing (pixel detector),0.706,0.626,0.807,0.412,0.07,0.61,0.0079,0.0772
+Re-saved at quality 85,50% of capacity,29.0,SPA,nothing (pixel detector),0.623,0.487,0.761,0.392,0.167,0.627,0.0118,0.0715
+Re-saved at quality 85,50% of capacity,29.0,WS,nothing (pixel detector),0.465,0.304,0.626,0.118,0.0,0.311,-0.0189,0.0012
+Re-saved at quality 85,50% of capacity,29.0,Calibrated blockiness,nothing (blind),0.928,0.814,1.0,0.922,0.75,1.0,-0.1681,2.665
+Re-saved at quality 85,50% of capacity,29.0,"Mode map, highest mode",nothing (blind),0.743,0.548,0.912,0.0,0.0,0.696,0.8147,1.3503
+Re-saved at quality 85,50% of capacity,29.0,"Mode map, top 4","how many modes are used (4), not which",0.763,0.586,0.916,0.039,0.0,0.775,0.5887,1.068
+Re-saved at quality 85,50% of capacity,29.0,Calibrated histogram,the 4 coefficients,1.0,1.0,1.0,1.0,1.0,1.0,0.507,2.4506
+Re-saved at quality 85,50% of capacity,29.0,Payload estimate,the 4 coefficients and the step,1.0,1.0,1.0,1.0,1.0,1.0,0.0375,0.6572
+Re-saved at quality 85,50% of capacity,29.0,"Fisher, blind features","nothing (3 blind features); one discriminant per message size, trained on other photos",0.927,0.812,1.0,0.922,0.745,1.0,-5.3986,1.422
+Re-saved at quality 85,50% of capacity,29.0,"Fisher, 6 features","the 4 coefficients and the step (3 of its 6 features); one discriminant per message size, trained on other photos",1.0,1.0,1.0,1.0,1.0,1.0,-31.731,30.2848
+Re-saved at quality 85,50% of capacity,29.0,Optimised Huffman tables,"nothing (file structure, not the picture)",0.5,0.5,0.5,0.0,0.0,0.0,0.0,0.0
+Re-saved at quality 85,50% of capacity,29.0,Our own format,the team's code (public header),1.0,1.0,1.0,1.0,1.0,1.0,0.0,1.0
+Re-saved at quality 85,100% of capacity,59.0,RS analysis,nothing (pixel detector),0.689,0.554,0.818,0.412,0.07,0.62,0.0079,0.0868
+Re-saved at quality 85,100% of capacity,59.0,SPA,nothing (pixel detector),0.629,0.485,0.782,0.314,0.082,0.575,0.0118,0.0804
+Re-saved at quality 85,100% of capacity,59.0,WS,nothing (pixel detector),0.37,0.233,0.508,0.078,0.017,0.271,-0.0189,-0.0273
+Re-saved at quality 85,100% of capacity,59.0,Calibrated blockiness,nothing (blind),0.935,0.832,1.0,0.922,0.75,1.0,-0.1681,3.2148
+Re-saved at quality 85,100% of capacity,59.0,"Mode map, highest mode",nothing (blind),0.763,0.563,0.927,0.0,0.0,0.711,0.8147,1.3949
+Re-saved at quality 85,100% of capacity,59.0,"Mode map, top 4","how many modes are used (4), not which",0.785,0.602,0.934,0.059,0.0,0.791,0.5887,1.1136
+Re-saved at quality 85,100% of capacity,59.0,Calibrated histogram,the 4 coefficients,1.0,1.0,1.0,1.0,1.0,1.0,0.507,2.9261
+Re-saved at quality 85,100% of capacity,59.0,Payload estimate,the 4 coefficients and the step,1.0,1.0,1.0,1.0,1.0,1.0,0.0375,0.953
+Re-saved at quality 85,100% of capacity,59.0,"Fisher, blind features","nothing (3 blind features); one discriminant per message size, trained on other photos",0.928,0.812,1.0,0.922,0.75,1.0,-6.142,2.0591
+Re-saved at quality 85,100% of capacity,59.0,"Fisher, 6 features","the 4 coefficients and the step (3 of its 6 features); one discriminant per message size, trained on other photos",1.0,1.0,1.0,1.0,1.0,1.0,-35.4524,33.3933
+Re-saved at quality 85,100% of capacity,59.0,Optimised Huffman tables,"nothing (file structure, not the picture)",0.5,0.5,0.5,0.0,0.0,0.0,0.0,0.0
+Re-saved at quality 85,100% of capacity,59.0,Our own format,the team's code (public header),1.0,1.0,1.0,1.0,1.0,1.0,0.0,1.0
+"Hide page output, 512 x 512 tiles",10 bytes,10.0,RS analysis,nothing (pixel detector),0.562,0.44,0.686,0.077,0.053,0.4,0.0317,0.0495
+"Hide page output, 512 x 512 tiles",10 bytes,10.0,SPA,nothing (pixel detector),0.592,0.503,0.74,0.077,0.0,0.3,0.0305,0.0404
+"Hide page output, 512 x 512 tiles",10 bytes,10.0,WS,nothing (pixel detector),0.426,0.29,0.62,0.154,0.0,0.4,-0.0074,-0.007
+"Hide page output, 512 x 512 tiles",10 bytes,10.0,Calibrated blockiness,nothing (blind),0.947,0.85,1.0,0.923,0.7,1.0,-0.0687,1.115
+"Hide page output, 512 x 512 tiles",10 bytes,10.0,"Mode map, highest mode",nothing (blind),0.787,0.55,0.94,0.385,0.1,0.842,0.3019,0.9974
+"Hide page output, 512 x 512 tiles",10 bytes,10.0,"Mode map, top 4","how many modes are used (4), not which",0.805,0.58,0.956,0.308,0.0,0.895,0.2077,0.7539
+"Hide page output, 512 x 512 tiles",10 bytes,10.0,Calibrated histogram,the 4 coefficients,0.994,0.96,1.0,0.923,0.769,1.0,0.2763,1.6842
+"Hide page output, 512 x 512 tiles",10 bytes,10.0,Payload estimate,the 4 coefficients and the step,0.278,0.062,0.55,0.077,0.053,0.308,0.018,-0.0679
+"Hide page output, 512 x 512 tiles",10 bytes,10.0,"Fisher, blind features","nothing (3 blind features); one discriminant per message size, trained on other photos",0.911,0.822,1.0,0.846,0.6,1.0,-2.1037,1.7218
+"Hide page output, 512 x 512 tiles",10 bytes,10.0,"Fisher, 6 features","the 4 coefficients and the step (3 of its 6 features); one discriminant per message size, trained on other photos",1.0,1.0,1.0,1.0,1.0,1.0,-7.4688,8.4827
+"Hide page output, 512 x 512 tiles",10 bytes,10.0,Optimised Huffman tables,"nothing (file structure, not the picture)",1.0,1.0,1.0,1.0,1.0,1.0,0.0,1.0
+"Hide page output, 512 x 512 tiles",10 bytes,10.0,Our own format,the team's code (public header),1.0,1.0,1.0,1.0,1.0,1.0,0.0,1.0
+"Hide page output, 512 x 512 tiles",25% of capacity,110.0,RS analysis,nothing (pixel detector),0.515,0.34,0.66,0.231,0.062,0.538,0.0317,0.0643
+"Hide page output, 512 x 512 tiles",25% of capacity,110.0,SPA,nothing (pixel detector),0.515,0.349,0.65,0.154,0.0,0.4,0.0305,0.0542
+"Hide page output, 512 x 512 tiles",25% of capacity,110.0,WS,nothing (pixel detector),0.308,0.156,0.46,0.0,0.0,0.0,-0.0074,-0.0116
+"Hide page output, 512 x 512 tiles",25% of capacity,110.0,Calibrated blockiness,nothing (blind),1.0,1.0,1.0,1.0,1.0,1.0,-0.0687,2.0866
+"Hide page output, 512 x 512 tiles",25% of capacity,110.0,"Mode map, highest mode",nothing (blind),0.888,0.67,0.994,0.538,0.1,0.938,0.3019,1.1469
+"Hide page output, 512 x 512 tiles",25% of capacity,110.0,"Mode map, top 4","how many modes are used (4), not which",0.893,0.67,0.994,0.462,0.1,0.938,0.2077,0.9139
+"Hide page output, 512 x 512 tiles",25% of capacity,110.0,Calibrated histogram,the 4 coefficients,1.0,1.0,1.0,1.0,1.0,1.0,0.2763,2.2265
+"Hide page output, 512 x 512 tiles",25% of capacity,110.0,Payload estimate,the 4 coefficients and the step,0.882,0.77,1.0,0.154,0.062,1.0,0.018,0.1659
+"Hide page output, 512 x 512 tiles",25% of capacity,110.0,"Fisher, blind features","nothing (3 blind features); one discriminant per message size, trained on other photos",0.994,0.96,1.0,0.923,0.769,1.0,-5.3803,5.1172
+"Hide page output, 512 x 512 tiles",25% of capacity,110.0,"Fisher, 6 features","the 4 coefficients and the step (3 of its 6 features); one discriminant per message size, trained on other photos",1.0,1.0,1.0,1.0,1.0,1.0,-38.7158,39.9928
+"Hide page output, 512 x 512 tiles",25% of capacity,110.0,Optimised Huffman tables,"nothing (file structure, not the picture)",1.0,1.0,1.0,1.0,1.0,1.0,0.0,1.0
+"Hide page output, 512 x 512 tiles",25% of capacity,110.0,Our own format,the team's code (public header),1.0,1.0,1.0,1.0,1.0,1.0,0.0,1.0
+"Hide page output, 512 x 512 tiles",50% of capacity,221.0,RS analysis,nothing (pixel detector),0.574,0.31,0.801,0.154,0.0,0.421,0.0317,0.0685
+"Hide page output, 512 x 512 tiles",50% of capacity,221.0,SPA,nothing (pixel detector),0.71,0.56,0.862,0.154,0.0,0.538,0.0305,0.0884
+"Hide page output, 512 x 512 tiles",50% of capacity,221.0,WS,nothing (pixel detector),0.503,0.3,0.76,0.154,0.0,0.5,-0.0074,-0.0115
+"Hide page output, 512 x 512 tiles",50% of capacity,221.0,Calibrated blockiness,nothing (blind),1.0,1.0,1.0,1.0,1.0,1.0,-0.0687,2.8441
+"Hide page output, 512 x 512 tiles",50% of capacity,221.0,"Mode map, highest mode",nothing (blind),0.911,0.76,1.0,0.538,0.1,1.0,0.3019,1.2431
+"Hide page output, 512 x 512 tiles",50% of capacity,221.0,"Mode map, top 4","how many modes are used (4), not which",0.941,0.78,1.0,0.538,0.1,1.0,0.2077,1.0134
+"Hide page output, 512 x 512 tiles",50% of capacity,221.0,Calibrated histogram,the 4 coefficients,1.0,1.0,1.0,1.0,1.0,1.0,0.2763,2.4415
+"Hide page output, 512 x 512 tiles",50% of capacity,221.0,Payload estimate,the 4 coefficients and the step,1.0,1.0,1.0,1.0,1.0,1.0,0.018,0.4174
+"Hide page output, 512 x 512 tiles",50% of capacity,221.0,"Fisher, blind features","nothing (3 blind features); one discriminant per message size, trained on other photos",1.0,1.0,1.0,1.0,1.0,1.0,-10.879,10.2596
+"Hide page output, 512 x 512 tiles",50% of capacity,221.0,"Fisher, 6 features","the 4 coefficients and the step (3 of its 6 features); one discriminant per message size, trained on other photos",1.0,1.0,1.0,1.0,1.0,1.0,-72.3249,73.2832
+"Hide page output, 512 x 512 tiles",50% of capacity,221.0,Optimised Huffman tables,"nothing (file structure, not the picture)",1.0,1.0,1.0,1.0,1.0,1.0,0.0,1.0
+"Hide page output, 512 x 512 tiles",50% of capacity,221.0,Our own format,the team's code (public header),1.0,1.0,1.0,1.0,1.0,1.0,0.0,1.0
+"Hide page output, 512 x 512 tiles",100% of capacity,443.0,RS analysis,nothing (pixel detector),0.574,0.35,0.723,0.154,0.053,0.5,0.0317,0.1024
+"Hide page output, 512 x 512 tiles",100% of capacity,443.0,SPA,nothing (pixel detector),0.722,0.592,0.88,0.154,0.0,0.692,0.0305,0.1127
+"Hide page output, 512 x 512 tiles",100% of capacity,443.0,WS,nothing (pixel detector),0.308,0.12,0.49,0.0,0.0,0.0,-0.0074,-0.012
+"Hide page output, 512 x 512 tiles",100% of capacity,443.0,Calibrated blockiness,nothing (blind),1.0,1.0,1.0,1.0,1.0,1.0,-0.0687,3.9521
+"Hide page output, 512 x 512 tiles",100% of capacity,443.0,"Mode map, highest mode",nothing (blind),0.953,0.78,1.0,0.538,0.1,1.0,0.3019,1.3837
+"Hide page output, 512 x 512 tiles",100% of capacity,443.0,"Mode map, top 4","how many modes are used (4), not which",0.959,0.79,1.0,0.538,0.1,1.0,0.2077,1.1446
+"Hide page output, 512 x 512 tiles",100% of capacity,443.0,Calibrated histogram,the 4 coefficients,1.0,1.0,1.0,1.0,1.0,1.0,0.2763,3.1003
+"Hide page output, 512 x 512 tiles",100% of capacity,443.0,Payload estimate,the 4 coefficients and the step,1.0,1.0,1.0,1.0,1.0,1.0,0.018,1.0056
+"Hide page output, 512 x 512 tiles",100% of capacity,443.0,"Fisher, blind features","nothing (3 blind features); one discriminant per message size, trained on other photos",1.0,1.0,1.0,1.0,1.0,1.0,-23.4866,22.5399
+"Hide page output, 512 x 512 tiles",100% of capacity,443.0,"Fisher, 6 features","the 4 coefficients and the step (3 of its 6 features); one discriminant per message size, trained on other photos",1.0,1.0,1.0,1.0,1.0,1.0,-100.8312,98.6449
+"Hide page output, 512 x 512 tiles",100% of capacity,443.0,Optimised Huffman tables,"nothing (file structure, not the picture)",1.0,1.0,1.0,1.0,1.0,1.0,0.0,1.0
+"Hide page output, 512 x 512 tiles",100% of capacity,443.0,Our own format,the team's code (public header),1.0,1.0,1.0,1.0,1.0,1.0,0.0,1.0

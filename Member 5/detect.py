@@ -279,6 +279,42 @@ def lsb_plane_png(pixels: np.ndarray, max_side: int = 480) -> str:
     return "data:image/png;base64," + base64.b64encode(buffer.getvalue()).decode()
 
 
+# ================================================================ blind heatmap
+
+HEAT_BLOCK = 64          # pixels per block side; smaller blocks give more false hot spots on clean photos
+
+
+def heat_scores(pixels: np.ndarray) -> np.ndarray:
+    """WS on every block of the picture (at most 32 x 32 blocks), limited to 0..1: where is it hidden?"""
+    height, width = pixels.shape[:2]
+    block = max(32 if min(height, width) < 2 * HEAT_BLOCK else HEAT_BLOCK, math.ceil(max(height, width) / 32))
+    rows, columns = max(1, height // block), max(1, width // block)
+    scores = np.zeros((rows, columns))
+    for i in range(rows):
+        for j in range(columns):
+            part = pixels[i * block:(i + 1) * block, j * block:(j + 1) * block]
+            scores[i, j] = np.mean([_ws_channel(part[:, :, c]) for c in range(part.shape[2])])
+    return np.clip(scores, 0.0, 1.0)
+
+
+def heatmap_png(pixels: np.ndarray, max_side: int = 480) -> tuple[str, float]:
+    """The blind heatmap as a picture: the picture dimmed, with red over the blocks that read high
+    (from a reading of 0.2 up to fully red at 0.6). Returns the PNG data URI and the share of hot blocks (0.4 or more)."""
+    from PIL import Image
+
+    scores = heat_scores(pixels)
+    grey = pixels.astype(np.float32).mean(axis=2)
+    base = Image.fromarray((40 + 0.45 * grey).astype(np.uint8))
+    base.thumbnail((max_side, max_side))
+    strength = Image.fromarray((np.clip((scores - 0.2) / 0.4, 0, 1) * 255).astype(np.uint8)).resize(base.size, Image.NEAREST)
+    alpha = np.asarray(strength, dtype=np.float32)[:, :, None] / 255 * 0.75
+    dim = np.asarray(base, dtype=np.float32)[:, :, None].repeat(3, axis=2)
+    picture = (dim * (1 - alpha) + np.array([235, 64, 52], np.float32) * alpha).astype(np.uint8)
+    buffer = io.BytesIO()
+    Image.fromarray(picture).save(buffer, "PNG")
+    return "data:image/png;base64," + base64.b64encode(buffer.getvalue()).decode(), float(np.mean(scores >= 0.4))
+
+
 # =============================================================== picture checks
 
 def _level(share: float) -> str:
@@ -552,7 +588,15 @@ def check_picture(data: bytes, original: bytes | None = None) -> dict:
     steps.append({"kind": "visual", "title": "Visual attack: the last bit of every value as a picture",
                   "detail": "Black = last bit 0, white = 1. In a clean photo you can often still see shapes; "
                             "a band of even noise at the top is plain LSB written from the top-left.",
-                  "image": lsb_plane_png(pixels)})
+                  "image": lsb_plane_png(pixels), "alt": "The last bit of every value"})
+    heat, hot = heatmap_png(pixels)
+    steps.append({"kind": "visual", "title": "Where is it hidden? Blind heatmap (WS on every block)", "image": heat,
+                  "alt": "Blocks that read high are red",
+                  "detail": f"WS measured on every block of the picture, without the original: red blocks read high "
+                            f"({hot:.0%} of the blocks here). On clean photos about 3 to 5% of the blocks look hot by chance, mostly in very "
+                            "textured areas; plain "
+                            "LSB written into part of a picture shows up there as a red region. The team's method leaves no "
+                            "clear hot region, because its changes are spread over all the busy tiles." + caveat})
     curve = chi_square_curve(view)
     estimates = {"RS analysis": rs_estimate(view), "Sample pair analysis (SPA)": spa_estimate(view),
                  "Weighted stego analysis (WS)": ws_estimate(view)}

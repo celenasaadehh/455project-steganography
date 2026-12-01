@@ -1,0 +1,13 @@
+bits_per_colour_value,method,feature,clean_mean,stego_mean,change_over_spread
+0.2,Random LSB (flips),"straight: P(next 0 | previous 0, 0)",0.367,0.332,-1.012
+0.2,Random LSB (flips),"diagonal: P(next 0 | previous 0, 0)",0.313,0.284,-0.973
+0.2,Random LSB (flips),"straight: P(next +2 | previous 0, -1)",0.054,0.064,0.762
+0.2,LSB matching (±1),"straight: P(next 0 | previous 0, 0)",0.367,0.33,-1.12
+0.2,LSB matching (±1),"straight: P(next -2 | previous 0, +1)",0.054,0.066,0.926
+0.2,LSB matching (±1),"diagonal: P(next 0 | previous 0, 0)",0.313,0.285,-0.87
+0.2,Team's method (flips),"straight: P(next -2 | previous 0, +1)",0.054,0.058,0.582
+0.2,Team's method (flips),"straight: P(next 0 | previous 0, 0)",0.367,0.36,-0.551
+0.2,Team's method (flips),"straight: P(next -1 | previous 0, +3)",0.065,0.086,0.538
+0.2,Team's method (safe ±1),"straight: P(next +2 | previous 0, -1)",0.054,0.059,0.7
+0.2,Team's method (safe ±1),"straight: P(next 0 | previous 0, 0)",0.367,0.36,-0.594
+0.2,Team's method (safe ±1),"straight: P(next -2 | previous -1, +2)",0.062,0.068,0.566
