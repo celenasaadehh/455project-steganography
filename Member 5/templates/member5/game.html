@@ -1,0 +1,330 @@
+{# Member 5: the game view of the Testing tab (Alice, Bob and Wendy: the prisoners' problem), included in
+   testing.html. One screen at a time: title (Play, Settings, How to play), the mission map, and a mission.
+   Every mission plays on the same animated stage, one step at a time. The same features as the classic
+   view, run on the team's real code. Everything that moves is driven by static/member5-game.js. #}
+<div class="m5 m5g" data-m5g dir="ltr" translate="no" hidden>
+
+  <!-- ============================================================ the bar above every screen -->
+  <header class="m5g-hud">
+    <button type="button" class="m5g-hudbtn" data-m5g-to="map" data-m5g-hud-map aria-label="Missions" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Missions</span>
+    </button>
+    <button type="button" class="m5g-hudbtn" data-m5g-to="title" data-m5g-hud-home aria-label="Menu" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg><span>Menu</span>
+    </button>
+    <div class="m5g-hudtitle" data-m5g-hud-title>The prisoners' problem</div>
+    <div class="m5g-toastbox" role="status"><span class="m5g-toast" data-m5g-toast hidden></span></div>
+    <div class="m5g-score" role="status" aria-label="Score: Alice and Bob against Wendy">
+      <span class="m5g-chip alice" aria-hidden="true">A</span><span class="m5g-chip bob" aria-hidden="true">B</span>
+      <b data-m5g-score-ab>0</b><span class="m5g-vs">:</span><b data-m5g-score-w>0</b>
+      <span class="m5g-chip wendy" aria-hidden="true">W</span>
+      <span class="m5g-plus" data-m5g-plus aria-hidden="true" hidden>+1</span>
+    </div>
+    <button type="button" class="m5g-hudbtn icon" data-m5g-to="settings" aria-label="Settings">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M5.5 18.5l2.1-2.1M16.4 7.6l2.1-2.1"/></svg>
+    </button>
+  </header>
+
+  <!-- ============================================================ title screen -->
+  <section class="m5g-screen m5g-title" data-m5g-screen="title" hidden>
+    <div class="m5g-poster" aria-hidden="true">
+      <div class="m5g-actor alice"><span class="m5g-face"><i class="eye"></i><i class="eye"></i><i class="mouth"></i></span></div>
+      <div class="m5g-poster-road"><span class="m5g-env loop"><i></i></span></div>
+      <div class="m5g-actor wendy"><span class="m5g-face"><i class="cap"></i><i class="eye"></i><i class="eye"></i><i class="mouth"></i></span></div>
+      <div class="m5g-poster-road"></div>
+      <div class="m5g-actor bob"><span class="m5g-face"><i class="eye"></i><i class="eye"></i><i class="mouth"></i></span></div>
+    </div>
+    <h2 class="m5g-logo" tabindex="-1">The Prisoners' Problem</h2>
+    <p class="m5g-tagline">You are Alice. Get a secret letter to Bob without Wendy the warden noticing.<br>Six short missions, played on the team's real code.</p>
+    <div class="m5g-menu">
+      <button type="button" class="btn primary m5g-big" data-m5g-play>Play</button>
+      <button type="button" class="btn secondary" data-m5g-to="settings">Settings</button>
+      <button type="button" class="btn secondary" data-m5g-how>How to play</button>
+    </div>
+    <p class="m5g-progress" data-m5g-title-progress hidden></p>
+    <p class="m5-muted m5-small">The game that defines steganography: G. J. Simmons, "The prisoners' problem and the subliminal channel", 1983.</p>
+  </section>
+
+  <!-- ============================================================ settings -->
+  <section class="m5g-screen" data-m5g-screen="settings" hidden>
+    <div class="m5-card m5g-settings">
+      <h2 tabindex="-1">Settings</h2>
+      <div class="m5g-setting">
+        <div><b>Speed</b><p class="m5-muted">How long each step stays on screen.</p></div>
+        <div class="m5-seg" role="group" aria-label="Speed" data-m5g-set="speed">
+          <button type="button" data-value="slow">Slow</button><button type="button" data-value="normal">Normal</button><button type="button" data-value="fast">Fast</button>
+        </div>
+      </div>
+      <div class="m5g-setting">
+        <div><b>Steps</b><p class="m5-muted">Play each mission by itself, or wait for you to press Next.</p></div>
+        <div class="m5-seg" role="group" aria-label="Steps" data-m5g-set="auto">
+          <button type="button" data-value="on">Play by itself</button><button type="button" data-value="off">I press Next</button>
+        </div>
+      </div>
+      <div class="m5g-setting">
+        <div><b>Wendy</b><p class="m5-muted">Normal: she has the detectors from the research. Hard: she also has the team's code, so she can read the public header.</p></div>
+        <div class="m5-seg" role="group" aria-label="Wendy" data-m5g-set="wendy">
+          <button type="button" data-value="normal">Normal</button><button type="button" data-value="hard">Hard</button>
+        </div>
+      </div>
+      <div class="m5g-setting">
+        <div><b>Animations</b><p class="m5-muted">Calm keeps every step but without movement.</p></div>
+        <div class="m5-seg" role="group" aria-label="Animations" data-m5g-set="motion">
+          <button type="button" data-value="on">On</button><button type="button" data-value="off">Calm</button>
+        </div>
+      </div>
+      <div class="m5g-setting">
+        <div><b>Start again</b><p class="m5-muted">Clears the score, the finished missions and your letter.</p></div>
+        <button type="button" class="btn secondary" data-m5g-reset>Reset my game</button>
+      </div>
+      <div class="m5g-menu left">
+        <button type="button" class="btn primary" data-m5g-settings-done>Done</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ the mission map -->
+  <section class="m5g-screen" data-m5g-screen="map" hidden>
+    <div class="m5g-maphead">
+      <h2 tabindex="-1">Choose a mission</h2>
+      <p class="m5-muted" data-m5g-map-progress>Start with mission 1, or jump to any mission.</p>
+    </div>
+    <ol class="m5g-map" data-m5g-map></ol>
+    <div class="m5-card m5g-shelf">
+      <h3>Badges <span class="m5-muted" data-m5g-badgecount></span></h3>
+      <p class="m5-muted m5-small">Each one is earned only when it really happens in a mission.</p>
+      <ul class="m5g-badges" data-m5g-badges></ul>
+    </div>
+  </section>
+
+  <!-- ============================================================ a mission: stage, card, controls -->
+  <section class="m5g-screen m5g-mission" data-m5g-screen="mission" hidden>
+    <div class="m5g-mhead">
+      <span class="m5-partnum" data-m5g-mnum>Mission</span>
+      <h2 data-m5g-mtitle tabindex="-1"></h2>
+    </div>
+
+    <div class="m5g-stage" data-m5g-stage data-board="none" aria-hidden="true">
+      <div class="m5g-lane">
+        <div class="m5g-actor alice" data-actor="alice">
+          <span class="m5g-bubble" data-say="alice"></span>
+          <span class="m5g-face"><i class="eye"></i><i class="eye"></i><i class="mouth"></i></span>
+          <b>Alice</b><small>you</small>
+        </div>
+        <div class="m5g-actor wendy" data-actor="wendy">
+          <span class="m5g-bubble" data-say="wendy"></span>
+          <span class="m5g-face"><i class="cap"></i><i class="eye"></i><i class="eye"></i><i class="mouth"></i></span>
+          <b>Wendy</b><small>the warden</small>
+        </div>
+        <div class="m5g-actor bob" data-actor="bob">
+          <span class="m5g-bubble" data-say="bob"></span>
+          <span class="m5g-face"><i class="eye"></i><i class="eye"></i><i class="mouth"></i></span>
+          <b>Bob</b><small>the receiver</small>
+        </div>
+        <div class="m5g-road"></div>
+        <span class="m5g-env" data-env><i></i><em data-stamp></em></span>
+      </div>
+
+      <!-- board: a photo (or a sentence) with overlays, and Wendy's gauges -->
+      <div class="m5g-board b-photo" data-board-el="photo">
+        <figure class="m5g-pic" data-pic-box>
+          <img data-pic alt=""><img class="m5g-over" data-over alt=""><i class="m5g-beam"></i>
+          <blockquote class="m5g-sentence" data-sentence hidden></blockquote>
+          <figcaption data-pic-cap></figcaption>
+        </figure>
+        <div class="m5g-gauges" data-gauges></div>
+        <div class="m5g-side" data-side hidden></div>
+      </div>
+
+      <!-- board: the route of the automated checks (mission 1) -->
+      <div class="m5g-board b-track" data-board-el="track">
+        <div class="m5g-track" data-m5g-track></div>
+        <div class="m5g-trackstats">
+          <span><b data-m5g-t-passed>0</b> tests passed</span>
+          <span><b data-m5g-t-checks>0</b> checks cleared</span>
+          <span><b data-m5g-t-time>–</b></span>
+        </div>
+      </div>
+
+      <!-- board: the two letters of the forgery (mission 4) -->
+      <div class="m5g-board b-letters" data-board-el="letters">
+        <div class="m5g-paper yours" data-paper="yours"><span class="m5-role">Your letter</span><p data-paper-text="yours"></p><code data-paper-crc="yours"></code></div>
+        <div class="m5g-versus"><b data-forge-count>0</b><span>checksums tried</span></div>
+        <div class="m5g-paper fake" data-paper="fake"><span class="m5-role">Wendy's fake</span><p data-paper-text="fake"></p><code data-paper-crc="fake"></code></div>
+      </div>
+
+      <!-- board: the number line of the trick (mission 5) -->
+      <div class="m5g-board b-line" data-board-el="line">
+        <div class="m5g-numline" data-numline>
+          <span data-n="98">98</span><span data-n="99">99</span><span data-n="100">100</span><span data-n="101">101</span><span data-n="102">102</span><span data-n="103">103</span>
+          <i class="m5g-token" data-token></i>
+        </div>
+        <div class="m5-bars m5g-trickbars" data-m5g-trick-bars></div>
+      </div>
+
+      <!-- board: who wins (mission 6) -->
+      <div class="m5g-board b-tally" data-board-el="tally">
+        <div class="m5g-tallyrow"><span class="m5g-chip alice">A</span><span class="m5g-chip bob">B</span><div class="m5g-tallybar ab"><i data-tally="ab"></i></div><b data-tally-n="ab">0</b></div>
+        <div class="m5g-tallyrow"><span class="m5g-chip wendy">W</span><span class="m5g-chip ghost"></span><div class="m5g-tallybar w"><i data-tally="w"></i></div><b data-tally-n="w">0</b></div>
+        <ol class="m5g-tallylist" data-tally-list></ol>
+      </div>
+
+      <div class="m5g-fx" data-fx></div>
+    </div>
+
+    <!-- briefings: what you choose before a mission starts -->
+    <div class="m5-card m5g-brief" data-m5g-brief="mail" hidden>
+      <p class="m5g-goal"><b>Your goal:</b> before any letter is sent, check that the mail works. <span data-m5g-mail-tldr></span> Each check is a group of automated tests on the team's real code.</p>
+      <div class="m5g-checks" role="group" aria-label="Which checks" data-m5g-stations></div>
+      <div class="m5g-menu left">
+        <button type="button" class="btn primary m5g-big" data-m5g-run disabled>Run the checks</button>
+        <span class="status" data-m5g-run-status></span>
+      </div>
+    </div>
+
+    <form class="m5-card m5g-brief" data-m5g-brief="watch" data-m5g-send hidden>
+      <p class="m5g-goal"><b>Your goal:</b> Wendy runs the detectors from the research on every letter. Get yours to Bob without her suspecting anything.</p>
+      <div class="m5g-formgrid">
+        <label class="m5-field m5g-wide"><span id="m5g-l-watch"><i class="m5g-n">1</i>Write your secret letter to Bob</span>
+          <input name="secret" maxlength="200" placeholder="Type it here" data-m5g-letter required aria-labelledby="m5g-l-watch">
+          <button type="button" class="m5-linkbtn m5g-example" data-m5g-example>or use an example</button>
+        </label>
+        <label class="m5-field"><span>Password (optional)</span>
+          <input name="password" type="password" autocomplete="off" placeholder="no password">
+        </label>
+      </div>
+      <div class="m5g-choice">
+        <span class="m5g-label"><i class="m5g-n">2</i>The photo to hide it in</span>
+        <div class="m5g-photos" role="group" aria-label="Photo" data-m5g-photos><span class="m5-muted">Loading the photos…</span></div>
+      </div>
+      <div class="m5g-twocol">
+        <div class="m5g-choice">
+          <span class="m5g-label"><i class="m5g-n">3</i>How you hide it</span>
+          <div class="m5-seg" role="group" aria-label="How you hide it" data-m5g-mode>
+            <button type="button" aria-pressed="true" class="active" data-value="flips">PNG, flips</button>
+            <button type="button" aria-pressed="false" data-value="safe">PNG, safe ±1</button>
+            <button type="button" aria-pressed="false" data-value="jpeg">JPEG</button>
+          </div>
+        </div>
+        <div class="m5g-choice">
+          <span class="m5g-label"><i class="m5g-n">4</i>How much of the photo it fills</span>
+          <div class="m5-seg" role="group" aria-label="Letter length" data-m5g-fill>
+            <button type="button" aria-pressed="false" data-value="small">Just my letter</button>
+            <button type="button" aria-pressed="false" data-value="half">Half</button>
+            <button type="button" aria-pressed="true" class="active" data-value="full">All of it</button>
+          </div>
+        </div>
+      </div>
+      <p class="m5-muted m5-small">Half and All add ordinary prison news around your letter, so there is more for Wendy to find.</p>
+      <div class="m5g-menu left">
+        <button type="submit" class="btn primary m5g-big">Send the letter</button>
+        <span class="status" data-m5g-send-status></span>
+      </div>
+      <details class="m5g-own">
+        <summary>Or let Wendy inspect a picture or text of your own</summary>
+        <p class="m5-muted">For example a picture you made with Hide. Nothing is stored.</p>
+        <div class="m5g-formgrid">
+          <label class="m5-field">Picture
+            <input type="file" data-m5g-own-image accept="image/png,image/bmp,image/jpeg,image/heic,image/heif,.heic,.heif">
+          </label>
+          <label class="m5-field">Its original (optional: Wendy has it)
+            <input type="file" data-m5g-own-original accept="image/png,image/bmp,image/jpeg,image/heic,image/heif,.heic,.heif">
+          </label>
+        </div>
+        <button type="button" class="btn secondary" data-m5g-own-picture>Wendy, check this picture</button>
+        <label class="m5-field m5g-owntext">Or a text
+          <textarea data-m5g-own-textarea rows="2" maxlength="200000" placeholder="Paste a text, for example one copied from Hide"></textarea>
+        </label>
+        <button type="button" class="btn secondary" data-m5g-own-text>Wendy, check this text</button>
+        <span class="status" data-m5g-own-status></span>
+      </details>
+    </form>
+
+    <form class="m5-card m5g-brief" data-m5g-brief="change" data-m5g-damage hidden>
+      <p class="m5g-goal"><b>Your goal:</b> Wendy does not just look any more: she re-saves, crops, resizes or retypes your letter, hoping Bob reads nonsense. The team's rule: Bob gets the right letter or a clear error, <b>never a wrong one</b>.</p>
+      <div class="m5g-formgrid">
+        <label class="m5-field m5g-wide"><span id="m5g-l-change"><i class="m5g-n">1</i>Your secret letter</span>
+          <input name="message" maxlength="300" placeholder="Type it here" data-m5g-letter required aria-labelledby="m5g-l-change">
+          <button type="button" class="m5-linkbtn m5g-example" data-m5g-example>or use an example</button>
+        </label>
+        <label class="m5-field"><span>Password (optional)</span>
+          <input name="password" type="password" autocomplete="off" placeholder="no password">
+        </label>
+      </div>
+      <div class="m5g-choice">
+        <span class="m5g-label"><i class="m5g-n">2</i>What carries it</span>
+        <div class="m5-seg" role="group" aria-label="Carrier" data-m5g-carrier>
+          <button type="button" aria-pressed="true" class="active" data-value="image">A photo</button>
+          <button type="button" aria-pressed="false" data-value="text">A sentence</button>
+        </div>
+      </div>
+      <div class="m5g-menu left">
+        <button type="submit" class="btn primary m5g-big">Let Wendy change it</button>
+        <button type="button" class="btn secondary" data-m5g-wipe>Bonus: wipe my last letter</button>
+        <span class="status" data-m5g-damage-status></span>
+      </div>
+    </form>
+
+    <form class="m5-card m5g-brief" data-m5g-brief="forge" data-m5g-forge-form hidden>
+      <p class="m5g-goal"><b>Your goal:</b> see what happens without a password. Your letter is then protected only by a 32-bit check value (CRC-32), and Wendy searches for a fake letter with the same one: the birthday attack.</p>
+      <div class="m5g-formgrid">
+        <label class="m5-field m5g-wide"><span id="m5g-l-forge"><i class="m5g-n">1</i>Your letter, sent without a password</span>
+          <input name="message" maxlength="80" placeholder="Type it here" data-m5g-letter required aria-labelledby="m5g-l-forge">
+          <button type="button" class="m5-linkbtn m5g-example" data-m5g-example>or use an example</button>
+        </label>
+      </div>
+      <div class="m5g-menu left">
+        <button type="submit" class="btn primary m5g-big" data-m5g-forge>Send it</button>
+        <span class="status" data-m5g-forge-status></span>
+      </div>
+    </form>
+
+    <div class="m5-card m5g-brief" data-m5g-brief="trick" hidden>
+      <p class="m5g-goal"><b>Your goal:</b> learn the trick that beats Wendy's detectors, then win the rematch. The trick is called safe ±1, and Member 1 added it to the team's picture method on 1 December.</p>
+      <div class="m5g-menu left">
+        <button type="button" class="btn primary m5g-big" data-m5g-trick-start>Show me the trick</button>
+      </div>
+    </div>
+
+    <div class="m5-card m5g-brief" data-m5g-brief="final" hidden>
+      <p class="m5g-goal"><b>The final score:</b> who wins in each situation, from the team's measurements on many photos, not from one game.</p>
+      <div class="m5g-menu left">
+        <button type="button" class="btn primary m5g-big" data-m5g-final-start>Show the final score</button>
+      </div>
+    </div>
+
+    <!-- the step being shown -->
+    <div class="m5g-play" data-m5g-play-box hidden>
+      <div class="m5g-dots" data-m5g-dots role="group" aria-label="Steps"></div>
+      <article class="m5-card m5g-card" data-m5g-card aria-live="polite" tabindex="-1"></article>
+      <div class="m5g-controls" data-m5g-controls>
+        <button type="button" class="btn secondary" data-m5g-back>Back</button>
+        <button type="button" class="btn secondary" data-m5g-pause>Pause</button>
+        <button type="button" class="btn primary" data-m5g-next>Next</button>
+        <button type="button" class="m5-linkbtn" data-m5g-skip>Skip to the result</button>
+        <span class="m5-muted" data-m5g-stepno></span>
+      </div>
+      <p class="m5-muted m5-small m5g-real" data-m5g-real></p>
+      <ul class="m5-feed" data-m5g-t-feed aria-label="Latest results" hidden></ul>
+    </div>
+
+    <!-- the evidence behind the final score (mission 6) -->
+    <div class="m5g-evidence" data-m5g-evidence hidden>
+      <details class="m5-card">
+        <summary><b>All the numbers</b></summary>
+        <div class="m5-tiles" data-m5g-tiles></div>
+      </details>
+      <details class="m5-card">
+        <summary><b>The charts</b></summary>
+        <div class="m5-chips" role="group" aria-label="Which chart" data-m5g-chart-choice></div>
+        <figure class="m5-chart" data-m5g-chart></figure>
+      </details>
+    </div>
+
+    <!-- every test of mission 1, for anyone who asks -->
+    <details class="m5-card m5g-alltests" data-m5g-alltests hidden>
+      <summary><b>Every test of the last run</b></summary>
+      <div data-m5g-testlist></div>
+    </details>
+  </section>
+</div>

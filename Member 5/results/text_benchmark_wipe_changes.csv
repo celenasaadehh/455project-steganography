@@ -1,0 +1,39 @@
+id,category,flagged,changes,text_start
+hindi-and-other-indic-007,Hindi and other Indic,possible,'<U+200D>' -> '',র<U+200D>্যাব সদস্যরা গতকাল ঢাকায় অভিযান চালিয়েছে।
+chinese-and-japanese-012,Chinese and Japanese,possible,'<U+3000>' -> ' ',<U+3000>春になると、川沿いの桜並木を多くの人が訪れる。
+chinese-and-japanese-013,Chinese and Japanese,possible,'<U+3000>' -> ' ',<U+3000>この町は古くから港町として栄えてきた。
+chinese-and-japanese-014,Chinese and Japanese,possible,'<U+3000>' -> ' ',氏名：山田<U+3000>太郎
+chinese-and-japanese-015,Chinese and Japanese,possible,'<U+3000>' -> ' ',担当：佐藤<U+3000>花子（営業部）
+french-with-no-break-spa-002,"French, with no-break spaces",possible,'<U+00A0>' -> ' ',Attention<U+00A0>: la réunion commence à 10<U+00A0>h précises.
+french-with-no-break-spa-007,"French, with no-break spaces",possible,'<U+00A0>' -> ' ',Mme<U+00A0>Durand vous attend au bureau 214.
+french-with-no-break-spa-013,"French, with no-break spaces",possible,'<U+00A0>' -> ' ',Voir p.<U+00A0>12 et le chapitre<U+00A0>3.
+french-with-no-break-spa-014,"French, with no-break spaces",possible,'<U+202F>' -> ' ',La séance est levée à 18<U+202F>h<U+202F>30.
+german-005,German,possible,'<U+202F>' -> ' ',Größere Änderungen müssen z.<U+202F>B. vorher mit der Abteilung abgestimmt werden.
+e-mails-001,E-mails,none,' ' -> '',"Hi Maria,<LF><LF>The slides for Monday are in the shared folder. Let me know if anything is missing.<LF><LF>Best,<LF>Tom<LF><LF>-- ..."
+e-mails-002,E-mails,possible,' ' -> '',"Dear colleagues,<LF><LF>The workshop on secure messaging will start at nine on <LF>Friday morning in room 214. Coffee a..."
+e-mails-003,E-mails,likely,' ' -> '',"Hello everyone,<LF><LF>A short update on the move to the new building. The <LF>removals company will collect the boxes ..."
+e-mails-005,E-mails,possible,' ' -> '',"Hello Mr Grant, <LF><LF>Thank you for the invoice. Payment will be made this week. <LF><LF>Regards, <LF>Leila"
+e-mails-009,E-mails,none,' ' -> '',"Hallo Jonas,<LF><LF>die Unterlagen sind angehängt.<LF><LF>Viele Grüße<LF>Anna<LF><LF>-- <LF>Anna Keller<LF>Projektbüro<LF>"
+code-002,Code,possible,'    ' -> '',def area(radius):<LF>    pi = 3.14159<LF>    <LF>    return pi * radius * radius<LF><LF><LF>def perimeter(radius):<LF>    <LF>    retu...
+code-003,Code,likely,'        ' -> ''; '    ' -> '',"class Account:<LF>    def __init__(self, owner):<LF>        self.owner = owner<LF>        <LF>        self.balance = 0<LF>   ..."
+code-004,Code,possible,'<TAB>' -> '',"package main<LF><LF>import ""fmt""<LF><LF>func main() {<LF><TAB>name := ""world""<LF><TAB><LF><TAB>fmt.Println(""hello"", name)<LF>}<LF>"
+code-006,Code,possible,' ' -> '',"SELECT id, <LF>       name, <LF>       email <LF>FROM users <LF>WHERE active = 1;<LF>"
+code-008,Code,possible,'<TAB>' -> '',name<TAB>score<TAB>comment<LF>Alice<TAB>91<TAB>good<LF>Bob<TAB>78<TAB><LF>Chen<TAB>85<TAB>very good<LF>
+code-010,Code,possible,'  ' -> '',<ul>  <LF>  <li>Home</li>  <LF>  <li>About</li><LF></ul><LF>
+markdown-hand-written-001,"Markdown, hand-written",likely,'  ' -> '',**Ship to:**  <LF>Dr Amira Haddad  <LF>Department of Chemistry  <LF>12 Station Road  <LF>Cambridge CB1 2AB
+markdown-hand-written-002,"Markdown, hand-written",possible,'  ' -> '',"Roses on the wall,  <LF>rain upon the roof,  <LF>the kettle sings for all  <LF>and needs no other proof."
+numbers-with-thin-spaces-001,Numbers with thin spaces,possible,'<U+2009>' -> ' ',Population of the region: 8<U+2009>100<U+2009>000 people (2025 estimate).
+numbers-with-thin-spaces-002,Numbers with thin spaces,possible,'<U+2009>' -> ' ',Speed of light: 299<U+2009>792<U+2009>458 m/s<LF>Distance to the Moon: 384<U+2009>400 km<LF>Radius of the Earth: 6<U+2009>371 km
+numbers-with-thin-spaces-003,Numbers with thin spaces,possible,'<U+2009>' -> ' ',"Annual budget: 12<U+2009>500 € for travel, 7<U+2009>250 € for equipment and 3<U+2009>100 € for printing."
+numbers-with-thin-spaces-007,Numbers with thin spaces,possible,'<U+2009>' -> ' ',Call the office on +44<U+2009>20<U+2009>7946<U+2009>0000 before noon.
+numbers-with-thin-spaces-008,Numbers with thin spaces,likely,'<U+2009>' -> ' ',Mass of the Earth: 5<U+2009>972<U+2009>000<U+2009>000<U+2009>000<U+2009>000<U+2009>000<U+2009>000 kg<LF>Mass of the Moon: 73<U+2009>420<U+2009>000<U+2009>000<U+2009>000<U+2009>000<U+2009>000<U+2009>000 kg
+science-with-greek-lette-001,Science with Greek letters,possible,'α' -> 'a',Integrin αvβ3 binds the RGD motif in fibronectin.
+science-with-greek-lette-002,Science with Greek letters,likely,'α' -> 'a',Both αvβ3 and αvβ5 integrins bind vitronectin in these cells.
+science-with-greek-lette-003,Science with Greek letters,possible,'α' -> 'a',Alpha-synuclein (αSyn) aggregates were counted in each slice.
+science-with-greek-lette-004,Science with Greek letters,possible,'ν' -> 'v',The electron neutrino νe was detected in 12 of the 40 events.
+copied-from-web-pages-an-004,Copied from web pages and word processors,possible,'<U+00A0>' -> ' ',"Opening hours: Monday<U+00A0>to<U+00A0>Friday, 9<U+00A0>am to 5<U+00A0>pm."
+copied-from-web-pages-an-005,Copied from web pages and word processors,possible,'<U+00A0>' -> ' ',"Price:<U+00A0>£25 per<U+00A0>person, lunch included."
+copied-from-web-pages-an-006,Copied from web pages and word processors,possible,'<U+2060>' -> '',Press Ctrl<U+2060>+<U+2060>C to copy and Ctrl<U+2060>+<U+2060>V to paste.
+copied-from-web-pages-an-007,Copied from web pages and word processors,possible,'<U+200B>' -> '',Read the full story at example.org/news/2026/<U+200B>security-update-for-all-users
+copied-from-web-pages-an-008,Copied from web pages and word processors,possible,'<U+00A0>' -> ' ',Copyright<U+00A0>©<U+00A0>2026 Example Ltd. All<U+00A0>rights<U+00A0>reserved.
+markdown-member-2-s-rese-001,Markdown: Member 2's research notes,possible,'  ' -> '',**Course:** EECE 455/632 — Cryptography and Network Security  <LF>**Project:** 17 — Steganography (Message and Im...

@@ -1,0 +1,4 @@
+pictures,median_distance_picture_to_calibrated,median_distance_picture_to_cover,median_distance_calibrated_to_cover,mean_square_picture,mean_square_calibrated,mean_square_cover
+Clean cover,0.541,0.0,0.541,561.7,560.3,561.7
+Message of 10 bytes,2.373,2.852,2.8,1024.8,640.1,561.7
+Message of 100% of capacity,3.198,4.518,2.94,1317.8,688.8,561.7

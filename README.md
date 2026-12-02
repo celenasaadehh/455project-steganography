@@ -50,7 +50,7 @@ Stego Studio uses **both**: it hides the message and, when the user adds a passw
 | **Learn** | Explains how the app hides messages, with an interactive **step-by-step walkthrough** on a real picture or sentence, plus a comparison with other methods and apps. |
 | **History** | A log of every hide and reveal (including failures such as a wrong password), with filters, delete and CSV export. The secret itself is never stored. |
 | **Testing** | Runs the team's automated tests live, one by one, with each test's code a click away; step-by-step demos of the damage test and the birthday attack; a "Can it be detected?" check that runs every detector on one picture or text; and the measured results, one chart at a time. To run every test from this tab, start the website with Member 5's Python environment (see `Member 5/README.md`). |
-| **Settings** | Name, password, profile picture, dark mode, accent colour, **language (English or Arabic, right-to-left)**, delete account. Learn, History and Testing stay in English. |
+| **Settings** | Name, password, profile picture, dark mode, accent colour, **language (English or Arabic, right-to-left)**, delete account. Learn and History are translated too; in the Testing tab only the menus, form labels, buttons and most test names are, and its explanations and the game view stay in English. |
 
 ---
 
@@ -119,7 +119,7 @@ These live in `Member 3/extras.py`. They change only *what* is hidden; the hidin
 | **2: Text steganography** | Zero-width text algorithm (English and Arabic, optional password) used by the website, and research | `Member 2/text_stega.py`, `Member 2/Research.md` |
 | **3: Main web application & integration** | Flask website: accounts, Hide and Reveal, gallery, database; split, multi-picture, QR, AI picture generator and Arabic interface; connects Member 1 and Member 2 | `Member 3/app.py`, `Member 3/extras.py`, `Member 3/templates/`, `Member 3/static/` (incl. `i18n.js`) |
 | **4: Educational & convenience features** | Learn tab, step-by-step visualisation of the real algorithms, History tab, research on similar applications | `Member 4/` |
-| **5: Testing, evaluation & birthday attack** | Automated tests, distortion and capacity measurements, detection experiment (steganalysis), hardening experiment (±1 changes instead of flips), fusion of all detectors, birthday attack experiment, Testing tab | `Member 5/tests/`, `Member 5/evaluate_images.py`, `Member 5/evaluate_text.py`, `Member 5/detect.py`, `Member 5/steganalysis.py`, `Member 5/hardening.py`, `Member 5/fusion_steganalysis.py`, `Member 5/birthday_attack.py`, `Member 5/member5.py`, `Member 5/results/` |
+| **5: Testing, evaluation & birthday attack** | Automated tests, distortion and capacity measurements, detection experiment (steganalysis), hardening experiment (±1 changes instead of flips), fusion, machine-learning, rich-model, pooled and JPEG steganalysis, a text-detection benchmark, birthday attack experiment, Testing tab (classic view and the Alice, Bob and Wendy game) | `Member 5/tests/`, `Member 5/evaluate_images.py`, `Member 5/evaluate_text.py`, `Member 5/detect.py`, `Member 5/steganalysis.py`, `Member 5/hardening.py`, `Member 5/fusion_steganalysis.py`, `Member 5/ml_steganalysis.py`, `Member 5/pooled_steganalysis.py`, `Member 5/jpeg_steganalysis.py`, `Member 5/srm_steganalysis.py`, `Member 5/text_benchmark.py`, `Member 5/birthday_attack.py`, `Member 5/member5.py`, `Member 5/game.py`, `Member 5/results/` |
 
 Each member folder has its own README with more detail. Member 1's `support/TECHNICAL_GUIDE.md` documents the image algorithms in depth, and `Member 4/docs/research-similar-apps.md` compares Stego Studio with existing tools (OpenStego, Steghide, StegOnline, StegCloak, SNOW, Steganography Studio).
 
@@ -162,7 +162,7 @@ From the repository root:
 ```sh
 PYTHONPATH="Member 1" python -m unittest discover -s "Member 1/support/tests" -v   # image algorithms (JPEG and HEIC included)
 python -m unittest discover -s "Member 4/tests" -v           # Learn traces + History
-python -m unittest discover -s "Member 5/tests" -v           # 265 tests: all algorithms, website and its extras, History, detection, hardening, fusion, birthday maths, Testing tab
+python -m unittest discover -s "Member 5/tests" -v           # 434 tests: all algorithms, website and its extras, History, detection (classic, fusion, machine learning, rich model, pooled, JPEG, text benchmark), hardening, birthday maths, Testing tab
 ```
 Member 4's tests also check that every group of 7 values changes at most one value by exactly 1, and that the secret message is never written to the history. Member 5's folder also measures capacity and image distortion, measures the text carrier's overhead and robustness, tests whether hidden messages can be detected (steganalysis) and how the team's picture method can be made harder to detect, and runs the birthday attack experiment on the CRC-32 checksum; results and charts are in `Member 5/results/` and summarised in `Member 5/README.md`.
 

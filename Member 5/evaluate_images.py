@@ -154,7 +154,7 @@ def distortion_table(covers: dict[str, bytes]) -> list[dict]:
 
 
 def jpeg_distortion_table(covers: dict[str, bytes]) -> list[dict]:
-    """Same measurement for JPEG output. Only runs when Member 1's JPEG helper is built."""
+    """Same measurement for JPEG output. Only runs when Member 1's JPEG mode works."""
     rng = np.random.default_rng(455)
     rows = []
     for name, cover in covers.items():
@@ -244,7 +244,7 @@ def robustness_table() -> list[dict]:
 
 
 def jpeg_resave_by_cover(covers: dict[str, bytes]) -> list[dict]:
-    """Low-quality JPEG re-saving on every cover. Only runs when Member 1's JPEG helper is built."""
+    """Low-quality JPEG re-saving on every cover. Only runs when Member 1's JPEG mode works."""
     message = b"robustness test message"
     rows = []
     for name, cover in covers.items():
@@ -327,7 +327,7 @@ def capacity_chart(rows: list[dict]):
 def main():
     covers = {**common.synthetic_covers(), **common.gallery_covers()}
     print(f"Evaluating the image algorithm on {len(covers)} cover pictures "
-          f"(JPEG output {'included' if common.jpeg_ready() else 'skipped: helper not built'}).")
+          f"(JPEG output {'included' if common.jpeg_ready() else 'skipped: JPEG mode not working'}).")
 
     sizes = capacity_table()
     common.write_table("image_capacity", sizes)

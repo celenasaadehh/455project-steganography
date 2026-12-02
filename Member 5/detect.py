@@ -18,7 +18,7 @@ Pictures, detectors that know something:
  10. Message size: what RS, SPA and WS say the message size is (quantitative steganalysis).
 Text:
   1. Invisible characters (zero-width and other format characters).
-  2. Our own text format (the TS / TL / ZW packet of Member 2's code).
+  2. Our own text format (the DS / DL, TS / TL or ZW packet of Member 2's code).
   3. Spaces and tabs at the ends of lines (the SNOW method).
   4. Look-alike letters from other alphabets (homoglyphs).
   5. Unusual space characters (no-break, thin, em spaces...).
@@ -34,6 +34,7 @@ the team's own readers still find (the team's JPEG mode survives the picture wip
 from __future__ import annotations
 
 import base64
+import functools
 import io
 import math
 import re
@@ -279,6 +280,42 @@ def lsb_plane_png(pixels: np.ndarray, max_side: int = 480) -> str:
     return "data:image/png;base64," + base64.b64encode(buffer.getvalue()).decode()
 
 
+# ================================================================ blind heatmap
+
+HEAT_BLOCK = 64          # pixels per block side; smaller blocks give more false hot spots on clean photos
+
+
+def heat_scores(pixels: np.ndarray) -> np.ndarray:
+    """WS on every block of the picture (at most 32 x 32 blocks), limited to 0..1: where is it hidden?"""
+    height, width = pixels.shape[:2]
+    block = max(32 if min(height, width) < 2 * HEAT_BLOCK else HEAT_BLOCK, math.ceil(max(height, width) / 32))
+    rows, columns = max(1, height // block), max(1, width // block)
+    scores = np.zeros((rows, columns))
+    for i in range(rows):
+        for j in range(columns):
+            part = pixels[i * block:(i + 1) * block, j * block:(j + 1) * block]
+            scores[i, j] = np.mean([_ws_channel(part[:, :, c]) for c in range(part.shape[2])])
+    return np.clip(scores, 0.0, 1.0)
+
+
+def heatmap_png(pixels: np.ndarray, max_side: int = 480) -> tuple[str, float]:
+    """The blind heatmap as a picture: the picture dimmed, with red over the blocks that read high
+    (from a reading of 0.2 up to fully red at 0.6). Returns the PNG data URI and the share of hot blocks (0.4 or more)."""
+    from PIL import Image
+
+    scores = heat_scores(pixels)
+    grey = pixels.astype(np.float32).mean(axis=2)
+    base = Image.fromarray((40 + 0.45 * grey).astype(np.uint8))
+    base.thumbnail((max_side, max_side))
+    strength = Image.fromarray((np.clip((scores - 0.2) / 0.4, 0, 1) * 255).astype(np.uint8)).resize(base.size, Image.NEAREST)
+    alpha = np.asarray(strength, dtype=np.float32)[:, :, None] / 255 * 0.75
+    dim = np.asarray(base, dtype=np.float32)[:, :, None].repeat(3, axis=2)
+    picture = (dim * (1 - alpha) + np.array([235, 64, 52], np.float32) * alpha).astype(np.uint8)
+    buffer = io.BytesIO()
+    Image.fromarray(picture).save(buffer, "PNG")
+    return "data:image/png;base64," + base64.b64encode(buffer.getvalue()).decode(), float(np.mean(scores >= 0.4))
+
+
 # =============================================================== picture checks
 
 def _level(share: float) -> str:
@@ -307,16 +344,25 @@ def _statistics_view(pixels: np.ndarray) -> np.ndarray:
 
 
 def _header_length(data: bytes) -> int | None:
-    """The message length in Member 1's header, if the file has a valid one (tag and CRC-32), else None."""
+    """The message length in Member 1's header, if the file has a valid one (tag and CRC-32), else None.
+
+    As the reader does, both methods are tried whatever the file type (the JPEG one first for a JPEG), so a
+    PNG screenshot of a JPEG-mode picture is still recognised."""
     import image_stego as img
     try:
         picture, file_format, _ = img._load(data)
-        codec = img._Jpeg(data) if file_format == "JPEG" else img._Spatial(picture)    # as the reader does
-        header = codec.read(img.HEADER_BYTES, img._HSEED, header=True)
-        if header[:4] == img.MAGIC and img._crc(header[:-4]) == header[-4:]:
-            return img._HEADER.unpack(header[:-4])[4]
     except Exception:  # noqa: BLE001 - any failure means no readable header
-        pass
+        return None
+    methods = [lambda: img._Jpeg(data), lambda: img._Spatial(picture)]
+    if file_format != "JPEG":
+        methods.reverse()
+    for make in methods:
+        try:
+            header = make().read(img.HEADER_BYTES, img._HSEED, header=True)
+            if header[:4] == img.MAGIC and img._crc(header[:-4]) == header[-4:]:
+                return img._HEADER.unpack(header[:-4])[4]
+        except Exception:  # noqa: BLE001 - any failure means no readable header
+            continue
     return None
 
 
@@ -486,7 +532,7 @@ def _open_picture(data: bytes) -> tuple[np.ndarray, str, np.ndarray | None, byte
         if "not supported" in str(error):
             raise
         raise ValueError("That file is not a picture these detectors can read.") from None
-    except (UnidentifiedImageError, OSError):
+    except (UnidentifiedImageError, OSError, SyntaxError, EOFError):     # Pillow raises SyntaxError for a broken PNG
         raise ValueError("That file is not a picture these detectors can read.") from None
     pixels = np.asarray(picture)
     if pixels.ndim == 2:
@@ -552,7 +598,15 @@ def check_picture(data: bytes, original: bytes | None = None) -> dict:
     steps.append({"kind": "visual", "title": "Visual attack: the last bit of every value as a picture",
                   "detail": "Black = last bit 0, white = 1. In a clean photo you can often still see shapes; "
                             "a band of even noise at the top is plain LSB written from the top-left.",
-                  "image": lsb_plane_png(pixels)})
+                  "image": lsb_plane_png(pixels), "alt": "The last bit of every value"})
+    heat, hot = heatmap_png(pixels)
+    steps.append({"kind": "visual", "title": "Where is it hidden? Blind heatmap (WS on every block)", "image": heat,
+                  "alt": "Blocks that read high are red",
+                  "detail": f"WS measured on every block of the picture, without the original: red blocks read high "
+                            f"({hot:.0%} of the blocks here). On clean photos about 3 to 5% of the blocks look hot by chance, mostly in very "
+                            "textured areas; plain "
+                            "LSB written into part of a picture shows up there as a red region. The team's method leaves no "
+                            "clear hot region, because its changes are spread over all the busy tiles." + caveat})
     curve = chi_square_curve(view)
     estimates = {"RS analysis": rs_estimate(view), "Sample pair analysis (SPA)": spa_estimate(view),
                  "Weighted stego analysis (WS)": ws_estimate(view)}
@@ -623,6 +677,7 @@ EXTRA_INVISIBLE = {"\u034f", "\u115f", "\u1160", "\u3164", "\uffa0", "\u180b", "
 VISIBLE_FORMAT = {chr(c) for c in (0x0600, 0x0601, 0x0602, 0x0603, 0x0604, 0x0605, 0x06DD, 0x070F, 0x0890, 0x0891,
                                    0x08E2, 0x110BD, 0x110CD)}
 # Scripts that join or split letters with U+200C / U+200D as part of normal spelling.
+NO_SPACE_SCRIPTS = {"THAI", "KHMER", "LAO", "MYANMAR"}      # write words without spaces; U+200B marks word breaks
 JOINING_SCRIPTS = {"ARABIC", "SYRIAC", "DEVANAGARI", "BENGALI", "GURMUKHI", "GUJARATI", "ORIYA", "TAMIL", "TELUGU",
                    "KANNADA", "MALAYALAM", "SINHALA", "MYANMAR", "KHMER", "MONGOLIAN", "NKO"}
 # French typography puts a no-break space before ! ? ; : and inside « », and between thousands.
@@ -651,6 +706,11 @@ def _script(ch: str) -> str:
     return unicodedata.name(ch, "").split(" ")[0]
 
 
+@functools.lru_cache(maxsize=8)      # asked once per direction mark: scan each text only once
+def _has_right_to_left(text: str) -> bool:
+    return any(unicodedata.bidirectional(ch) in ("R", "AL") for ch in text)
+
+
 def _selector_explained(text: str, i: int) -> bool:
     """A variation selector right after an emoji or symbol (text or emoji style) or after a CJK ideograph
     (Japanese and Chinese glyph variants) is normal."""
@@ -662,9 +722,19 @@ def _is_arabic_letter(ch: str) -> bool:
 
 
 def _explained(text: str, i: int) -> bool:
-    """A single invisible character that a language needs: U+200D gluing emoji into one (a family),
-    or U+200C between two Arabic-script letters (Persian spelling)."""
+    """A single invisible character that normal writing needs: U+200D gluing emoji into one (a family),
+    U+200C / U+200D inside Persian, Arabic or Indic words, a zero-width space between words of Thai, Khmer,
+    Lao or Myanmar (which have no spaces), a byte-order mark at the start, a soft hyphen inside a word, and
+    direction marks in a text that contains right-to-left letters."""
     before, after = (text[i - 1] if i else ""), (text[i + 1] if i + 1 < len(text) else "")
+    if text[i] == "\ufeff":
+        return i == 0
+    if text[i] == "\u00ad":
+        return bool(before and after) and before.isalpha() and after.isalpha()
+    if text[i] == "\u200b":
+        return bool(before and after) and _script(before) in NO_SPACE_SCRIPTS and _script(after) in NO_SPACE_SCRIPTS
+    if text[i] in ("\u200e", "\u200f", "\u061c"):
+        return _has_right_to_left(text)
     if text[i] not in ("\u200c", "\u200d") or not (before and after):
         return False
     if text[i] == "\u200d":
@@ -678,6 +748,18 @@ def _explained(text: str, i: int) -> bool:
     script = _script(before)                              # Persian, Arabic, Indic spelling inside one word
     return (script in JOINING_SCRIPTS and script == _script(after)
             and unicodedata.category(before)[0] in "LM" and unicodedata.category(after)[0] == "L")
+
+
+TEXT_TAGS = (b"TS", b"TL", b"DS", b"DL")     # Member 2's packets: one block (TS, TL) or spread over spaces (DS, DL)
+
+
+def _read_team_packet(txt, text: str) -> tuple[str, str, bytes]:
+    """Member 2's reader, but only a packet with a known tag counts: any 8 or more of its invisible
+    characters decode to some bytes, for example zero-width characters left by another method."""
+    mode, run, packet = txt.read_packet(text)
+    if packet[:2] not in ((b"ZW",) if mode == "Legacy" else TEXT_TAGS):
+        raise ValueError("the invisible characters do not start with a known tag: TS, TL, DS, DL or ZW")
+    return mode, run, packet
 
 
 def _longest_run(positions: list[int], text: str) -> int:
@@ -715,7 +797,7 @@ def check_text(text: str) -> dict:
 
     try:
         import text_stega as txt     # Member 2
-        mode, run_chars, packet = txt.read_packet(text)
+        mode, run_chars, packet = _read_team_packet(txt, text)
         tag = packet[:2]
         if mode == "Legacy":
             what = "the website's first text format (tag ZW)"
@@ -731,8 +813,11 @@ def check_text(text: str) -> dict:
         own = {"outcome": "none", "detail": f"No Stego Studio packet ({error})"}
     steps.append({"kind": "known", "title": "Our own format: a Stego Studio text packet?", **own})
 
-    lines = text.rstrip(" \t\r\n").splitlines()      # any line break (a web form sends CRLF); not the very end
+    lines = text.rstrip("\r\n").splitlines()          # any line break (a web form sends CRLF)
     trailing = [line[len(line.rstrip(" \t")):] for line in lines if line != line.rstrip(" \t")]
+    end = lines[-1][len(lines[-1].rstrip(" \t")):] if lines else ""
+    if end and len(end) < 2 and "\t" not in end:          # one space at the very end of a text is normal typing
+        trailing.remove(end)
     tabs = sum(t.count("\t") for t in trailing)
     steps.append({"kind": "detector", "title": "Spaces and tabs at the ends of lines (SNOW method)",
                   "level": "strong" if len(trailing) >= 3 and (tabs or sum(map(len, trailing)) >= 8)
@@ -897,8 +982,9 @@ def wipe_text(text: str) -> dict:
         removed["trailing"] += len(match.group(1))
         return ""
 
-    blank = "[ \\t" + "".join(ODD_SPACES) + "]+"
-    cleaned = re.sub(f"({blank})(?=\\r\\n|[\\n\\r\\x0b\\x0c\\x1c-\\x1e\\x85\\u2028\\u2029]|$)", strip_end, cleaned)
+    one = "[ \\t" + "".join(ODD_SPACES) + "]"
+    # A run of blanks is tried only from its start (the look-behind), so a long run costs linear time.
+    cleaned = re.sub(f"(?<!{one})({one}+)(?=\\r\\n|[\\n\\r\\x0b\\x0c\\x1c-\\x1e\\x85\\u2028\\u2029]|$)", strip_end, cleaned)
     french = {m.start() for m in FRENCH_SPACE.finditer(cleaned)}
     spaced = []
     for i, ch in enumerate(cleaned):
@@ -924,7 +1010,7 @@ def wipe_text(text: str) -> dict:
         except ImportError:
             return "unavailable"
         try:
-            txt.read_packet(t)
+            _read_team_packet(txt, t)
             return "message"
         except ValueError:
             return "nothing"

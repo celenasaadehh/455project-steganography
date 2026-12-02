@@ -106,8 +106,12 @@ def random_lsb(pixels: np.ndarray, bits: int, rng: np.random.Generator) -> np.nd
 
 
 def team_method(pixels: np.ndarray, size: int, rng: np.random.Generator) -> np.ndarray:
+    # The team's method as it was measured: last-bit flips. Member 1's code now uses safe ±1 (1 December),
+    # so the flips are switched back on here; hardening.py measures the ±1 version.
+    import hardening
     message = rng.integers(0, 256, size, dtype=np.uint8).tobytes()
-    result = image_stego.embed(to_bytes(common.Image.fromarray(pixels)), message)
+    with hardening.flips():
+        result = image_stego.embed(to_bytes(common.Image.fromarray(pixels)), message)
     return np.asarray(to_image(result.image).convert("RGB"))
 
 

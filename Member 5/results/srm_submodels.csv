@@ -1,0 +1,20 @@
+submodel,centre_coefficient_c,q,kind,features,first_feature
+1st order spam,1,1,spam,169,0
+1st order minmax,1,1,minmax,325,169
+2nd order spam,2,2,spam,169,494
+2nd order minmax,2,2,minmax,325,663
+3rd order spam,3,3,spam,169,988
+3rd order minmax,3,3,minmax,325,1157
+SQUARE 3x3 spam,4,4,spam,169,1482
+EDGE 3x3 spam,4,4,spam,169,1651
+EDGE 3x3 minmax,4,4,minmax,325,1820
+1st order spam,1,2,spam,169,2145
+1st order minmax,1,2,minmax,325,2314
+2nd order spam,2,4,spam,169,2639
+2nd order minmax,2,4,minmax,325,2808
+3rd order spam,3,6,spam,169,3133
+3rd order minmax,3,6,minmax,325,3302
+SQUARE 3x3 spam,4,8,spam,169,3627
+EDGE 3x3 spam,4,8,spam,169,3796
+EDGE 3x3 minmax,4,8,minmax,325,3965
+Total (SRM-lite),,,,4290,

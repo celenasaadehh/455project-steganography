@@ -2,7 +2,7 @@ cover,saved_again_at_quality_40,saved_again_at_quality_30,saved_again_at_quality
 gradient,message recovered,message recovered,message recovered
 noise,message recovered,message recovered,message recovered
 flat,message recovered,message recovered,message recovered
-checkerboard,message recovered,message recovered,rejected (PayloadError)
+checkerboard,message recovered,message recovered,message recovered
 ocean,message recovered,message recovered,message recovered
 sunset,message recovered,message recovered,message recovered
 forest,message recovered,message recovered,message recovered

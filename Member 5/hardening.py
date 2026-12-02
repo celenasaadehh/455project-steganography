@@ -41,6 +41,8 @@ from __future__ import annotations
 
 from contextlib import contextmanager
 
+import threading
+
 import numpy as np
 
 import common
@@ -130,9 +132,17 @@ def _patched(write, render):
     code has its own tile-keeping step (the safe ±1 change suggested to Member 1), it is switched off,
     so each variant below does exactly what it says whichever version of image_stego.py is installed."""
     keep_tiles = image_stego._Spatial.__dict__.get("_keep_tiles")
-    image_stego._Spatial.write, image_stego._Spatial.render = write, render
+    owner = threading.get_ident()          # another thread (a real Hide on the website) keeps Member 1's own steps
+
+    def own_write(self, *args, **kwargs):
+        return (write if threading.get_ident() == owner else _WRITE)(self, *args, **kwargs)
+
+    def own_render(self, *args, **kwargs):
+        return (render if threading.get_ident() == owner else _RENDER)(self, *args, **kwargs)
+
+    image_stego._Spatial.write, image_stego._Spatial.render = own_write, own_render
     if keep_tiles is not None:
-        image_stego._Spatial._keep_tiles = lambda self: None
+        image_stego._Spatial._keep_tiles = lambda self: None if threading.get_ident() == owner else keep_tiles(self)
     try:
         yield
     finally:

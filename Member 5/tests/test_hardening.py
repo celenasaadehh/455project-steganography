@@ -10,6 +10,7 @@ Run from the "Member 5" folder:
 from __future__ import annotations
 
 import sys
+import threading
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -141,6 +142,33 @@ class DetectionTests(unittest.TestCase):
         grey = photo_tile("astronaut")[:, :, 1]
         self.assertAlmostEqual(hardening.hcf_com_score(np.stack([grey] * 3, axis=-1)), hardening.hcf_com_score(grey))
 
+
+class SwitchTests(unittest.TestCase):
+    def test_the_switch_only_affects_the_thread_that_made_it(self):
+        # The website's Testing tab switches the hiding step while a real Hide may run in another thread:
+        # that other Hide must keep Member 1's own step.
+        used, done, errors = [], [], []
+
+        def write(self, data, seed, header=False):
+            used.append(threading.get_ident())
+            return hardening._WRITE(self, data, seed, header)
+
+        cover = to_bytes(common.Image.fromarray(np.random.default_rng(0).integers(0, 256, (64, 64, 3), dtype=np.uint8)))
+        def other_hide():
+            try:
+                done.append(image_stego.embed(cover, b"other thread"))
+            except Exception as error:                                   # kept, so the test fails on it
+                errors.append(error)
+
+        with hardening._patched(write, hardening._RENDER):
+            other = threading.Thread(target=other_hide)
+            other.start()
+            other.join()
+            self.assertEqual((used, errors), ([], []))                   # the other thread used Member 1's step
+            image_stego.embed(cover, b"this thread")
+            self.assertTrue(used and set(used) == {threading.get_ident()})
+        self.assertIs(image_stego._Spatial.write, hardening._WRITE)       # everything is put back
+        self.assertEqual(image_stego.extract(done[0].image), b"other thread")
 
 if __name__ == "__main__":
     unittest.main()

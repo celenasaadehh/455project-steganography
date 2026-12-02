@@ -27,7 +27,7 @@ from common import image_stego as stego  # noqa: E402
 from common import to_array, to_bytes, to_image  # noqa: E402
 
 JPEG_READY = common.jpeg_ready()
-NEEDS_JPEG = "Member 1's JPEG helper is not built on this machine (see Member 1/support/TECHNICAL_GUIDE.md)"
+NEEDS_JPEG = "Member 1's JPEG mode does not work on this machine"
 
 
 class ImageTestCase(unittest.TestCase):
