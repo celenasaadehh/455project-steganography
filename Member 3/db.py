@@ -40,6 +40,16 @@ CREATE TABLE IF NOT EXISTS automatic_messages (
   created TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS auto_recipient_idx ON automatic_messages(recipient_id,created);
+CREATE TABLE IF NOT EXISTS chat_messages (
+  id INTEGER PRIMARY KEY,
+  sender_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  recipient_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  body TEXT NOT NULL,
+  created TEXT NOT NULL DEFAULT (datetime('now')),
+  read INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS chat_pair_idx ON chat_messages(sender_id,recipient_id,id);
+CREATE INDEX IF NOT EXISTS chat_unread_idx ON chat_messages(recipient_id,read);
 CREATE TABLE IF NOT EXISTS user_gallery (
   id INTEGER PRIMARY KEY,
   user_id INTEGER NOT NULL REFERENCES users(id),
@@ -72,6 +82,9 @@ def init():
             con.execute("ALTER TABLE automatic_messages ADD COLUMN carrier_digest BLOB")
         if "external_only" not in auto_cols:
             con.execute("ALTER TABLE automatic_messages ADD COLUMN external_only INTEGER NOT NULL DEFAULT 0")
+        if "seen" not in auto_cols:
+            con.execute("ALTER TABLE automatic_messages ADD COLUMN seen INTEGER NOT NULL DEFAULT 0")
+            con.execute("UPDATE automatic_messages SET seen=1")   # only messages that arrive from now on count as new
         con.execute("CREATE INDEX IF NOT EXISTS auto_digest_idx ON automatic_messages(recipient_id,carrier,carrier_digest)")
         # Messaging between users was removed: drop its old table (its rows point at users,
         # which would block deleting an account).

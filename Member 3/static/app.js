@@ -121,6 +121,7 @@
 
   function signedOut() {
     state.me = null; state.gallery = null;
+    rvStop();
     resetHide(); resetReveal();
     showAuth();
   }
@@ -136,6 +137,7 @@
     if (user.accent) applyAccent(user.accent, false);
     renderMe();
     resetHide(); resetReveal();
+    rvStop(); rvStart();
     showView('hide');
   }
 
@@ -161,6 +163,7 @@
     if (name === 'hide' && !state.gallery) fetchGallery();
     if (name === 'gallery') loadGallery();
     if (name === 'settings') refreshAbout();
+    if (name === 'reveal') rvShowTab(rv.tab);
     requestAnimationFrame(moveNavMarker);
   }
 
@@ -928,7 +931,7 @@
     fd.append('message', form.message.value);
     fd.append('carrier', hide.carrier);
     fd.append('lock', locked() ? '1' : '0');
-    if (autoMode()) { fd.append('automatic', '1'); fd.append('recipient', form.recipient.value.trim()); fd.append('external_only', '1'); }
+    if (autoMode()) { fd.append('automatic', '1'); fd.append('recipient', form.recipient.value.trim()); }
     else if (locked()) fd.append('password', form.password.value);
     if (hide.carrier === 'image') {
       fd.append('format', form.format.value);
@@ -965,7 +968,7 @@
       const stats = { psnr: h('X-Stego-Psnr') == null ? null : h('X-Stego-Psnr') === 'inf' ? Infinity : Number(h('X-Stego-Psnr')),
                       changed: h('X-Stego-Changed') == null ? null : Number(h('X-Stego-Changed')), used, cap };
       showResult({ carrier: 'image', parts: [{ blob, name, stats, coverUrl, coverId: hide.file ? null : builtin(hide.gallery) }], format: fd.get('format') });
-      if (h('X-Stego-Auto-Id')) autoSent(h('X-Stego-Recipient'));
+      if (h('X-Stego-Auto-Id')) autoSent(h('X-Stego-Recipient'), h('X-Stego-Inbox') === '1');
       return toast('Done');
     }
     const data = await readJson(res);
@@ -982,17 +985,18 @@
         stats: { psnr: p.psnr, changed: p.changed, used: p.used, cap: p.capacity },
       })));
       showResult({ carrier: 'image', parts, mode: data.split ? 'split' : 'spread', format: fd.get('format') });
-      if (data.auto_message_id) autoSent(data.auto_recipient);
+      if (data.auto_message_id) autoSent(data.auto_recipient, false);
       return toast('Done');
     }
     showResult({ carrier: 'text', text: data.text, cover: fd.get('cover') });
-    if (data.auto_message_id) autoSent(data.auto_recipient);
+    if (data.auto_message_id) autoSent(data.auto_recipient, !!data.auto_inbox);
     toast('Done');
   });
 
-  function autoSent(recipient) {
+  function autoSent(recipient, inbox) {
     const note = $('[data-auto-delivered]');
-    note.textContent = `Protected for ${recipient}. Send the original result normally; they can reveal it while signed in, without a password.`;
+    note.textContent = `Protected for ${recipient}. Download it and send it anywhere, like WhatsApp; they download it, upload it in Reveal and only they can open it.`
+      + (inbox ? ' A copy is also waiting in their Inbox (Reveal › Inbox), and in your Sent list.' : '');
     note.hidden = false;
     status(form, `Protected for ${recipient}.`, 'ok');
   }
@@ -1118,6 +1122,246 @@
       st.classList.remove('scanning'); void st.offsetWidth; st.classList.add('scanning');
     }
   });
+
+  // ------------------------------------------------------------ reveal: inbox and chat
+  // Two extra options inside Reveal. Inbox lists what other accounts protected for this one (and what you sent);
+  // Chat is plain messages between registered accounts. Neither changes how Reveal itself works.
+  const rv = { tab: 'reveal', box: 'received', peer: null, last: 0, timer: null, finding: 0 };
+  const rvTabs = $$('[data-rv-tab]'), rvPanes = $$('[data-rv-pane]');
+
+  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+  const when = (s) => {
+    const d = new Date(s.replace(' ', 'T') + 'Z'), now = new Date();
+    return d.toDateString() === now.toDateString()
+      ? d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
+      : d.toLocaleDateString([], { month: 'short', day: 'numeric' }) + ', ' + d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  };
+  const ICONS = {
+    reveal: '<svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+    save: '<svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v3h16v-3"/></svg>',
+    copy: '<svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 012-2h9"/></svg>',
+    trash: '<svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
+  };
+  const action = (label, icon, cls, fn) => {
+    const b = el('button', `btn ${cls || 'secondary'} rv-act`); b.type = 'button'; b.innerHTML = icon; b.append(label);
+    if (fn) b.addEventListener('click', fn);
+    return b;
+  };
+  const personAvatar = (u) => { const a = el('span', 'avatar'); setAvatar(a, u); return a; };
+
+  function rvShowTab(name) {
+    rv.tab = name;
+    rvTabs.forEach(b => { const on = b.dataset.rvTab === name; b.classList.toggle('active', on); b.setAttribute('aria-selected', on); });
+    rvPanes.forEach(p => { p.hidden = p.dataset.rvPane !== name; });
+    $$('[data-box]').forEach(x => x.classList.toggle('active', x.dataset.box === rv.box));
+    if (name === 'inbox') loadBox();
+    if (name === 'chat') { loadThreads(); if (rv.peer) pollChat(); }
+    rvBadges();
+  }
+  rvTabs.forEach(b => b.addEventListener('click', () => rvShowTab(b.dataset.rvTab)));
+
+  // Counts on the tab names and the Reveal menu item: new inbox items and unread chat messages.
+  async function rvBadges() {
+    if (!state.me) return;
+    const res = await api('/api/chat/unread');
+    if (!res.ok) return;
+    const n = { inbox: rv.tab === 'inbox' && rv.box === 'received' ? 0 : res.inbox, chat: res.chat };
+    for (const k of ['inbox', 'chat']) {
+      const b = $(`[data-badge="${k}"]`); b.hidden = !n[k]; b.textContent = n[k] > 99 ? '99+' : n[k];
+    }
+    const total = n.inbox + n.chat, side = $('.nav [data-nav="reveal"]');
+    let dot = $('.rv-dot', side);
+    if (total && !dot) { dot = el('span', 'rv-dot'); side.append(dot); }
+    if (dot) { dot.hidden = !total; dot.textContent = total > 9 ? '9+' : total; }
+  }
+
+  function rvTick() {
+    if (!state.me || document.hidden) return;
+    rvBadges();
+    if (state.view !== 'reveal') return;
+    if (rv.tab === 'chat') { pollChat(); if (!rv.peer) loadThreads(); }
+    if (rv.tab === 'inbox' && rv.box === 'received') loadBox(true);
+  }
+  function rvStart() { clearInterval(rv.timer); rv.timer = setInterval(rvTick, 5000); rvBadges(); }
+  function rvStop() { clearInterval(rv.timer); rv.timer = null; rv.peer = null; rv.last = 0; rv.box = 'received'; rv.tab = 'reveal'; }
+
+  // ---- inbox
+  const boxList = $('[data-inbox-list]'), boxNote = $('[data-inbox-note]');
+  $$('[data-box]').forEach(b => b.addEventListener('click', () => {
+    rv.box = b.dataset.box;
+    $$('[data-box]').forEach(x => x.classList.toggle('active', x === b));
+    loadBox();
+  }));
+  $('[data-inbox-refresh]').addEventListener('click', () => loadBox());
+
+  async function loadBox(quiet) {
+    const sent = rv.box === 'sent';
+    const res = await api(sent ? '/api/auto/sent' : '/api/auto/inbox');
+    if (!res.ok) { if (!quiet) { boxList.replaceChildren(); boxNote.textContent = res.error || 'Could not load.'; } return; }
+    boxNote.textContent = sent
+      ? 'Pictures you protected for someone else. Download one again to send it on WhatsApp or anywhere; only the person you chose can reveal it.'
+      : 'Protected for you. Open it here, or download it. Only this account can reveal them, and no password is needed.';
+    const open = new Set($$('.rv-item.open', boxList).map(n => n.dataset.id));
+    if (quiet && res.messages.map(m => m.id).join() === $$('.rv-item', boxList).map(n => n.dataset.id).join()) return;   // nothing changed: keep what is open
+    if (!res.messages.length) {
+      const e = el('div', 'rv-empty');
+      e.append(el('b', '', sent ? 'Nothing sent yet' : 'Your inbox is empty'),
+               el('span', '', sent ? 'Hide a message for someone in Hide, and it is kept here so you can download it again.'
+                                   : 'When someone protects a picture or text for your account, it shows up here.'));
+      boxList.replaceChildren(e);
+    } else boxList.replaceChildren(...res.messages.map(m => boxItem(m, sent, open.has(m.id))));
+    if (!sent) rvBadges();
+  }
+
+  function boxItem(m, sent, wasOpen) {
+    const li = el('article', 'rv-item' + (m.new ? ' fresh' : '') + (wasOpen ? ' open' : '')); li.dataset.id = m.id;
+    const isImg = m.carrier === 'image';
+    const thumb = el('span', 'rv-thumb');
+    if (isImg) { const im = el('img'); im.alt = ''; im.loading = 'lazy'; im.src = sent ? `/api/auto/sent/${m.id}` : `/api/auto/${m.id}`; thumb.append(im); }
+    else thumb.innerHTML = '<svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM8 9h8M8 13h8M8 17h5"/></svg>';
+    const who = sent ? m.recipient : m.sender, mail = sent ? m.recipient_email : m.sender_email;
+    const meta = el('span', 'rv-meta');
+    const top = el('b', '', (sent ? 'To ' : 'From ') + who);
+    if (m.new) top.append(el('i', 'rv-new', 'New'));
+    const sub = el('small', '', `${mail} · ${isImg ? m.file_name : 'Text'} · ${when(m.created)}`); sub.setAttribute('translate', 'no');
+    meta.append(top, sub);
+    const acts = el('span', 'rv-acts');
+    const secret = el('div', 'secret rv-secret'); secret.hidden = true;
+    if (!sent) acts.append(action('Reveal', ICONS.reveal, 'primary', (e) => revealFromBox(m, e.currentTarget, secret, li)));
+    if (isImg) {
+      const link = el('a', 'btn secondary rv-act'); link.innerHTML = ICONS.save; link.append('Download');
+      link.href = sent ? `/api/auto/sent/${m.id}` : `/api/auto/${m.id}?download=1`; link.download = m.file_name;
+      acts.append(link);
+    } else {
+      acts.append(action('Copy text', ICONS.copy, 'secondary', async () => {
+        const r = await api(sent ? `/api/auto/sent/${m.id}` : `/api/auto/${m.id}`);
+        if (!r.ok) return toast(r.error || 'Could not copy');
+        try { await navigator.clipboard.writeText(r.text); toast('Copied. Send it as a normal text message'); } catch { toast('Copy was blocked by the browser'); }
+      }));
+    }
+    const del = action('', ICONS.trash, 'ghost danger', async () => {
+      if (!confirm(sent ? 'Remove this from your Sent list? It also leaves their inbox.' : 'Delete this message from your inbox?')) return;
+      const r = await api(sent ? `/api/auto/sent/${m.id}` : `/api/auto/${m.id}`, { method: 'DELETE' });
+      if (!r.ok) return toast(r.error || 'Could not delete');
+      loadBox(); toast('Deleted');
+    });
+    del.setAttribute('aria-label', 'Delete'); del.title = 'Delete';
+    acts.append(del);
+    const head = el('div', 'rv-row'); head.append(thumb, meta);
+    li.append(head, acts, secret);
+    return li;
+  }
+
+  async function revealFromBox(m, btn, out, li) {
+    const fd = new FormData(); fd.append('carrier', m.carrier); fd.append('auto_message_id', m.id);
+    busy(btn, true, 'Revealing…');
+    const r = await api('/api/reveal', { method: 'POST', body: fd });
+    busy(btn, false);
+    if (!r.ok) { out.hidden = false; out.classList.add('err'); out.textContent = r.error; return; }
+    out.classList.remove('err'); out.hidden = false; li.classList.add('open');
+    decrypt(out, r.message);
+  }
+
+  // ---- chat
+  const chatEl = $('[data-chat]'), thrEl = $('[data-chat-threads]'), resEl = $('[data-chat-results]'), find = $('[data-chat-search]');
+  const msgsEl = $('[data-chat-msgs]'), cform = $('[data-chat-form]'), cta = $('textarea', cform);
+
+  async function loadThreads() {
+    const r = await api('/api/chat/threads');
+    if (!r.ok) return;
+    if (!r.threads.length) {
+      const e = el('div', 'rv-empty small'); e.append(el('b', '', 'No conversations yet'), el('span', '', 'Search for a person above to start one.'));
+      thrEl.replaceChildren(e); return;
+    }
+    thrEl.replaceChildren(...r.threads.map(t => {
+      const b = el('button', 'rv-thread' + (rv.peer?.id === t.user.id ? ' active' : '')); b.type = 'button';
+      const mid = el('span', 'rv-thread-text');
+      mid.append(el('b', '', t.user.name), el('small', '', (t.last_mine ? 'You: ' : '') + t.last));
+      b.append(personAvatar(t.user), mid);
+      const side = el('span', 'rv-thread-side', when(t.last_at).replace(/,.*/, '')); 
+      if (t.unread) side.append(el('i', 'rv-badge', t.unread > 99 ? '99+' : t.unread));
+      b.append(side);
+      b.addEventListener('click', () => openChat(t.user));
+      return b;
+    }));
+  }
+
+  find.addEventListener('input', async () => {
+    const q = find.value.trim(), n = ++rv.finding;
+    if (q.length < 3) { resEl.hidden = true; resEl.replaceChildren(); return; }
+    const r = await api('/api/people?q=' + encodeURIComponent(q));
+    if (n !== rv.finding) return;
+    resEl.hidden = false;
+    if (!r.ok || !r.people.length) { resEl.replaceChildren(el('div', 'rv-none', 'No registered account matches.')); return; }
+    resEl.replaceChildren(...r.people.map(u => {
+      const b = el('button', 'rv-thread'); b.type = 'button';
+      const mid = el('span', 'rv-thread-text'); const sm = el('small', '', u.handle); sm.setAttribute('translate', 'no');
+      mid.append(el('b', '', u.name), sm);
+      b.append(personAvatar(u), mid);
+      b.addEventListener('click', () => { find.value = ''; resEl.hidden = true; openChat(u); });
+      return b;
+    }));
+  });
+
+  function drawMsg(m) {
+    const d = el('div', 'rv-msg' + (m.mine ? ' mine' : ''));
+    d.dataset.id = m.id;
+    d.append(el('p', '', m.body), el('small', '', when(m.created)));
+    return d;
+  }
+
+  async function openChat(user) {
+    rv.peer = user; rv.last = 0;
+    chatEl.classList.add('in-convo');
+    $('[data-chat-blank]').hidden = true;
+    $('[data-chat-who]').hidden = false; msgsEl.hidden = false; cform.hidden = false;
+    setAvatar($('[data-chat-avatar]'), user);
+    $('[data-chat-name]').textContent = user.name;
+    $('[data-chat-email]').textContent = user.handle;
+    msgsEl.replaceChildren();
+    await pollChat(true);
+    cta.focus({ preventScroll: true });
+    loadThreads(); rvBadges();
+  }
+
+  async function pollChat(first) {
+    const peer = rv.peer; if (!peer) return;
+    const r = await api(`/api/chat/${peer.id}?after=${rv.last}`);
+    if (!r.ok || rv.peer !== peer) return;
+    if (first && !r.messages.length) {
+      const e = el('div', 'rv-none', 'No messages yet. Say hello.'); e.dataset.none = '1'; msgsEl.replaceChildren(e);
+    }
+    if (!r.messages.length) return;
+    const stick = msgsEl.scrollHeight - msgsEl.scrollTop - msgsEl.clientHeight < 80 || first;
+    $('[data-none]', msgsEl)?.remove();
+    for (const m of r.messages) { if (!$(`[data-id="${m.id}"]`, msgsEl)) msgsEl.append(drawMsg(m)); rv.last = Math.max(rv.last, m.id); }
+    if (stick) msgsEl.scrollTop = msgsEl.scrollHeight;
+    if (!first) { loadThreads(); rvBadges(); }
+  }
+
+  $('[data-chat-back]').addEventListener('click', () => {
+    rv.peer = null; chatEl.classList.remove('in-convo');
+    $('[data-chat-blank]').hidden = false; $('[data-chat-who]').hidden = true; msgsEl.hidden = true; cform.hidden = true;
+    loadThreads();
+  });
+
+  cform.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const body = cta.value.trim(); if (!body || !rv.peer) return;
+    const btn = $('button', cform); btn.disabled = true;
+    const r = await api(`/api/chat/${rv.peer.id}`, { method: 'POST', json: { body } });
+    btn.disabled = false;
+    if (!r.ok) return toast(r.error || 'Could not send');
+    cta.value = ''; cta.style.height = '';
+    $('[data-none]', msgsEl)?.remove();
+    if (!$(`[data-id="${r.message.id}"]`, msgsEl)) msgsEl.append(drawMsg(r.message));
+    rv.last = Math.max(rv.last, r.message.id);
+    msgsEl.scrollTop = msgsEl.scrollHeight;
+    loadThreads(); cta.focus();
+  });
+  cta.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); cform.requestSubmit(); } });
+  cta.addEventListener('input', () => { cta.style.height = 'auto'; cta.style.height = Math.min(cta.scrollHeight, 130) + 'px'; });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) rvTick(); });
 
   // ------------------------------------------------------------ settings
   $('[data-profile-form]').addEventListener('submit', async (e) => {

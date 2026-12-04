@@ -991,6 +991,18 @@ def _save_automatic(recipient, carrier, password, payload, filename, mime, exter
     return mid, None
 
 
+def _save_automatic_best(recipient, carrier, password, payload, filename, mime, external_only=False):
+    """Save with an inbox copy; if the inbox is full or the picture too big, still protect it for sending outside the app."""
+    mid, error = _save_automatic(recipient, carrier, password, payload, filename, mime, external_only)
+    if error and not external_only:
+        mid, error = _save_automatic(recipient, carrier, password, payload, filename, mime, True)
+    return mid, error
+
+
+def _in_inbox(mid):
+    return bool(mid and db.one("SELECT 1 AS x FROM automatic_messages WHERE id=? AND external_only=0", mid))
+
+
 def _auto_password(row):
     aad = _auto_aad(row["id"], row["sender_id"], row["recipient_id"], row["carrier"])
     try:
@@ -1008,15 +1020,61 @@ def _own_auto(mid):
 @app.get("/api/auto/inbox")
 @login_required
 def auto_inbox():
-    rows = db.all_("""SELECT m.id,m.carrier,m.file_name,m.created,
+    rows = db.all_("""SELECT m.id,m.carrier,m.file_name,m.created,m.seen,
                           u.first_name,u.last_name,u.handle
                    FROM automatic_messages m JOIN users u ON u.id=m.sender_id
                    WHERE m.recipient_id=? AND m.external_only=0 ORDER BY m.created DESC,m.rowid DESC LIMIT 100""", session["uid"])
-    return jsonify(ok=True, messages=[{
+    out = jsonify(ok=True, messages=[{
         "id": r["id"], "carrier": r["carrier"], "file_name": r["file_name"],
         "created": r["created"], "sender": (r["first_name"] + " " + r["last_name"]).strip(),
-        "sender_email": r["handle"]
+        "sender_email": r["handle"], "new": not r["seen"]
     } for r in rows])
+    db.run("UPDATE automatic_messages SET seen=1 WHERE recipient_id=? AND external_only=0 AND seen=0", session["uid"])
+    return out
+
+
+@app.get("/api/auto/sent")
+@login_required
+def auto_sent():
+    """What the signed-in user protected for someone else and still has a copy of (so it can be downloaded again)."""
+    rows = db.all_("""SELECT m.id,m.carrier,m.file_name,m.created,u.first_name,u.last_name,u.handle
+                   FROM automatic_messages m JOIN users u ON u.id=m.recipient_id
+                   WHERE m.sender_id=? AND m.external_only=0 ORDER BY m.created DESC,m.rowid DESC LIMIT 100""", session["uid"])
+    return jsonify(ok=True, messages=[{
+        "id": r["id"], "carrier": r["carrier"], "file_name": r["file_name"], "created": r["created"],
+        "recipient": (r["first_name"] + " " + r["last_name"]).strip(), "recipient_email": r["handle"]
+    } for r in rows])
+
+
+@app.get("/api/auto/sent/<mid>")
+@login_required
+def auto_sent_download(mid):
+    """The sender downloads their own result again. It can only be revealed by the receiver, not by the sender."""
+    if not re.fullmatch(r"[a-f0-9]{32}", mid):
+        return fail("Message not found.", "forbidden", 403)
+    row = db.one("SELECT * FROM automatic_messages WHERE id=? AND sender_id=? AND external_only=0", mid, session["uid"])
+    if not row:
+        return fail("Message not found.", "forbidden", 403)
+    if row["carrier"] == "text":
+        response = jsonify(ok=True, id=mid, carrier="text", text=row["stego_payload"].decode("utf-8"))
+    else:
+        response = send_file(io.BytesIO(row["stego_payload"]), mimetype=row["mime"], as_attachment=True,
+                             download_name=row["file_name"])
+    response.headers["Cache-Control"] = "no-store"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    return response
+
+
+@app.delete("/api/auto/sent/<mid>")
+@login_required
+def auto_sent_delete(mid):
+    """The sender removes their copy (and the receiver's inbox copy) of a message."""
+    if not re.fullmatch(r"[a-f0-9]{32}", mid):
+        return fail("Message not found.", "forbidden", 403)
+    if not db.one("SELECT 1 AS x FROM automatic_messages WHERE id=? AND sender_id=? AND external_only=0", mid, session["uid"]):
+        return fail("Message not found.", "forbidden", 403)
+    db.run("DELETE FROM automatic_messages WHERE id=? AND sender_id=?", mid, session["uid"])
+    return jsonify(ok=True)
 
 
 @app.get("/api/auto/<mid>")
@@ -1029,7 +1087,7 @@ def auto_open(mid):
         response = jsonify(ok=True, id=mid, carrier="text", text=row["stego_payload"].decode("utf-8"))
     else:
         response = send_file(io.BytesIO(row["stego_payload"]), mimetype=row["mime"],
-                             download_name=row["file_name"])
+                             as_attachment=request.args.get("download") == "1", download_name=row["file_name"])
     response.headers["Cache-Control"] = "no-store"
     response.headers["X-Content-Type-Options"] = "nosniff"
     return response
@@ -1042,6 +1100,90 @@ def auto_delete(mid):
         return fail("Message not found or you are not the receiver.", "forbidden", 403)
     db.run("DELETE FROM automatic_messages WHERE id=? AND recipient_id=?", mid, session["uid"])
     return jsonify(ok=True)
+
+
+# ---------------------------------------------------------------- chat between registered accounts
+CHAT_MAX = 2000               # characters per message
+CHAT_PER_MINUTE = 30          # messages one account can send per minute
+
+
+def _chat_peer(uid):
+    peer = db.one("SELECT * FROM users WHERE id=?", uid)
+    return peer if peer and peer["id"] != session["uid"] and email_verified(peer) else None
+
+
+def _chat_json(r):
+    return {"id": r["id"], "mine": r["sender_id"] == session["uid"], "body": r["body"], "created": r["created"]}
+
+
+@app.get("/api/people")
+@login_required
+def people_search():
+    """Find a registered account to chat with or protect a message for (3+ characters, so the list cannot be browsed)."""
+    q = (request.args.get("q") or "").strip().lower()
+    if len(q) < 3:
+        return jsonify(ok=True, people=[])
+    like = "%" + q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
+    rows = db.all_("""SELECT * FROM users WHERE id<>? AND verified=1 AND (?=0 OR email_confirmed=1)
+                   AND (lower(handle) LIKE ? ESCAPE '\\' OR lower(first_name||' '||last_name) LIKE ? ESCAPE '\\')
+                   ORDER BY first_name,last_name LIMIT 8""", session["uid"], int(VERIFY_EMAIL), like, like)
+    return jsonify(ok=True, people=[public_user(u) for u in rows])
+
+
+@app.get("/api/chat/threads")
+@login_required
+def chat_threads():
+    me = session["uid"]
+    rows = db.all_("""SELECT u.*, m.body AS last_body, m.created AS last_at, m.sender_id AS last_from,
+                          (SELECT COUNT(*) FROM chat_messages x WHERE x.sender_id=u.id AND x.recipient_id=? AND x.read=0) AS unread
+                   FROM users u JOIN chat_messages m ON m.id=(
+                        SELECT MAX(id) FROM chat_messages
+                        WHERE (sender_id=? AND recipient_id=u.id) OR (sender_id=u.id AND recipient_id=?))
+                   ORDER BY m.id DESC LIMIT 100""", me, me, me)
+    return jsonify(ok=True, threads=[{
+        "user": public_user(r), "last": r["last_body"][:120], "last_at": r["last_at"],
+        "last_mine": r["last_from"] == me, "unread": r["unread"]} for r in rows])
+
+
+@app.get("/api/chat/unread")
+@login_required
+def chat_unread():
+    n = db.one("SELECT COUNT(*) AS n FROM chat_messages WHERE recipient_id=? AND read=0", session["uid"])["n"]
+    inbox = db.one("SELECT COUNT(*) AS n FROM automatic_messages WHERE recipient_id=? AND external_only=0 AND seen=0", session["uid"])["n"]
+    return jsonify(ok=True, chat=n, inbox=inbox)
+
+
+@app.get("/api/chat/<int:uid>")
+@login_required
+def chat_history(uid):
+    peer = db.one("SELECT * FROM users WHERE id=?", uid)
+    if not peer or peer["id"] == session["uid"]:
+        return fail("Person not found.", "notfound", 404)
+    me = session["uid"]
+    after = request.args.get("after", type=int) or 0
+    rows = db.all_("""SELECT * FROM (SELECT * FROM chat_messages
+                      WHERE id>? AND ((sender_id=? AND recipient_id=?) OR (sender_id=? AND recipient_id=?))
+                      ORDER BY id DESC LIMIT 200) ORDER BY id""", after, me, uid, uid, me)
+    db.run("UPDATE chat_messages SET read=1 WHERE sender_id=? AND recipient_id=? AND read=0", uid, me)
+    return jsonify(ok=True, user=public_user(peer), messages=[_chat_json(r) for r in rows])
+
+
+@app.post("/api/chat/<int:uid>")
+@login_required
+def chat_send(uid):
+    peer = _chat_peer(uid)
+    if not peer:
+        return fail("Choose a registered, verified account to chat with.", "notfound", 404)
+    body = ((request.get_json(silent=True) or {}).get("body") or "").strip()
+    if not body:
+        return fail("Write a message first.")
+    if len(body) > CHAT_MAX:
+        return fail(f"Keep messages under {CHAT_MAX} characters.")
+    recent = db.one("SELECT COUNT(*) AS n FROM chat_messages WHERE sender_id=? AND created>=datetime('now','-1 minute')", session["uid"])["n"]
+    if recent >= CHAT_PER_MINUTE:
+        return fail("You are sending too fast. Wait a moment.", "rate", 429)
+    mid = db.run("INSERT INTO chat_messages(sender_id,recipient_id,body) VALUES (?,?,?)", session["uid"], uid, body)
+    return jsonify(ok=True, message=_chat_json(db.one("SELECT * FROM chat_messages WHERE id=?", mid)))
 
 
 # ---------------------------------------------------------------- hide / reveal
@@ -1086,12 +1228,13 @@ def hide_secret():
         stego_text = txt.hide(cover, message, password)
         mid = None
         if automatic:
-            mid, error = _save_automatic(recipient, "text", password, stego_text.encode("utf-8"),
-                                         "text.txt", "text/plain; charset=utf-8", external_only)
+            mid, error = _save_automatic_best(recipient, "text", password, stego_text.encode("utf-8"),
+                                              "text.txt", "text/plain; charset=utf-8", external_only)
             if error:
                 return fail(error)
         return jsonify(ok=True, text=stego_text,
-                       auto_message_id=mid, auto_recipient=recipient["handle"] if automatic else None)
+                       auto_message_id=mid, auto_recipient=recipient["handle"] if automatic else None,
+                       auto_inbox=_in_inbox(mid))
 
     fmt = request.form.get("format", "PNG").upper()
     if fmt not in FORMATS:
@@ -1146,8 +1289,8 @@ def hide_secret():
     result = img.embed(cover, message, password=password, output_format=fmt, max_side=_side(fmt))
     mid = None
     if automatic:
-        mid, error = _save_automatic(recipient, "image", password, result.image,
-                                     f"{stem}.{ext}", MIMES[ext], external_only)
+        mid, error = _save_automatic_best(recipient, "image", password, result.image,
+                                          f"{stem}.{ext}", MIMES[ext], external_only)
         if error:
             return fail(error)
     resp = send_file(io.BytesIO(result.image), mimetype=MIMES[ext], as_attachment=True,
@@ -1163,6 +1306,7 @@ def hide_secret():
     if mid:
         resp.headers["X-Stego-Auto-Id"] = mid
         resp.headers["X-Stego-Recipient"] = recipient["handle"]
+        resp.headers["X-Stego-Inbox"] = "1" if _in_inbox(mid) else "0"
     return resp
 
 
