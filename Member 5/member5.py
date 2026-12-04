@@ -436,14 +436,14 @@ def damage_demo(carrier: str, secret: str, password: str | None, pictures: bool 
         import numpy as np
         from PIL import Image
         img = _img()
-        cover_path = GALLERY / "01-ocean.png"
+        cover_path = GALLERY / "01-beach.png"
         cover = cover_path.read_bytes()
         result = img.embed(cover, secret, password=password, output_format="PNG")
         quality = img.measure(cover, result.image)
         before = np.asarray(Image.open(io.BytesIO(cover)).convert("RGB"))
         after = np.asarray(Image.open(io.BytesIO(result.image)).convert("RGB"))
         changed = np.flatnonzero(before.reshape(-1) != after.reshape(-1))
-        steps.append({"kind": "setup", "title": "Hide the message in the Ocean picture",
+        steps.append({"kind": "setup", "title": "Hide the message in the Beach picture",
                       "detail": f"{result.message_bytes} bytes hidden ({'locked' if password else 'no password'}). "
                                 f"{len(changed):,} of {before.size:,} colour values changed, each by 1. "
                                 f"PSNR {quality.psnr_db:.1f} dB (above 40 dB nobody can see it)."})
@@ -584,10 +584,10 @@ def birthday_demo(seed: int = 455, letter: str | None = None) -> dict:
                   "outcome": "accepted" if outcome == "same" else "rejected",
                   "detail": f"reveal() returns: \"{txt.reveal(forged)}\"" if outcome == "same" else detail})
 
-    picture = img.embed((GALLERY / "01-ocean.png").read_bytes(), harmless).image
+    picture = img.embed((GALLERY / "01-beach.png").read_bytes(), harmless).image
     forged_picture = _image_swap(img, picture, harmless.encode("utf-8"), harmful.encode("utf-8"))
     outcome, detail = _check(lambda: img.extract(forged_picture).decode("utf-8"), harmful)
-    steps.append({"kind": "attack", "title": "Picture, no password: the same swap in the Ocean picture",
+    steps.append({"kind": "attack", "title": "Picture, no password: the same swap in the Beach picture",
                   "what": "Without a password the hidden positions are public, so they can be rewritten.",
                   "outcome": "accepted" if outcome == "same" else "rejected",
                   "detail": "extract() returns the harmful message, with no error." if outcome == "same" else detail})

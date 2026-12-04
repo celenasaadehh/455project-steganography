@@ -917,7 +917,7 @@
     for (const s of r.steps) {
       if (s.kind === 'setup') {
         steps.push({ who: 'alice', title: 'You hide your letter', ms: 3400, text: esc(s.detail || ''),
-          stage: { board: 'photo', env: 'alice', focus: 'alice', mood: { alice: 'busy' }, say: { alice: clip(secret, 38) }, pic: view(s, { cap: s.image ? 'The Ocean picture, with your letter inside' : 'The sentence, with your letter inside' }),
+          stage: { board: 'photo', env: 'alice', focus: 'alice', mood: { alice: 'busy' }, say: { alice: clip(secret, 38) }, pic: view(s, { cap: s.image ? 'The Beach picture, with your letter inside' : 'The sentence, with your letter inside' }),
             side: { paper: { label: 'Your letter to Bob', text: secret, note: damageForm.password.value ? 'locked with your password' : 'no password' } } } });
         steps.push({ who: 'wendy', title: 'Wendy takes out her tools', ms: 2600, text: 'She will change the letter in several ways and send each copy on to Bob.',
           stage: { board: 'photo', env: 'wendy', focus: 'wendy', mood: { wendy: 'happy' }, say: { wendy: 'Let me improve this.' }, pic: view(s, { cap: 'On Wendy\'s desk' }), gauges: list(-1) } });

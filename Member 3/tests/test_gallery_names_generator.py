@@ -61,16 +61,16 @@ class DownloadNameTests(Base):
 
     def test_a_single_picture_is_named_like_the_original_with_no_giveaway(self):
         res = self.hide(gallery="1")
-        self.assertEqual(self.filename(res), "Ocean.png")
+        self.assertEqual(self.filename(res), "Beach-walk.png")
         res = self.hide(gallery="2", format="JPEG")
-        self.assertEqual(self.filename(res), "Sunset.jpg")
+        self.assertEqual(self.filename(res), "Mother-and-daughter.jpg")
 
     def test_an_uploaded_picture_keeps_its_own_name(self):
         res = self.hide(image=(io.BytesIO(noisy_png()), "holiday photo.png"))
         self.assertEqual(self.filename(res), "holiday-photo.png")
 
     def test_split_pictures_have_plain_distinct_names(self):
-        for gallery, gallery2, expected in (("1", "2", ["Ocean.png", "Sunset.png"]), ("1", "1", ["Ocean.png", "Ocean-2.png"])):
+        for gallery, gallery2, expected in (("1", "2", ["Beach-walk.png", "Mother-and-daughter.png"]), ("1", "1", ["Beach-walk.png", "Beach-walk-2.png"])):
             with self.subTest(gallery=gallery, gallery2=gallery2):
                 body = self.hide(gallery=gallery, gallery2=gallery2, split="1").get_json()
                 self.assertEqual([p["name"] for p in body["parts"]], expected)
@@ -107,7 +107,7 @@ class ProtectedGalleryTests(Base):
     def test_full_size_originals_and_thumbnails_are_not_served_as_static_files(self):
         anonymous = website.app.test_client()
         for client in (self.client, anonymous):
-            for name in ("01-ocean.png", "thumb-01-ocean.png", "index.json"):
+            for name in ("01-beach.png", "thumb-01-beach.png", "index.json"):
                 self.assertEqual(client.get(f"/static/gallery/{name}").status_code, 404, name)
         self.assertEqual(self.client.get("/static/app.css").status_code, 200)           # other static files still work
 
@@ -122,7 +122,7 @@ class ProtectedGalleryTests(Base):
         self.assertEqual((res.status_code, res.mimetype), (200, "image/jpeg"))
         shown = Image.open(io.BytesIO(res.data))
         self.assertLessEqual(max(shown.size), website.PREVIEW_SIDE)
-        original = Image.open(GALLERY / "01-ocean.png")
+        original = Image.open(GALLERY / "01-beach.png")
         self.assertLess(shown.width, original.width)                                  # never the full-size picture
         self.assertEqual(res.headers["Content-Disposition"], "inline")
         self.assertIn("no-store", res.headers["Cache-Control"])
@@ -152,7 +152,7 @@ class ProtectedGalleryTests(Base):
 
     def test_the_server_draws_the_changes_map_exactly(self):
         result = self.hide(gallery="1").data
-        original = np.asarray(Image.open(GALLERY / "01-ocean.png").convert("RGB"))
+        original = np.asarray(Image.open(GALLERY / "01-beach.png").convert("RGB"))
         changed = (original != np.asarray(Image.open(io.BytesIO(result)).convert("RGB"))).any(axis=2)
         res = self.client.post("/api/image/changes", data={"gallery": "1", "result": (io.BytesIO(result), "r.png")},
                                content_type="multipart/form-data").get_json()
@@ -172,7 +172,7 @@ class ProtectedGalleryTests(Base):
 
     def test_the_changes_map_refuses_pictures_that_are_not_results_of_that_gallery_picture(self):
         post = lambda data: self.client.post("/api/image/changes", data=data, content_type="multipart/form-data")  # noqa: E731
-        stranger = Image.open(GALLERY / "01-ocean.png").size
+        stranger = Image.open(GALLERY / "01-beach.png").size
         rng = np.random.default_rng(5)
         buf = io.BytesIO()
         Image.fromarray(rng.integers(0, 256, (stranger[1], stranger[0], 3), dtype=np.uint8)).save(buf, "PNG")
@@ -186,7 +186,7 @@ class ProtectedGalleryTests(Base):
 
 class GeneratorOptionTests(Base):
     def test_the_capacity_numbers_are_the_real_ones(self):
-        gallery_photo = (GALLERY / "01-ocean.png").read_bytes()
+        gallery_photo = (GALLERY / "01-beach.png").read_bytes()
         self.assertEqual(imagegen.capacities(960, 720)["png"], img.capacity(gallery_photo, "PNG", encrypted=True).max_message_bytes)
         self.assertEqual(imagegen.capacities(960, 720)["jpeg"],
                          img.capacity(gallery_photo, "JPEG", encrypted=True, max_side=img.MESSENGER_MAX_SIDE).max_message_bytes)

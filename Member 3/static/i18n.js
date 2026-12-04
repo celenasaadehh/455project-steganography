@@ -137,8 +137,9 @@
     // ---- gallery
     'Add picture': 'إضافة صورة', 'Add a picture to your gallery': 'أضف صورة إلى معرضك', 'Removed': 'تمت الإزالة',
     'Remove from my gallery': 'إزالة من معرضي', 'Only pictures you added can be removed.': 'يمكن إزالة الصور التي أضفتها فقط.',
-    'Ocean': 'محيط', 'Sunset': 'غروب', 'Forest': 'غابة', 'Lavender': 'خزامى', 'Ember': 'جمر',
-    'Glacier': 'جليد', 'Dune': 'كثبان', 'Rose': 'وردة', 'Slate': 'أردواز', 'Mint': 'نعناع',
+    'Beach walk': 'نزهة على الشاطئ', 'Mother and daughter': 'أم وابنتها', 'Puppy': 'جرو', 'Fjord': 'مضيق بحري',
+    'Tulips': 'زهور التوليب', 'Fawn': 'غزال صغير', 'Pug': 'كلب بَغ', 'Strawberries': 'فراولة',
+    'Friend and dog': 'صديق وكلبه', 'Castle trip': 'رحلة إلى القلعة',
 
     // ---- learn (Member 3's steps at the top)
     'Pick a picture, or choose': 'اختر صورة، أو اختر',

@@ -20,7 +20,7 @@ for sub in ("Member 1", "Member 2", "Member 3", "Member 4"):
 import labs  # noqa: E402
 import learn_trace as L  # noqa: E402
 
-GALLERY = ROOT / "Member 3" / "static" / "gallery" / "02-sunset.png"
+GALLERY = ROOT / "Member 3" / "static" / "gallery" / "02-family.png"
 
 
 def noisy_png(w=200, h=150, seed=1):
@@ -90,7 +90,7 @@ class TextTrace(unittest.TestCase):
 
 
 class Labs(unittest.TestCase):
-    FOREST = ROOT / "Member 3" / "static" / "gallery" / "03-forest.png"
+    FOREST = ROOT / "Member 3" / "static" / "gallery" / "04-fjord.png"
 
     def test_chi_square_distribution(self):
         # textbook values: P(X > 3.84 | 1 dof) = 0.05, P(X > 18.31 | 10 dof) = 0.05

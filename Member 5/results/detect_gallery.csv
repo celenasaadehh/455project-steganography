@@ -1,61 +1,61 @@
 pictures,bits_per_colour_value,method,detector,auc,caught_at_5_percent_false_alarms,mean_estimate_clean,mean_estimate_stego
-website gallery,0.01,Team's method,Chi-square,0.53,0.0,,
-website gallery,0.01,Team's method,RS analysis,0.53,0.0,0.6251,0.6272
-website gallery,0.01,Team's method,SPA,0.56,0.1,0.331,0.3346
-website gallery,0.01,Team's method,WS,0.59,0.1,-0.051,-0.0462
-website gallery,0.01,Sequential LSB,Chi-square,0.93,0.6,,
-website gallery,0.01,Sequential LSB,RS analysis,0.52,0.0,0.6251,0.6289
-website gallery,0.01,Sequential LSB,SPA,0.55,0.1,0.331,0.3363
-website gallery,0.01,Sequential LSB,WS,0.59,0.1,-0.051,-0.0429
-website gallery,0.01,Random LSB,Chi-square,0.51,0.0,,
-website gallery,0.01,Random LSB,RS analysis,0.53,0.0,0.6251,0.6288
-website gallery,0.01,Random LSB,SPA,0.56,0.1,0.331,0.3375
-website gallery,0.01,Random LSB,WS,0.61,0.1,-0.051,-0.0438
-website gallery,0.02,Team's method,Chi-square,0.53,0.0,,
-website gallery,0.02,Team's method,RS analysis,0.54,0.0,0.6251,0.6329
-website gallery,0.02,Team's method,SPA,0.56,0.1,0.331,0.3401
-website gallery,0.02,Team's method,WS,0.66,0.1,-0.051,-0.0378
-website gallery,0.02,Sequential LSB,Chi-square,0.97,0.8,,
-website gallery,0.02,Sequential LSB,RS analysis,0.53,0.0,0.6251,0.6323
-website gallery,0.02,Sequential LSB,SPA,0.55,0.1,0.331,0.3394
-website gallery,0.02,Sequential LSB,WS,0.7,0.1,-0.051,-0.034
-website gallery,0.02,Random LSB,Chi-square,0.55,0.1,,
-website gallery,0.02,Random LSB,RS analysis,0.54,0.0,0.6251,0.6326
-website gallery,0.02,Random LSB,SPA,0.58,0.1,0.331,0.3445
-website gallery,0.02,Random LSB,WS,0.68,0.2,-0.051,-0.0341
-website gallery,0.05,Team's method,Chi-square,0.55,0.1,,
-website gallery,0.05,Team's method,RS analysis,0.55,0.0,0.6251,0.6408
-website gallery,0.05,Team's method,SPA,0.58,0.1,0.331,0.3518
-website gallery,0.05,Team's method,WS,0.77,0.3,-0.051,-0.0233
-website gallery,0.05,Sequential LSB,Chi-square,0.99,0.9,,
-website gallery,0.05,Sequential LSB,RS analysis,0.54,0.0,0.6251,0.6459
-website gallery,0.05,Sequential LSB,SPA,0.59,0.1,0.331,0.3547
-website gallery,0.05,Sequential LSB,WS,0.82,0.6,-0.051,-0.0092
-website gallery,0.05,Random LSB,Chi-square,0.54,0.0,,
-website gallery,0.05,Random LSB,RS analysis,0.55,0.0,0.6251,0.6422
-website gallery,0.05,Random LSB,SPA,0.61,0.2,0.331,0.3639
-website gallery,0.05,Random LSB,WS,0.8,0.4,-0.051,-0.0122
-website gallery,0.1,Team's method,Chi-square,0.51,0.0,,
-website gallery,0.1,Team's method,RS analysis,0.56,0.0,0.6251,0.6537
-website gallery,0.1,Team's method,SPA,0.63,0.2,0.331,0.3733
-website gallery,0.1,Team's method,WS,0.86,0.7,-0.051,0.0035
-website gallery,0.1,Sequential LSB,Chi-square,0.98,0.9,,
-website gallery,0.1,Sequential LSB,RS analysis,0.55,0.0,0.6251,0.6684
-website gallery,0.1,Sequential LSB,SPA,0.63,0.2,0.331,0.3811
-website gallery,0.1,Sequential LSB,WS,0.93,0.8,-0.051,0.0312
-website gallery,0.1,Random LSB,Chi-square,0.58,0.2,,
-website gallery,0.1,Random LSB,RS analysis,0.55,0.0,0.6251,0.6596
-website gallery,0.1,Random LSB,SPA,0.66,0.2,0.331,0.3993
-website gallery,0.1,Random LSB,WS,0.96,0.8,-0.051,0.0278
-website gallery,0.2,Team's method,Chi-square,0.53,0.0,,
-website gallery,0.2,Team's method,RS analysis,0.55,0.0,0.6251,0.6754
-website gallery,0.2,Team's method,SPA,0.67,0.2,0.331,0.4108
-website gallery,0.2,Team's method,WS,0.99,0.9,-0.051,0.0462
-website gallery,0.2,Sequential LSB,Chi-square,1.0,1.0,,
-website gallery,0.2,Sequential LSB,RS analysis,0.58,0.0,0.6251,0.7211
-website gallery,0.2,Sequential LSB,SPA,0.71,0.2,0.331,0.4375
-website gallery,0.2,Sequential LSB,WS,1.0,1.0,-0.051,0.1149
-website gallery,0.2,Random LSB,Chi-square,0.59,0.1,,
-website gallery,0.2,Random LSB,RS analysis,0.57,0.0,0.6251,0.699
-website gallery,0.2,Random LSB,SPA,0.74,0.3,0.331,0.469
-website gallery,0.2,Random LSB,WS,1.0,1.0,-0.051,0.116
+website gallery,0.01,Team's method,Chi-square,0.48,0.0,,
+website gallery,0.01,Team's method,RS analysis,0.61,0.1,0.0217,0.024
+website gallery,0.01,Team's method,SPA,0.59,0.1,0.0187,0.0207
+website gallery,0.01,Team's method,WS,0.78,0.6,-0.0008,0.0021
+website gallery,0.01,Sequential LSB,Chi-square,0.91,0.2,,
+website gallery,0.01,Sequential LSB,RS analysis,0.77,0.1,0.0217,0.0339
+website gallery,0.01,Sequential LSB,SPA,0.68,0.1,0.0187,0.0298
+website gallery,0.01,Sequential LSB,WS,1.0,1.0,-0.0008,0.012
+website gallery,0.01,Random LSB,Chi-square,0.505,0.0,,
+website gallery,0.01,Random LSB,RS analysis,0.76,0.1,0.0217,0.0318
+website gallery,0.01,Random LSB,SPA,0.7,0.1,0.0187,0.0285
+website gallery,0.01,Random LSB,WS,1.0,1.0,-0.0008,0.0118
+website gallery,0.02,Team's method,Chi-square,0.53,0.1,,
+website gallery,0.02,Team's method,RS analysis,0.68,0.1,0.0217,0.0264
+website gallery,0.02,Team's method,SPA,0.65,0.1,0.0187,0.0226
+website gallery,0.02,Team's method,WS,0.85,0.7,-0.0008,0.0048
+website gallery,0.02,Sequential LSB,Chi-square,0.95,0.5,,
+website gallery,0.02,Sequential LSB,RS analysis,0.77,0.1,0.0217,0.045
+website gallery,0.02,Sequential LSB,SPA,0.77,0.1,0.0187,0.0411
+website gallery,0.02,Sequential LSB,WS,1.0,1.0,-0.0008,0.0262
+website gallery,0.02,Random LSB,Chi-square,0.535,0.1,,
+website gallery,0.02,Random LSB,RS analysis,0.77,0.1,0.0217,0.0419
+website gallery,0.02,Random LSB,SPA,0.73,0.1,0.0187,0.0383
+website gallery,0.02,Random LSB,WS,1.0,1.0,-0.0008,0.0244
+website gallery,0.05,Team's method,Chi-square,0.48,0.0,,
+website gallery,0.05,Team's method,RS analysis,0.77,0.1,0.0217,0.0335
+website gallery,0.05,Team's method,SPA,0.69,0.1,0.0187,0.0286
+website gallery,0.05,Team's method,WS,1.0,1.0,-0.0008,0.0132
+website gallery,0.05,Sequential LSB,Chi-square,0.98,0.8,,
+website gallery,0.05,Sequential LSB,RS analysis,0.85,0.2,0.0217,0.0787
+website gallery,0.05,Sequential LSB,SPA,0.87,0.4,0.0187,0.0746
+website gallery,0.05,Sequential LSB,WS,1.0,1.0,-0.0008,0.0684
+website gallery,0.05,Random LSB,Chi-square,0.535,0.0,,
+website gallery,0.05,Random LSB,RS analysis,0.84,0.2,0.0217,0.0722
+website gallery,0.05,Random LSB,SPA,0.83,0.3,0.0187,0.0674
+website gallery,0.05,Random LSB,WS,1.0,1.0,-0.0008,0.0618
+website gallery,0.1,Team's method,Chi-square,0.51,0.1,,
+website gallery,0.1,Team's method,RS analysis,0.77,0.1,0.0217,0.0447
+website gallery,0.1,Team's method,SPA,0.71,0.1,0.0187,0.0374
+website gallery,0.1,Team's method,WS,1.0,1.0,-0.0008,0.0267
+website gallery,0.1,Sequential LSB,Chi-square,0.96,0.6,,
+website gallery,0.1,Sequential LSB,RS analysis,0.97,0.7,0.0217,0.1352
+website gallery,0.1,Sequential LSB,SPA,0.96,0.7,0.0187,0.1297
+website gallery,0.1,Sequential LSB,WS,1.0,1.0,-0.0008,0.1377
+website gallery,0.1,Random LSB,Chi-square,0.555,0.1,,
+website gallery,0.1,Random LSB,RS analysis,1.0,1.0,0.0217,0.1223
+website gallery,0.1,Random LSB,SPA,1.0,1.0,0.0187,0.1164
+website gallery,0.1,Random LSB,WS,1.0,1.0,-0.0008,0.1226
+website gallery,0.2,Team's method,Chi-square,0.51,0.1,,
+website gallery,0.2,Team's method,RS analysis,0.83,0.2,0.0217,0.0697
+website gallery,0.2,Team's method,SPA,0.81,0.2,0.0187,0.0575
+website gallery,0.2,Team's method,WS,1.0,1.0,-0.0008,0.0559
+website gallery,0.2,Sequential LSB,Chi-square,0.97,0.7,,
+website gallery,0.2,Sequential LSB,RS analysis,1.0,1.0,0.0217,0.2517
+website gallery,0.2,Sequential LSB,SPA,1.0,1.0,0.0187,0.2458
+website gallery,0.2,Sequential LSB,WS,1.0,1.0,-0.0008,0.2814
+website gallery,0.2,Random LSB,Chi-square,0.585,0.1,,
+website gallery,0.2,Random LSB,RS analysis,1.0,1.0,0.0217,0.2216
+website gallery,0.2,Random LSB,SPA,1.0,1.0,0.0187,0.2148
+website gallery,0.2,Random LSB,WS,1.0,1.0,-0.0008,0.2423

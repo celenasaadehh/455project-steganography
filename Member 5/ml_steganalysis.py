@@ -90,7 +90,7 @@ cross-validation by photo on the training photos only (nested cross-validation, 
 "Bias in error estimation when using cross-validation for model selection", BMC Bioinformatics,
 2006). It is saved to results/ml_detector.npz with its 5%-false-alarm threshold, its catch rates
 from cross-validation, its false alarms by photo and by picture size, and it is tried on the
-website's gallery (artwork, not photos: cover-source mismatch, Ker et al., "Moving steganography
+website's gallery (other photos than it learned from: cover-source mismatch, Ker et al., "Moving steganography
 and steganalysis from the laboratory into the real world", ACM Workshop on Information Hiding and
 Multimedia Security, 2013). The Testing tab can score one uploaded picture with detector_score(pixels)
 or verdict(pixels): a picture is scored as the median over its 128 x 128 tiles (inside its centre
@@ -997,8 +997,8 @@ def verdict(pixels: np.ndarray, path: Path = DETECTOR_FILE) -> dict:
 
 
 def gallery_check(detector: Detector, rng: np.random.Generator, rate: float = 0.20) -> list[dict]:
-    """Cover-source mismatch: the detector learned from photos; the website's gallery is generated
-    artwork. Score its 10 pictures clean and with the team's method (as detector_score does)."""
+    """Cover-source mismatch: the detector learned from photos; the website's gallery holds other
+    photos (Unsplash). Score its 10 pictures clean and with the team's method (as detector_score does)."""
     import steganalysis
 
     rows = []

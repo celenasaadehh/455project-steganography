@@ -184,16 +184,16 @@ class PictureCheckTests(unittest.TestCase):
         self.assertGreaterEqual(len(strong), 3, strong)
 
     def test_a_gallery_picture_is_compared_with_its_public_original(self):
-        ocean = common.GALLERY / "01-ocean.png"
+        ocean = common.GALLERY / "01-beach.png"
         if not ocean.exists():
             self.skipTest("Member 3's gallery pictures are not in the repository")
         clean = detect.check_picture(ocean.read_bytes())
         self.assertIn("exact copy", step(clean, "Known cover")["detail"])
-        self.assertNotIn(clean["verdict"]["outcome"], ("found", "likely"))   # gallery art fools RS, SPA and WS
+        self.assertNotIn(clean["verdict"]["outcome"], ("found", "likely"))   # a clean gallery photo is not flagged by RS, SPA or WS
         stego = detect.check_picture(image_stego.embed(ocean.read_bytes(), "tiny", password=PASSWORD).image)
         cover_step = step(stego, "Known cover")
         self.assertEqual(cover_step["outcome"], "found")
-        self.assertIn("Ocean", cover_step["detail"])
+        self.assertIn("Beach", cover_step["detail"])
 
     def test_grey_picture_with_colour_noise_is_found(self):
         grey = photo_tile("camera")
@@ -296,7 +296,7 @@ class AttackerToolTests(unittest.TestCase):
         self.assertEqual(sorted(zip(*np.nonzero(red))), [(y, x) for y in (9, 10, 11) for x in (19, 20, 21)])
 
     def test_gallery_change_comes_with_a_map(self):
-        ocean = common.GALLERY / "01-ocean.png"
+        ocean = common.GALLERY / "01-beach.png"
         if not ocean.exists():
             self.skipTest("Member 3's gallery pictures are not in the repository")
         stego = image_stego.embed(ocean.read_bytes(), "map me").image

@@ -31,7 +31,7 @@ import member5  # noqa: E402
 
 
 def gallery_ready() -> bool:
-    return (member5.GALLERY / "01-ocean.png").exists()
+    return (member5.GALLERY / "01-beach.png").exists()
 
 
 class TabTestCase(unittest.TestCase):

@@ -1,239 +1,239 @@
 cover,payload_percent_of_capacity,payload_bytes,method,mse,psnr_db,ssim,changed_values,changed_percent,largest_change,bits_per_change
-gradient,1,39,texture-adaptive matrix embedding (Member 1),0.001343,76.85,0.999996,198,0.1343,1,3.47
+gradient,1,39,texture-adaptive matrix embedding (Member 1),0.001451,76.51,0.999995,214,0.1451,1,3.21
 gradient,1,39,sequential LSB replacement (baseline),0.002387,74.35,0.999989,352,0.2387,1,1.95
-gradient,5,195,texture-adaptive matrix embedding (Member 1),0.003784,72.35,0.999986,558,0.3784,1,3.47
+gradient,5,195,texture-adaptive matrix embedding (Member 1),0.003805,72.33,0.999986,561,0.3805,1,3.45
 gradient,5,195,sequential LSB replacement (baseline),0.006456,70.03,0.999974,952,0.6456,1,2.03
-gradient,10,390,texture-adaptive matrix embedding (Member 1),0.00685,69.77,0.999977,1010,0.685,1,3.46
+gradient,10,390,texture-adaptive matrix embedding (Member 1),0.006863,69.77,0.999975,1012,0.6863,1,3.45
 gradient,10,390,sequential LSB replacement (baseline),0.011909,67.37,0.999949,1756,1.1909,1,1.99
-gradient,25,975,texture-adaptive matrix embedding (Member 1),0.016201,66.04,0.999944,2389,1.6201,1,3.42
+gradient,25,975,texture-adaptive matrix embedding (Member 1),0.016324,66.0,0.999944,2407,1.6324,1,3.4
 gradient,25,975,sequential LSB replacement (baseline),0.027574,63.73,0.999884,4066,2.7574,1,2.01
-gradient,50,1951,texture-adaptive matrix embedding (Member 1),0.031657,63.13,0.99989,4668,3.1657,1,3.42
+gradient,50,1951,texture-adaptive matrix embedding (Member 1),0.03146,63.15,0.999893,4639,3.146,1,3.45
 gradient,50,1951,sequential LSB replacement (baseline),0.054186,60.79,0.99978,7990,5.4186,1,2.0
-gradient,75,2926,texture-adaptive matrix embedding (Member 1),0.047004,61.41,0.999838,6931,4.7004,1,3.43
+gradient,75,2926,texture-adaptive matrix embedding (Member 1),0.046882,61.42,0.999842,6913,4.6882,1,3.44
 gradient,75,2926,sequential LSB replacement (baseline),0.08079,59.06,0.99968,11913,8.079,1,2.0
-gradient,100,3902,texture-adaptive matrix embedding (Member 1),0.062751,60.15,0.999786,9253,6.2751,1,3.41
+gradient,100,3902,texture-adaptive matrix embedding (Member 1),0.062385,60.18,0.99979,9199,6.2385,1,3.43
 gradient,100,3902,sequential LSB replacement (baseline),0.107686,57.81,0.999569,15879,10.7686,1,1.99
-noise,1,39,texture-adaptive matrix embedding (Member 1),0.001343,76.85,1.0,198,0.1343,1,3.47
+noise,1,39,texture-adaptive matrix embedding (Member 1),0.00135,76.83,1.0,199,0.135,1,3.46
 noise,1,39,sequential LSB replacement (baseline),0.002279,74.55,1.0,336,0.2279,1,2.05
-noise,5,195,texture-adaptive matrix embedding (Member 1),0.003798,72.34,1.0,560,0.3798,1,3.46
+noise,5,195,texture-adaptive matrix embedding (Member 1),0.003866,72.26,1.0,570,0.3866,1,3.4
 noise,5,195,sequential LSB replacement (baseline),0.006578,69.95,0.999999,970,0.6578,1,2.0
-noise,10,390,texture-adaptive matrix embedding (Member 1),0.007073,69.63,0.999999,1043,0.7073,1,3.35
+noise,10,390,texture-adaptive matrix embedding (Member 1),0.006944,69.71,0.999999,1024,0.6944,1,3.41
 noise,10,390,sequential LSB replacement (baseline),0.011787,67.42,0.999999,1738,1.1787,1,2.01
-noise,25,975,texture-adaptive matrix embedding (Member 1),0.015991,66.09,0.999999,2358,1.5991,1,3.47
+noise,25,975,texture-adaptive matrix embedding (Member 1),0.016127,66.06,0.999999,2378,1.6127,1,3.44
 noise,25,975,sequential LSB replacement (baseline),0.027615,63.72,0.999997,4072,2.7615,1,2.01
-noise,50,1951,texture-adaptive matrix embedding (Member 1),0.03165,63.13,0.999997,4667,3.165,1,3.42
+noise,50,1951,texture-adaptive matrix embedding (Member 1),0.031514,63.15,0.999997,4647,3.1514,1,3.44
 noise,50,1951,sequential LSB replacement (baseline),0.054281,60.78,0.999995,8004,5.4281,1,2.0
-noise,75,2926,texture-adaptive matrix embedding (Member 1),0.047119,61.4,0.999996,6948,4.7119,1,3.42
+noise,75,2926,texture-adaptive matrix embedding (Member 1),0.047011,61.41,0.999996,6932,4.7011,1,3.43
 noise,75,2926,sequential LSB replacement (baseline),0.080288,59.08,0.999993,11839,8.0288,1,2.01
-noise,100,3902,texture-adaptive matrix embedding (Member 1),0.062547,60.17,0.999995,9223,6.2547,1,3.43
+noise,100,3902,texture-adaptive matrix embedding (Member 1),0.062303,60.19,0.999995,9187,6.2303,1,3.44
 noise,100,3902,sequential LSB replacement (baseline),0.107178,57.83,0.99999,15804,10.7178,1,2.0
-flat,1,39,texture-adaptive matrix embedding (Member 1),0.001092,77.75,0.999991,161,0.1092,1,4.27
+flat,1,39,texture-adaptive matrix embedding (Member 1),0.001126,77.62,0.999991,166,0.1126,1,4.14
 flat,1,39,sequential LSB replacement (baseline),0.002319,74.48,0.999974,342,0.2319,1,2.01
-flat,5,195,texture-adaptive matrix embedding (Member 1),0.00354,72.64,0.999972,522,0.354,1,3.71
+flat,5,195,texture-adaptive matrix embedding (Member 1),0.003574,72.6,0.999973,527,0.3574,1,3.67
 flat,5,195,sequential LSB replacement (baseline),0.006354,70.1,0.999939,937,0.6354,1,2.07
-flat,10,390,texture-adaptive matrix embedding (Member 1),0.006599,69.94,0.99995,973,0.6599,1,3.59
+flat,10,390,texture-adaptive matrix embedding (Member 1),0.006619,69.92,0.999951,976,0.6619,1,3.58
 flat,10,390,sequential LSB replacement (baseline),0.011875,67.38,0.999914,1751,1.1875,1,2.0
-flat,25,975,texture-adaptive matrix embedding (Member 1),0.015822,66.14,0.999888,2333,1.5822,1,3.5
+flat,25,975,texture-adaptive matrix embedding (Member 1),0.015835,66.13,0.99988,2335,1.5835,1,3.5
 flat,25,975,sequential LSB replacement (baseline),0.027656,63.71,0.999856,4078,2.7656,1,2.0
-flat,50,1951,texture-adaptive matrix embedding (Member 1),0.031169,63.19,0.999794,4596,3.1169,1,3.48
+flat,50,1951,texture-adaptive matrix embedding (Member 1),0.031203,63.19,0.999764,4601,3.1203,1,3.47
 flat,50,1951,sequential LSB replacement (baseline),0.05447,60.77,0.999753,8032,5.447,1,1.99
-flat,75,2926,texture-adaptive matrix embedding (Member 1),0.046326,61.47,0.999718,6831,4.6326,1,3.48
+flat,75,2926,texture-adaptive matrix embedding (Member 1),0.04638,61.47,0.999651,6839,4.638,1,3.48
 flat,75,2926,sequential LSB replacement (baseline),0.080119,59.09,0.999674,11814,8.0119,1,2.01
-flat,100,3902,texture-adaptive matrix embedding (Member 1),0.062134,60.2,0.999647,9162,6.2134,1,3.45
+flat,100,3902,texture-adaptive matrix embedding (Member 1),0.062113,60.2,0.99953,9159,6.2113,1,3.45
 flat,100,3902,sequential LSB replacement (baseline),0.106391,57.86,0.999576,15688,10.6391,1,2.01
-checkerboard,1,39,texture-adaptive matrix embedding (Member 1),0.001126,77.62,0.99999,166,0.1126,1,4.14
-checkerboard,1,39,sequential LSB replacement (baseline),0.002387,74.35,0.99996,352,0.2387,1,1.95
-checkerboard,5,195,texture-adaptive matrix embedding (Member 1),0.003682,72.47,0.999968,543,0.3682,1,3.57
-checkerboard,5,195,sequential LSB replacement (baseline),0.006721,69.86,0.999844,991,0.6721,1,1.95
-checkerboard,10,390,texture-adaptive matrix embedding (Member 1),0.006571,69.95,0.999944,969,0.6571,1,3.61
-checkerboard,10,390,sequential LSB replacement (baseline),0.011698,67.45,0.999634,1725,1.1698,1,2.03
-checkerboard,25,975,texture-adaptive matrix embedding (Member 1),0.015991,66.09,0.999844,2358,1.5991,1,3.47
-checkerboard,25,975,sequential LSB replacement (baseline),0.027981,63.66,0.998975,4126,2.7981,1,1.98
-checkerboard,50,1951,texture-adaptive matrix embedding (Member 1),0.031182,63.19,0.999629,4598,3.1182,1,3.48
-checkerboard,50,1951,sequential LSB replacement (baseline),0.054857,60.74,0.997824,8089,5.4857,1,1.98
-checkerboard,75,2926,texture-adaptive matrix embedding (Member 1),0.046556,61.45,0.999368,6865,4.6556,1,3.46
-checkerboard,75,2926,sequential LSB replacement (baseline),0.080716,59.06,0.996749,11902,8.0716,1,2.0
-checkerboard,100,3902,texture-adaptive matrix embedding (Member 1),0.06174,60.23,0.999044,9104,6.174,1,3.47
-checkerboard,100,3902,sequential LSB replacement (baseline),0.106981,57.84,0.995769,15775,10.6981,1,2.0
-ocean,1,554,texture-adaptive matrix embedding (Member 1),0.000671,79.86,0.999998,1391,0.0671,1,3.46
-ocean,1,554,sequential LSB replacement (baseline),0.001166,77.47,0.999996,2417,0.1166,1,1.99
-ocean,5,2774,texture-adaptive matrix embedding (Member 1),0.003159,73.14,0.99999,6550,0.3159,1,3.45
-ocean,5,2774,sequential LSB replacement (baseline),0.005461,70.76,0.999982,11324,0.5461,1,1.99
-ocean,10,5549,texture-adaptive matrix embedding (Member 1),0.006288,70.15,0.99998,13039,0.6288,1,3.43
-ocean,10,5549,sequential LSB replacement (baseline),0.010818,67.79,0.999963,22432,1.0818,1,2.0
-ocean,25,13873,texture-adaptive matrix embedding (Member 1),0.015633,66.19,0.999951,32417,1.5633,1,3.44
-ocean,25,13873,sequential LSB replacement (baseline),0.026819,63.85,0.99991,55612,2.6819,1,2.0
-ocean,50,27747,texture-adaptive matrix embedding (Member 1),0.031284,63.18,0.999903,64871,3.1284,1,3.43
-ocean,50,27747,sequential LSB replacement (baseline),0.053587,60.84,0.999822,111117,5.3587,1,2.0
-ocean,75,41621,texture-adaptive matrix embedding (Member 1),0.046881,61.42,0.999853,97212,4.6881,1,3.43
-ocean,75,41621,sequential LSB replacement (baseline),0.080005,59.1,0.999736,165898,8.0005,1,2.01
-ocean,100,55495,texture-adaptive matrix embedding (Member 1),0.062432,60.18,0.999806,129459,6.2432,1,3.43
-ocean,100,55495,sequential LSB replacement (baseline),0.107117,57.83,0.99965,222117,10.7117,1,2.0
-sunset,1,554,texture-adaptive matrix embedding (Member 1),0.000684,79.78,0.999998,1418,0.0684,1,3.39
-sunset,1,554,sequential LSB replacement (baseline),0.001161,77.48,0.999996,2407,0.1161,1,2.0
-sunset,5,2774,texture-adaptive matrix embedding (Member 1),0.003198,73.08,0.99999,6632,0.3198,1,3.4
-sunset,5,2774,sequential LSB replacement (baseline),0.005448,70.77,0.999982,11296,0.5448,1,2.0
-sunset,10,5549,texture-adaptive matrix embedding (Member 1),0.006318,70.13,0.999981,13100,0.6318,1,3.42
-sunset,10,5549,sequential LSB replacement (baseline),0.010697,67.84,0.999964,22181,1.0697,1,2.02
-sunset,25,13873,texture-adaptive matrix embedding (Member 1),0.015641,66.19,0.999953,32433,1.5641,1,3.43
-sunset,25,13873,sequential LSB replacement (baseline),0.026826,63.85,0.999909,55627,2.6826,1,2.0
-sunset,50,27747,texture-adaptive matrix embedding (Member 1),0.031237,63.18,0.999905,64774,3.1237,1,3.43
-sunset,50,27747,sequential LSB replacement (baseline),0.05368,60.83,0.99982,111310,5.368,1,2.0
-sunset,75,41621,texture-adaptive matrix embedding (Member 1),0.046874,61.42,0.999858,97197,4.6874,1,3.43
-sunset,75,41621,sequential LSB replacement (baseline),0.08033,59.08,0.999735,166572,8.033,1,2.0
-sunset,100,55495,texture-adaptive matrix embedding (Member 1),0.062605,60.16,0.999811,129817,6.2605,1,3.42
-sunset,100,55495,sequential LSB replacement (baseline),0.106994,57.84,0.99965,221863,10.6994,1,2.0
-forest,1,554,texture-adaptive matrix embedding (Member 1),0.00068,79.81,0.999998,1410,0.068,1,3.41
-forest,1,554,sequential LSB replacement (baseline),0.001162,77.48,0.999996,2409,0.1162,1,2.0
-forest,5,2774,texture-adaptive matrix embedding (Member 1),0.003179,73.11,0.99999,6591,0.3179,1,3.42
-forest,5,2774,sequential LSB replacement (baseline),0.005422,70.79,0.999981,11244,0.5422,1,2.01
-forest,10,5549,texture-adaptive matrix embedding (Member 1),0.006294,70.14,0.999981,13052,0.6294,1,3.43
-forest,10,5549,sequential LSB replacement (baseline),0.010753,67.82,0.999963,22297,1.0753,1,2.01
-forest,25,13873,texture-adaptive matrix embedding (Member 1),0.015596,66.2,0.999952,32339,1.5596,1,3.44
-forest,25,13873,sequential LSB replacement (baseline),0.026817,63.85,0.99991,55608,2.6817,1,2.0
-forest,50,27747,texture-adaptive matrix embedding (Member 1),0.031288,63.18,0.999904,64878,3.1288,1,3.43
-forest,50,27747,sequential LSB replacement (baseline),0.053471,60.85,0.999819,110878,5.3471,1,2.01
-forest,75,41621,texture-adaptive matrix embedding (Member 1),0.046835,61.43,0.999856,97118,4.6835,1,3.43
-forest,75,41621,sequential LSB replacement (baseline),0.080386,59.08,0.99973,166689,8.0386,1,2.0
-forest,100,55495,texture-adaptive matrix embedding (Member 1),0.062512,60.17,0.999809,129624,6.2512,1,3.43
-forest,100,55495,sequential LSB replacement (baseline),0.107,57.84,0.999641,221876,10.7,1,2.0
-lavender,1,554,texture-adaptive matrix embedding (Member 1),0.000678,79.82,0.999998,1406,0.0678,1,3.42
-lavender,1,554,sequential LSB replacement (baseline),0.001168,77.46,0.999996,2422,0.1168,1,1.99
-lavender,5,2774,texture-adaptive matrix embedding (Member 1),0.003179,73.11,0.999991,6591,0.3179,1,3.42
-lavender,5,2774,sequential LSB replacement (baseline),0.005417,70.79,0.999982,11233,0.5417,1,2.01
-lavender,10,5549,texture-adaptive matrix embedding (Member 1),0.006296,70.14,0.999982,13055,0.6296,1,3.43
-lavender,10,5549,sequential LSB replacement (baseline),0.010754,67.82,0.999964,22300,1.0754,1,2.01
-lavender,25,13873,texture-adaptive matrix embedding (Member 1),0.015671,66.18,0.999954,32495,1.5671,1,3.43
-lavender,25,13873,sequential LSB replacement (baseline),0.026876,63.84,0.999911,55730,2.6876,1,2.0
-lavender,50,27747,texture-adaptive matrix embedding (Member 1),0.03131,63.17,0.999908,64924,3.131,1,3.42
-lavender,50,27747,sequential LSB replacement (baseline),0.053582,60.84,0.999827,111107,5.3582,1,2.0
-lavender,75,41621,texture-adaptive matrix embedding (Member 1),0.046845,61.42,0.999864,97138,4.6845,1,3.43
-lavender,75,41621,sequential LSB replacement (baseline),0.080382,59.08,0.999739,166680,8.0382,1,2.0
-lavender,100,55495,texture-adaptive matrix embedding (Member 1),0.062529,60.17,0.999818,129660,6.2529,1,3.43
-lavender,100,55495,sequential LSB replacement (baseline),0.106992,57.84,0.99966,221859,10.6992,1,2.0
-ember,1,554,texture-adaptive matrix embedding (Member 1),0.000685,79.78,0.999998,1420,0.0685,1,3.39
-ember,1,554,sequential LSB replacement (baseline),0.001172,77.44,0.999996,2431,0.1172,1,1.98
-ember,5,2774,texture-adaptive matrix embedding (Member 1),0.003181,73.11,0.99999,6596,0.3181,1,3.42
-ember,5,2774,sequential LSB replacement (baseline),0.005443,70.77,0.999982,11286,0.5443,1,2.0
-ember,10,5549,texture-adaptive matrix embedding (Member 1),0.006265,70.16,0.999981,12991,0.6265,1,3.45
-ember,10,5549,sequential LSB replacement (baseline),0.010758,67.81,0.999964,22307,1.0758,1,2.01
-ember,25,13873,texture-adaptive matrix embedding (Member 1),0.015637,66.19,0.999952,32424,1.5637,1,3.43
-ember,25,13873,sequential LSB replacement (baseline),0.026872,63.84,0.999911,55722,2.6872,1,2.0
-ember,50,27747,texture-adaptive matrix embedding (Member 1),0.031266,63.18,0.999905,64834,3.1266,1,3.43
-ember,50,27747,sequential LSB replacement (baseline),0.053455,60.85,0.999823,110845,5.3455,1,2.01
-ember,75,41621,texture-adaptive matrix embedding (Member 1),0.0469,61.42,0.999856,97252,4.69,1,3.43
-ember,75,41621,sequential LSB replacement (baseline),0.080441,59.08,0.999735,166803,8.0441,1,2.0
-ember,100,55495,texture-adaptive matrix embedding (Member 1),0.06248,60.17,0.99981,129559,6.248,1,3.43
-ember,100,55495,sequential LSB replacement (baseline),0.107437,57.82,0.999646,222782,10.7437,1,1.99
-glacier,1,554,texture-adaptive matrix embedding (Member 1),0.000684,79.78,0.999998,1418,0.0684,1,3.39
-glacier,1,554,sequential LSB replacement (baseline),0.001185,77.39,0.999996,2457,0.1185,1,1.96
-glacier,5,2774,texture-adaptive matrix embedding (Member 1),0.003177,73.11,0.99999,6588,0.3177,1,3.43
-glacier,5,2774,sequential LSB replacement (baseline),0.005459,70.76,0.999981,11319,0.5459,1,1.99
-glacier,10,5549,texture-adaptive matrix embedding (Member 1),0.006273,70.16,0.999981,13008,0.6273,1,3.44
-glacier,10,5549,sequential LSB replacement (baseline),0.010812,67.79,0.999963,22419,1.0812,1,2.0
-glacier,25,13873,texture-adaptive matrix embedding (Member 1),0.015687,66.18,0.999953,32529,1.5687,1,3.42
-glacier,25,13873,sequential LSB replacement (baseline),0.026884,63.84,0.999908,55746,2.6884,1,2.0
-glacier,50,27747,texture-adaptive matrix embedding (Member 1),0.031293,63.18,0.999906,64889,3.1293,1,3.43
-glacier,50,27747,sequential LSB replacement (baseline),0.053608,60.84,0.999819,111161,5.3608,1,2.0
-glacier,75,41621,texture-adaptive matrix embedding (Member 1),0.046823,61.43,0.999859,97092,4.6823,1,3.43
-glacier,75,41621,sequential LSB replacement (baseline),0.080156,59.09,0.999729,166212,8.0156,1,2.01
-glacier,100,55495,texture-adaptive matrix embedding (Member 1),0.062462,60.17,0.999811,129521,6.2462,1,3.43
-glacier,100,55495,sequential LSB replacement (baseline),0.107166,57.83,0.999637,222220,10.7166,1,2.0
-dune,1,554,texture-adaptive matrix embedding (Member 1),0.000684,79.78,0.999998,1419,0.0684,1,3.39
-dune,1,554,sequential LSB replacement (baseline),0.001157,77.5,0.999996,2400,0.1157,1,2.0
-dune,5,2774,texture-adaptive matrix embedding (Member 1),0.003182,73.1,0.999991,6598,0.3182,1,3.42
-dune,5,2774,sequential LSB replacement (baseline),0.0055,70.73,0.999981,11405,0.55,1,1.98
-dune,10,5549,texture-adaptive matrix embedding (Member 1),0.006296,70.14,0.999982,13055,0.6296,1,3.43
-dune,10,5549,sequential LSB replacement (baseline),0.01082,67.79,0.999964,22436,1.082,1,2.0
-dune,25,13873,texture-adaptive matrix embedding (Member 1),0.015694,66.17,0.999954,32544,1.5694,1,3.42
-dune,25,13873,sequential LSB replacement (baseline),0.026827,63.85,0.999913,55628,2.6827,1,2.0
-dune,50,27747,texture-adaptive matrix embedding (Member 1),0.031233,63.18,0.999909,64764,3.1233,1,3.43
-dune,50,27747,sequential LSB replacement (baseline),0.053546,60.84,0.999828,111034,5.3546,1,2.0
-dune,75,41621,texture-adaptive matrix embedding (Member 1),0.046931,61.42,0.999864,97316,4.6931,1,3.43
-dune,75,41621,sequential LSB replacement (baseline),0.080589,59.07,0.999745,167110,8.0589,1,1.99
-dune,100,55495,texture-adaptive matrix embedding (Member 1),0.0625,60.17,0.999818,129599,6.25,1,3.43
-dune,100,55495,sequential LSB replacement (baseline),0.106791,57.85,0.999657,221441,10.6791,1,2.01
-rose,1,554,texture-adaptive matrix embedding (Member 1),0.000665,79.91,0.999998,1378,0.0665,1,3.49
-rose,1,554,sequential LSB replacement (baseline),0.001196,77.35,0.999996,2481,0.1196,1,1.94
-rose,5,2774,texture-adaptive matrix embedding (Member 1),0.003173,73.12,0.999991,6579,0.3173,1,3.43
-rose,5,2774,sequential LSB replacement (baseline),0.005425,70.79,0.999981,11249,0.5425,1,2.01
-rose,10,5549,texture-adaptive matrix embedding (Member 1),0.006317,70.13,0.999981,13098,0.6317,1,3.42
-rose,10,5549,sequential LSB replacement (baseline),0.010723,67.83,0.999962,22235,1.0723,1,2.01
-rose,25,13873,texture-adaptive matrix embedding (Member 1),0.015649,66.19,0.999954,32450,1.5649,1,3.43
-rose,25,13873,sequential LSB replacement (baseline),0.026796,63.85,0.999911,55564,2.6796,1,2.0
-rose,50,27747,texture-adaptive matrix embedding (Member 1),0.031223,63.19,0.999908,64745,3.1223,1,3.43
-rose,50,27747,sequential LSB replacement (baseline),0.053684,60.83,0.999826,111320,5.3684,1,2.0
-rose,75,41621,texture-adaptive matrix embedding (Member 1),0.046733,61.43,0.999863,96906,4.6733,1,3.44
-rose,75,41621,sequential LSB replacement (baseline),0.080462,59.07,0.999737,166846,8.0462,1,2.0
-rose,100,55495,texture-adaptive matrix embedding (Member 1),0.062534,60.17,0.999815,129671,6.2534,1,3.43
-rose,100,55495,sequential LSB replacement (baseline),0.107122,57.83,0.999652,222128,10.7122,1,2.0
-slate,1,554,texture-adaptive matrix embedding (Member 1),0.000677,79.83,0.999998,1403,0.0677,1,3.43
-slate,1,554,sequential LSB replacement (baseline),0.001173,77.44,0.999996,2433,0.1173,1,1.98
-slate,5,2774,texture-adaptive matrix embedding (Member 1),0.003189,73.09,0.999991,6613,0.3189,1,3.41
-slate,5,2774,sequential LSB replacement (baseline),0.005469,70.75,0.999982,11341,0.5469,1,1.99
-slate,10,5549,texture-adaptive matrix embedding (Member 1),0.006314,70.13,0.999982,13092,0.6314,1,3.42
-slate,10,5549,sequential LSB replacement (baseline),0.010792,67.8,0.999964,22378,1.0792,1,2.0
-slate,25,13873,texture-adaptive matrix embedding (Member 1),0.015652,66.18,0.999955,32457,1.5652,1,3.43
-slate,25,13873,sequential LSB replacement (baseline),0.026759,63.86,0.999911,55488,2.6759,1,2.01
-slate,50,27747,texture-adaptive matrix embedding (Member 1),0.031293,63.18,0.999911,64890,3.1293,1,3.43
-slate,50,27747,sequential LSB replacement (baseline),0.053573,60.84,0.999825,111088,5.3573,1,2.0
-slate,75,41621,texture-adaptive matrix embedding (Member 1),0.046931,61.42,0.999865,97317,4.6931,1,3.43
-slate,75,41621,sequential LSB replacement (baseline),0.080517,59.07,0.999736,166960,8.0517,1,2.0
-slate,100,55495,texture-adaptive matrix embedding (Member 1),0.062533,60.17,0.99982,129668,6.2533,1,3.43
-slate,100,55495,sequential LSB replacement (baseline),0.107049,57.83,0.999656,221976,10.7049,1,2.0
-mint,1,554,texture-adaptive matrix embedding (Member 1),0.00068,79.81,0.999998,1410,0.068,1,3.41
-mint,1,554,sequential LSB replacement (baseline),0.001161,77.48,0.999996,2408,0.1161,1,2.0
-mint,5,2774,texture-adaptive matrix embedding (Member 1),0.003158,73.14,0.999991,6548,0.3158,1,3.45
-mint,5,2774,sequential LSB replacement (baseline),0.005456,70.76,0.999981,11313,0.5456,1,1.99
-mint,10,5549,texture-adaptive matrix embedding (Member 1),0.006304,70.13,0.999982,13072,0.6304,1,3.42
-mint,10,5549,sequential LSB replacement (baseline),0.010734,67.82,0.999964,22258,1.0734,1,2.01
-mint,25,13873,texture-adaptive matrix embedding (Member 1),0.015697,66.17,0.999954,32549,1.5697,1,3.42
-mint,25,13873,sequential LSB replacement (baseline),0.02691,63.83,0.99991,55800,2.691,1,2.0
-mint,50,27747,texture-adaptive matrix embedding (Member 1),0.031248,63.18,0.999909,64796,3.1248,1,3.43
-mint,50,27747,sequential LSB replacement (baseline),0.053571,60.84,0.999822,111085,5.3571,1,2.0
-mint,75,41621,texture-adaptive matrix embedding (Member 1),0.046823,61.43,0.999865,97093,4.6823,1,3.43
-mint,75,41621,sequential LSB replacement (baseline),0.080546,59.07,0.999734,167021,8.0546,1,2.0
-mint,100,55495,texture-adaptive matrix embedding (Member 1),0.062434,60.18,0.999819,129463,6.2434,1,3.43
-mint,100,55495,sequential LSB replacement (baseline),0.106809,57.84,0.999645,221480,10.6809,1,2.01
-gradient,10,2,JPEG DCT coefficients (Member 1),36.601983,32.5,0.782941,135065,91.5968,31,
-gradient,50,13,JPEG DCT coefficients (Member 1),41.037977,32.0,0.762737,136275,92.4174,35,
-gradient,100,27,JPEG DCT coefficients (Member 1),47.917223,31.33,0.730776,137671,93.3641,34,
-noise,10,2,JPEG DCT coefficients (Member 1),38.223497,32.31,0.992896,135484,91.881,39,
-noise,50,13,JPEG DCT coefficients (Member 1),44.004435,31.7,0.991712,136585,92.6276,36,
-noise,100,27,JPEG DCT coefficients (Member 1),49.450758,31.19,0.990574,137487,93.2393,39,
-flat,10,2,JPEG DCT coefficients (Member 1),35.11771,32.68,0.660817,134309,91.0841,35,
-flat,50,13,JPEG DCT coefficients (Member 1),41.688137,31.93,0.614807,136983,92.8975,35,
-flat,100,27,JPEG DCT coefficients (Member 1),48.789388,31.25,0.570502,138063,93.63,37,
-checkerboard,10,2,JPEG DCT coefficients (Member 1),68.142802,29.8,0.40297,81951,55.5766,55,
-checkerboard,50,13,JPEG DCT coefficients (Member 1),78.480794,29.18,0.360066,84576,57.3568,55,
-checkerboard,100,27,JPEG DCT coefficients (Member 1),90.000407,28.59,0.326248,87120,59.082,57,
-ocean,10,128,JPEG DCT coefficients (Member 1),10.441172,37.94,0.954445,1679236,80.9817,28,
-ocean,50,640,JPEG DCT coefficients (Member 1),27.944973,33.67,0.857597,1845866,89.0175,37,
-ocean,100,1281,JPEG DCT coefficients (Member 1),49.628649,31.17,0.755912,1915637,92.3822,41,
-sunset,10,128,JPEG DCT coefficients (Member 1),10.183266,38.05,0.955609,1666176,80.3519,31,
-sunset,50,640,JPEG DCT coefficients (Member 1),27.322718,33.77,0.861559,1834199,88.4548,39,
-sunset,100,1281,JPEG DCT coefficients (Member 1),48.255263,31.3,0.764158,1904114,91.8265,40,
-forest,10,128,JPEG DCT coefficients (Member 1),10.596712,37.88,0.954799,1692102,81.6021,30,
-forest,50,640,JPEG DCT coefficients (Member 1),28.693978,33.55,0.857402,1864906,89.9357,38,
-forest,100,1281,JPEG DCT coefficients (Member 1),50.583144,31.09,0.758814,1936476,93.3872,43,
-lavender,10,128,JPEG DCT coefficients (Member 1),10.586381,37.88,0.955879,1692915,81.6413,30,
-lavender,50,640,JPEG DCT coefficients (Member 1),28.44665,33.59,0.861786,1855480,89.4811,39,
-lavender,100,1281,JPEG DCT coefficients (Member 1),50.274034,31.12,0.763938,1925557,92.8606,42,
-ember,10,128,JPEG DCT coefficients (Member 1),10.526326,37.91,0.954509,1686448,81.3295,30,
-ember,50,640,JPEG DCT coefficients (Member 1),28.228101,33.62,0.859221,1855201,89.4676,39,
-ember,100,1281,JPEG DCT coefficients (Member 1),50.226189,31.12,0.759017,1927034,92.9318,39,
-glacier,10,128,JPEG DCT coefficients (Member 1),10.405406,37.96,0.955503,1680845,81.0593,32,
-glacier,50,640,JPEG DCT coefficients (Member 1),27.799741,33.69,0.860652,1844467,88.95,38,
-glacier,100,1281,JPEG DCT coefficients (Member 1),49.540811,31.18,0.761069,1915655,92.3831,41,
-dune,10,128,JPEG DCT coefficients (Member 1),10.10804,38.08,0.956183,1643974,79.2812,31,
-dune,50,640,JPEG DCT coefficients (Member 1),27.073515,33.81,0.863968,1813300,87.447,39,
-dune,100,1281,JPEG DCT coefficients (Member 1),47.68285,31.35,0.767612,1883108,90.8135,42,
-rose,10,128,JPEG DCT coefficients (Member 1),10.657283,37.85,0.955426,1695239,81.7534,31,
-rose,50,640,JPEG DCT coefficients (Member 1),28.47642,33.59,0.862334,1864933,89.937,40,
-rose,100,1281,JPEG DCT coefficients (Member 1),50.937506,31.06,0.762781,1937485,93.4358,43,
-slate,10,128,JPEG DCT coefficients (Member 1),10.786973,37.8,0.955106,1703925,82.1723,29,
-slate,50,640,JPEG DCT coefficients (Member 1),28.914399,33.52,0.861561,1874353,90.3913,40,
-slate,100,1281,JPEG DCT coefficients (Member 1),51.624935,31.0,0.761841,1947413,93.9146,44,
-mint,10,128,JPEG DCT coefficients (Member 1),10.566842,37.89,0.955944,1689238,81.464,32,
-mint,50,640,JPEG DCT coefficients (Member 1),28.33105,33.61,0.862587,1859644,89.6819,35,
-mint,100,1281,JPEG DCT coefficients (Member 1),50.181509,31.13,0.764585,1932038,93.1731,41,
+checkerboard,1,12,texture-adaptive matrix embedding (Member 1),0.002299,74.52,0.999959,339,0.2299,1,1.39
+checkerboard,1,12,sequential LSB replacement (baseline),0.001539,76.26,0.999977,227,0.1539,1,2.08
+checkerboard,5,63,texture-adaptive matrix embedding (Member 1),0.00474,71.37,0.999912,699,0.474,1,1.26
+checkerboard,5,63,sequential LSB replacement (baseline),0.002808,73.65,0.999949,414,0.2808,1,2.13
+checkerboard,10,126,texture-adaptive matrix embedding (Member 1),0.007772,69.23,0.999852,1146,0.7772,1,1.21
+checkerboard,10,126,sequential LSB replacement (baseline),0.004639,71.47,0.999907,684,0.4639,1,2.02
+checkerboard,25,317,texture-adaptive matrix embedding (Member 1),0.017049,65.81,0.999662,2514,1.7049,1,1.16
+checkerboard,25,317,sequential LSB replacement (baseline),0.009813,68.21,0.999719,1447,0.9813,1,2.01
+checkerboard,50,634,texture-adaptive matrix embedding (Member 1),0.03186,63.1,0.999307,4698,3.186,1,1.16
+checkerboard,50,634,sequential LSB replacement (baseline),0.018107,65.55,0.999285,2670,1.8107,1,2.04
+checkerboard,75,951,texture-adaptive matrix embedding (Member 1),0.046712,61.44,0.998912,6888,4.6712,1,1.16
+checkerboard,75,951,sequential LSB replacement (baseline),0.027323,63.77,0.998987,4029,2.7323,1,1.98
+checkerboard,100,1269,texture-adaptive matrix embedding (Member 1),0.061381,60.25,0.99849,9051,6.1381,1,1.16
+checkerboard,100,1269,sequential LSB replacement (baseline),0.035556,62.62,0.998661,5243,3.5556,1,2.01
+beach,1,554,texture-adaptive matrix embedding (Member 1),0.00068,79.81,0.999998,1410,0.068,1,3.41
+beach,1,554,sequential LSB replacement (baseline),0.001153,77.51,0.999995,2390,0.1153,1,2.01
+beach,5,2774,texture-adaptive matrix embedding (Member 1),0.003167,73.12,0.99999,6567,0.3167,1,3.44
+beach,5,2774,sequential LSB replacement (baseline),0.005475,70.75,0.999979,11352,0.5475,1,1.99
+beach,10,5549,texture-adaptive matrix embedding (Member 1),0.006279,70.15,0.99998,13020,0.6279,1,3.44
+beach,10,5549,sequential LSB replacement (baseline),0.010815,67.79,0.999958,22427,1.0815,1,2.0
+beach,25,13873,texture-adaptive matrix embedding (Member 1),0.015679,66.18,0.999949,32511,1.5679,1,3.43
+beach,25,13873,sequential LSB replacement (baseline),0.026857,63.84,0.999852,55691,2.6857,1,2.0
+beach,50,27747,texture-adaptive matrix embedding (Member 1),0.031301,63.18,0.9999,64905,3.1301,1,3.43
+beach,50,27747,sequential LSB replacement (baseline),0.053638,60.84,0.999682,111223,5.3638,1,2.0
+beach,75,41621,texture-adaptive matrix embedding (Member 1),0.046914,61.42,0.99985,97280,4.6914,1,3.43
+beach,75,41621,sequential LSB replacement (baseline),0.080245,59.09,0.999522,166397,8.0245,1,2.0
+beach,100,55495,texture-adaptive matrix embedding (Member 1),0.062446,60.18,0.999799,129488,6.2446,1,3.43
+beach,100,55495,sequential LSB replacement (baseline),0.106998,57.84,0.999361,221872,10.6998,1,2.0
+family,1,554,texture-adaptive matrix embedding (Member 1),0.000678,79.82,0.999999,1405,0.0678,1,3.42
+family,1,554,sequential LSB replacement (baseline),0.001155,77.5,0.999995,2396,0.1155,1,2.01
+family,5,2774,texture-adaptive matrix embedding (Member 1),0.003172,73.12,0.999997,6578,0.3172,1,3.43
+family,5,2774,sequential LSB replacement (baseline),0.0055,70.73,0.999981,11404,0.55,1,1.98
+family,10,5549,texture-adaptive matrix embedding (Member 1),0.006274,70.16,0.999995,13009,0.6274,1,3.44
+family,10,5549,sequential LSB replacement (baseline),0.010851,67.78,0.999964,22500,1.0851,1,1.99
+family,25,13873,texture-adaptive matrix embedding (Member 1),0.015678,66.18,0.999988,32509,1.5678,1,3.43
+family,25,13873,sequential LSB replacement (baseline),0.026926,63.83,0.999918,55834,2.6926,1,1.99
+family,50,27747,texture-adaptive matrix embedding (Member 1),0.031339,63.17,0.999975,64984,3.1339,1,3.42
+family,50,27747,sequential LSB replacement (baseline),0.053605,60.84,0.99982,111155,5.3605,1,2.0
+family,75,41621,texture-adaptive matrix embedding (Member 1),0.046897,61.42,0.999963,97245,4.6897,1,3.43
+family,75,41621,sequential LSB replacement (baseline),0.080234,59.09,0.999719,166374,8.0234,1,2.0
+family,100,55495,texture-adaptive matrix embedding (Member 1),0.062483,60.17,0.999951,129565,6.2483,1,3.43
+family,100,55495,sequential LSB replacement (baseline),0.107207,57.83,0.999627,222304,10.7207,1,2.0
+puppy,1,554,texture-adaptive matrix embedding (Member 1),0.000664,79.91,0.999999,1377,0.0664,1,3.49
+puppy,1,554,sequential LSB replacement (baseline),0.001179,77.42,0.999997,2444,0.1179,1,1.97
+puppy,5,2774,texture-adaptive matrix embedding (Member 1),0.00318,73.11,0.999997,6594,0.318,1,3.42
+puppy,5,2774,sequential LSB replacement (baseline),0.005494,70.73,0.999987,11392,0.5494,1,1.98
+puppy,10,5549,texture-adaptive matrix embedding (Member 1),0.006331,70.12,0.999995,13127,0.6331,1,3.41
+puppy,10,5549,sequential LSB replacement (baseline),0.010788,67.8,0.999974,22369,1.0788,1,2.0
+puppy,25,13873,texture-adaptive matrix embedding (Member 1),0.015672,66.18,0.999987,32497,1.5672,1,3.43
+puppy,25,13873,sequential LSB replacement (baseline),0.0268,63.85,0.99994,55572,2.68,1,2.0
+puppy,50,27747,texture-adaptive matrix embedding (Member 1),0.031325,63.17,0.999974,64955,3.1325,1,3.42
+puppy,50,27747,sequential LSB replacement (baseline),0.05372,60.83,0.99985,111394,5.372,1,2.0
+puppy,75,41621,texture-adaptive matrix embedding (Member 1),0.046923,61.42,0.999962,97300,4.6923,1,3.43
+puppy,75,41621,sequential LSB replacement (baseline),0.080261,59.09,0.999606,166430,8.0261,1,2.0
+puppy,100,55495,texture-adaptive matrix embedding (Member 1),0.062522,60.17,0.999949,129646,6.2522,1,3.43
+puppy,100,55495,sequential LSB replacement (baseline),0.107079,57.83,0.999459,222040,10.7079,1,2.0
+fjord,1,554,texture-adaptive matrix embedding (Member 1),0.000695,79.71,1.0,1441,0.0695,1,3.34
+fjord,1,554,sequential LSB replacement (baseline),0.001139,77.57,0.999993,2361,0.1139,1,2.04
+fjord,5,2774,texture-adaptive matrix embedding (Member 1),0.003208,73.07,0.999998,6653,0.3208,1,3.39
+fjord,5,2774,sequential LSB replacement (baseline),0.005426,70.79,0.999968,11251,0.5426,1,2.01
+fjord,10,5549,texture-adaptive matrix embedding (Member 1),0.006305,70.13,0.999996,13074,0.6305,1,3.42
+fjord,10,5549,sequential LSB replacement (baseline),0.010795,67.8,0.999934,22385,1.0795,1,2.0
+fjord,25,13873,texture-adaptive matrix embedding (Member 1),0.015689,66.17,0.999989,32533,1.5689,1,3.42
+fjord,25,13873,sequential LSB replacement (baseline),0.026763,63.86,0.999832,55495,2.6763,1,2.01
+fjord,50,27747,texture-adaptive matrix embedding (Member 1),0.03129,63.18,0.999978,64882,3.129,1,3.43
+fjord,50,27747,sequential LSB replacement (baseline),0.053676,60.83,0.999653,111303,5.3676,1,2.0
+fjord,75,41621,texture-adaptive matrix embedding (Member 1),0.046833,61.43,0.999968,97113,4.6833,1,3.43
+fjord,75,41621,sequential LSB replacement (baseline),0.080368,59.08,0.999502,166651,8.0368,1,2.0
+fjord,100,55495,texture-adaptive matrix embedding (Member 1),0.062512,60.17,0.999957,129624,6.2512,1,3.43
+fjord,100,55495,sequential LSB replacement (baseline),0.107353,57.82,0.999356,222607,10.7353,1,2.0
+tulips,1,554,texture-adaptive matrix embedding (Member 1),0.000681,79.8,0.999998,1413,0.0681,1,3.4
+tulips,1,554,sequential LSB replacement (baseline),0.001169,77.45,0.999995,2424,0.1169,1,1.98
+tulips,5,2774,texture-adaptive matrix embedding (Member 1),0.003193,73.09,0.99999,6622,0.3193,1,3.41
+tulips,5,2774,sequential LSB replacement (baseline),0.005436,70.78,0.999975,11272,0.5436,1,2.0
+tulips,10,5549,texture-adaptive matrix embedding (Member 1),0.006291,70.14,0.999979,13045,0.6291,1,3.43
+tulips,10,5549,sequential LSB replacement (baseline),0.010851,67.78,0.999948,22500,1.0851,1,1.99
+tulips,25,13873,texture-adaptive matrix embedding (Member 1),0.01565,66.19,0.999948,32452,1.565,1,3.43
+tulips,25,13873,sequential LSB replacement (baseline),0.026812,63.85,0.999866,55597,2.6812,1,2.0
+tulips,50,27747,texture-adaptive matrix embedding (Member 1),0.031344,63.17,0.999895,64995,3.1344,1,3.42
+tulips,50,27747,sequential LSB replacement (baseline),0.053663,60.83,0.999726,111275,5.3663,1,2.0
+tulips,75,41621,texture-adaptive matrix embedding (Member 1),0.046866,61.42,0.999843,97181,4.6866,1,3.43
+tulips,75,41621,sequential LSB replacement (baseline),0.08024,59.09,0.999605,166386,8.024,1,2.0
+tulips,100,55495,texture-adaptive matrix embedding (Member 1),0.062633,60.16,0.999791,129875,6.2633,1,3.42
+tulips,100,55495,sequential LSB replacement (baseline),0.107366,57.82,0.99948,222634,10.7366,1,2.0
+fawn,1,554,texture-adaptive matrix embedding (Member 1),0.000685,79.78,0.999997,1420,0.0685,1,3.39
+fawn,1,554,sequential LSB replacement (baseline),0.001153,77.51,0.999993,2391,0.1153,1,2.01
+fawn,5,2774,texture-adaptive matrix embedding (Member 1),0.003196,73.08,0.999985,6628,0.3196,1,3.4
+fawn,5,2774,sequential LSB replacement (baseline),0.005443,70.77,0.999971,11286,0.5443,1,2.0
+fawn,10,5549,texture-adaptive matrix embedding (Member 1),0.006291,70.14,0.99997,13044,0.6291,1,3.43
+fawn,10,5549,sequential LSB replacement (baseline),0.01082,67.79,0.999943,22436,1.082,1,2.0
+fawn,25,13873,texture-adaptive matrix embedding (Member 1),0.015644,66.19,0.999927,32440,1.5644,1,3.43
+fawn,25,13873,sequential LSB replacement (baseline),0.026769,63.85,0.999856,55508,2.6769,1,2.01
+fawn,50,27747,texture-adaptive matrix embedding (Member 1),0.031283,63.18,0.999853,64868,3.1283,1,3.43
+fawn,50,27747,sequential LSB replacement (baseline),0.053493,60.85,0.999698,110923,5.3493,1,2.0
+fawn,75,41621,texture-adaptive matrix embedding (Member 1),0.046911,61.42,0.999782,97274,4.6911,1,3.43
+fawn,75,41621,sequential LSB replacement (baseline),0.080099,59.09,0.999537,166094,8.0099,1,2.01
+fawn,100,55495,texture-adaptive matrix embedding (Member 1),0.062539,60.17,0.999708,129681,6.2539,1,3.43
+fawn,100,55495,sequential LSB replacement (baseline),0.10712,57.83,0.999382,222125,10.712,1,2.0
+pug,1,554,texture-adaptive matrix embedding (Member 1),0.00068,79.8,1.0,1411,0.068,1,3.41
+pug,1,554,sequential LSB replacement (baseline),0.001175,77.43,0.999994,2437,0.1175,1,1.97
+pug,5,2774,texture-adaptive matrix embedding (Member 1),0.003184,73.1,0.999998,6602,0.3184,1,3.42
+pug,5,2774,sequential LSB replacement (baseline),0.005443,70.77,0.999973,11287,0.5443,1,2.0
+pug,10,5549,texture-adaptive matrix embedding (Member 1),0.006247,70.17,0.999996,12954,0.6247,1,3.46
+pug,10,5549,sequential LSB replacement (baseline),0.01077,67.81,0.999945,22332,1.077,1,2.0
+pug,25,13873,texture-adaptive matrix embedding (Member 1),0.015668,66.18,0.999989,32490,1.5668,1,3.43
+pug,25,13873,sequential LSB replacement (baseline),0.026715,63.86,0.999859,55396,2.6715,1,2.01
+pug,50,27747,texture-adaptive matrix embedding (Member 1),0.031241,63.18,0.999979,64781,3.1241,1,3.43
+pug,50,27747,sequential LSB replacement (baseline),0.053887,60.82,0.999714,111740,5.3887,1,1.99
+pug,75,41621,texture-adaptive matrix embedding (Member 1),0.046796,61.43,0.999968,97037,4.6796,1,3.44
+pug,75,41621,sequential LSB replacement (baseline),0.080334,59.08,0.999592,166581,8.0334,1,2.0
+pug,100,55495,texture-adaptive matrix embedding (Member 1),0.062502,60.17,0.999957,129604,6.2502,1,3.43
+pug,100,55495,sequential LSB replacement (baseline),0.10679,57.85,0.99949,221439,10.679,1,2.01
+strawberries,1,554,texture-adaptive matrix embedding (Member 1),0.000675,79.84,1.0,1399,0.0675,1,3.44
+strawberries,1,554,sequential LSB replacement (baseline),0.001143,77.55,0.999997,2370,0.1143,1,2.03
+strawberries,5,2774,texture-adaptive matrix embedding (Member 1),0.003165,73.13,0.999999,6563,0.3165,1,3.44
+strawberries,5,2774,sequential LSB replacement (baseline),0.005495,70.73,0.999987,11394,0.5495,1,1.98
+strawberries,10,5549,texture-adaptive matrix embedding (Member 1),0.006285,70.15,0.999998,13032,0.6285,1,3.44
+strawberries,10,5549,sequential LSB replacement (baseline),0.010734,67.82,0.999976,22258,1.0734,1,2.01
+strawberries,25,13873,texture-adaptive matrix embedding (Member 1),0.015668,66.18,0.999994,32489,1.5668,1,3.43
+strawberries,25,13873,sequential LSB replacement (baseline),0.026835,63.84,0.999944,55646,2.6835,1,2.0
+strawberries,50,27747,texture-adaptive matrix embedding (Member 1),0.031332,63.17,0.999989,64969,3.1332,1,3.42
+strawberries,50,27747,sequential LSB replacement (baseline),0.053672,60.83,0.999899,111294,5.3672,1,2.0
+strawberries,75,41621,texture-adaptive matrix embedding (Member 1),0.046916,61.42,0.999983,97284,4.6916,1,3.43
+strawberries,75,41621,sequential LSB replacement (baseline),0.08035,59.08,0.999839,166613,8.035,1,2.0
+strawberries,100,55495,texture-adaptive matrix embedding (Member 1),0.062572,60.17,0.999978,129750,6.2572,1,3.42
+strawberries,100,55495,sequential LSB replacement (baseline),0.10711,57.83,0.999774,222104,10.711,1,2.0
+friends,1,554,texture-adaptive matrix embedding (Member 1),0.000674,79.84,1.0,1398,0.0674,1,3.44
+friends,1,554,sequential LSB replacement (baseline),0.001182,77.4,0.999996,2451,0.1182,1,1.96
+friends,5,2774,texture-adaptive matrix embedding (Member 1),0.003182,73.1,0.999999,6599,0.3182,1,3.42
+friends,5,2774,sequential LSB replacement (baseline),0.005442,70.77,0.999981,11285,0.5442,1,2.0
+friends,10,5549,texture-adaptive matrix embedding (Member 1),0.006285,70.15,0.999998,13032,0.6285,1,3.44
+friends,10,5549,sequential LSB replacement (baseline),0.010718,67.83,0.999964,22224,1.0718,1,2.01
+friends,25,13873,texture-adaptive matrix embedding (Member 1),0.015687,66.18,0.999994,32529,1.5687,1,3.42
+friends,25,13873,sequential LSB replacement (baseline),0.026781,63.85,0.999916,55533,2.6781,1,2.01
+friends,50,27747,texture-adaptive matrix embedding (Member 1),0.031345,63.17,0.999988,64996,3.1345,1,3.42
+friends,50,27747,sequential LSB replacement (baseline),0.053715,60.83,0.999841,111384,5.3715,1,2.0
+friends,75,41621,texture-adaptive matrix embedding (Member 1),0.046851,61.42,0.999982,97150,4.6851,1,3.43
+friends,75,41621,sequential LSB replacement (baseline),0.080517,59.07,0.999757,166960,8.0517,1,2.0
+friends,100,55495,texture-adaptive matrix embedding (Member 1),0.062411,60.18,0.999976,129416,6.2411,1,3.43
+friends,100,55495,sequential LSB replacement (baseline),0.107027,57.84,0.999671,221932,10.7027,1,2.0
+castle,1,554,texture-adaptive matrix embedding (Member 1),0.000667,79.89,0.999999,1384,0.0667,1,3.47
+castle,1,554,sequential LSB replacement (baseline),0.001126,77.62,0.999992,2334,0.1126,1,2.06
+castle,5,2774,texture-adaptive matrix embedding (Member 1),0.003159,73.14,0.999994,6550,0.3159,1,3.45
+castle,5,2774,sequential LSB replacement (baseline),0.005375,70.83,0.999967,11146,0.5375,1,2.02
+castle,10,5549,texture-adaptive matrix embedding (Member 1),0.006284,70.15,0.999989,13031,0.6284,1,3.44
+castle,10,5549,sequential LSB replacement (baseline),0.010691,67.84,0.999937,22168,1.0691,1,2.02
+castle,25,13873,texture-adaptive matrix embedding (Member 1),0.015689,66.17,0.999971,32533,1.5689,1,3.42
+castle,25,13873,sequential LSB replacement (baseline),0.026848,63.84,0.999848,55671,2.6848,1,2.0
+castle,50,27747,texture-adaptive matrix embedding (Member 1),0.031163,63.19,0.999943,64620,3.1163,1,3.44
+castle,50,27747,sequential LSB replacement (baseline),0.053739,60.83,0.999699,111434,5.3739,1,2.0
+castle,75,41621,texture-adaptive matrix embedding (Member 1),0.046876,61.42,0.999915,97202,4.6876,1,3.43
+castle,75,41621,sequential LSB replacement (baseline),0.080275,59.08,0.999551,166459,8.0275,1,2.0
+castle,100,55495,texture-adaptive matrix embedding (Member 1),0.062591,60.17,0.999886,129789,6.2591,1,3.42
+castle,100,55495,sequential LSB replacement (baseline),0.107028,57.84,0.999388,221934,10.7028,1,2.0
+gradient,10,2,JPEG DCT coefficients (Member 1),35.460225,32.63,0.790317,134958,91.5243,36,
+gradient,50,13,JPEG DCT coefficients (Member 1),41.18299,31.98,0.759963,136588,92.6297,35,
+gradient,100,27,JPEG DCT coefficients (Member 1),47.765313,31.34,0.730566,137548,93.2807,40,
+noise,10,2,JPEG DCT coefficients (Member 1),37.818793,32.35,0.992971,135357,91.7948,39,
+noise,50,13,JPEG DCT coefficients (Member 1),42.327623,31.86,0.992042,136530,92.5903,39,
+noise,100,27,JPEG DCT coefficients (Member 1),49.215278,31.21,0.990625,137473,93.2298,36,
+flat,10,2,JPEG DCT coefficients (Member 1),35.049622,32.68,0.660814,134412,91.154,36,
+flat,50,13,JPEG DCT coefficients (Member 1),40.171265,32.09,0.62425,136123,92.3143,38,
+flat,100,27,JPEG DCT coefficients (Member 1),48.950412,31.23,0.569567,138256,93.7609,39,
+checkerboard,10,2,JPEG DCT coefficients (Member 1),68.284546,29.79,0.402541,81534,55.2938,55,
+checkerboard,50,13,JPEG DCT coefficients (Member 1),75.796183,29.33,0.369566,84543,57.3344,58,
+checkerboard,100,27,JPEG DCT coefficients (Member 1),92.595235,28.46,0.323838,87447,59.3038,59,
+beach,10,128,JPEG DCT coefficients (Member 1),8.411685,38.88,0.936972,1567007,75.5694,30,
+beach,50,640,JPEG DCT coefficients (Member 1),26.814683,33.85,0.801536,1841964,88.8293,37,
+beach,100,1281,JPEG DCT coefficients (Member 1),49.223401,31.21,0.674395,1943697,93.7354,42,
+family,10,128,JPEG DCT coefficients (Member 1),8.16573,39.01,0.961309,1442319,69.5563,29,
+family,50,640,JPEG DCT coefficients (Member 1),26.46385,33.9,0.875212,1826752,88.0957,39,
+family,100,1281,JPEG DCT coefficients (Member 1),49.391535,31.19,0.78964,1943058,93.7046,38,
+puppy,10,128,JPEG DCT coefficients (Member 1),8.807638,38.68,0.962602,1459275,70.374,40,
+puppy,50,640,JPEG DCT coefficients (Member 1),28.681951,33.55,0.878672,1804011,86.999,47,
+puppy,100,1281,JPEG DCT coefficients (Member 1),53.472551,30.85,0.798983,1913858,92.2964,60,
+fjord,10,128,JPEG DCT coefficients (Member 1),8.185551,39.0,0.961471,1529054,73.7391,32,
+fjord,50,640,JPEG DCT coefficients (Member 1),25.326925,34.09,0.877761,1813653,87.464,36,
+fjord,100,1281,JPEG DCT coefficients (Member 1),46.779584,31.43,0.794646,1912250,92.2188,39,
+tulips,10,128,JPEG DCT coefficients (Member 1),8.541161,38.82,0.937101,1553470,74.9166,30,
+tulips,50,640,JPEG DCT coefficients (Member 1),26.656655,33.87,0.803635,1839430,88.7071,36,
+tulips,100,1281,JPEG DCT coefficients (Member 1),49.607963,31.18,0.674201,1941851,93.6464,43,
+fawn,10,128,JPEG DCT coefficients (Member 1),8.131667,39.03,0.929622,1523680,73.4799,28,
+fawn,50,640,JPEG DCT coefficients (Member 1),26.711244,33.86,0.778037,1837588,88.6182,36,
+fawn,100,1281,JPEG DCT coefficients (Member 1),49.445936,31.19,0.639906,1942839,93.694,40,
+pug,10,128,JPEG DCT coefficients (Member 1),8.492399,38.84,0.96777,1529728,73.7716,29,
+pug,50,640,JPEG DCT coefficients (Member 1),26.683461,33.87,0.896752,1838241,88.6497,36,
+pug,100,1281,JPEG DCT coefficients (Member 1),49.798028,31.16,0.822661,1943630,93.7322,41,
+strawberries,10,128,JPEG DCT coefficients (Member 1),8.601867,38.78,0.979292,1533632,73.9599,27,
+strawberries,50,640,JPEG DCT coefficients (Member 1),26.754541,33.86,0.932443,1832706,88.3828,35,
+strawberries,100,1281,JPEG DCT coefficients (Member 1),48.912422,31.24,0.884162,1934161,93.2755,42,
+friends,10,128,JPEG DCT coefficients (Member 1),8.42049,38.88,0.977431,1552276,74.859,28,
+friends,50,640,JPEG DCT coefficients (Member 1),26.570408,33.89,0.926725,1840103,88.7395,36,
+friends,100,1281,JPEG DCT coefficients (Member 1),49.61817,31.17,0.872359,1942258,93.666,40,
+castle,10,128,JPEG DCT coefficients (Member 1),8.327352,38.93,0.949192,1586522,76.5105,26,
+castle,50,640,JPEG DCT coefficients (Member 1),26.795583,33.85,0.837048,1849431,89.1894,36,
+castle,100,1281,JPEG DCT coefficients (Member 1),49.347917,31.2,0.732733,1943509,93.7263,41,
